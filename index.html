@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CSO application status</title>
+<meta name="claude:search" content="A lookup page where a civil society organisation enters its anonymised code to see the stages of its application and the final decision. Shows a step-by-step progress timeline and a contact address. Blue, plain-language status check.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: full-width blue hero holding title and the code lookup; below it a narrow column with a progress timeline, a decision block and a contact card. */
+:root{--bg:#f4f8fd;--panel:#ffffff;--fg:#14243a;--muted:#4b5f78;--line:#d3e0f0;--hero:#1f4e8c;--hero-fg:#ffffff;--hero-soft:#c9dcf3;--b1:#1f4e8c;--b2:#3b82d0;--b3:#7fb1e6;--b4:#c3d9f2;--b5:#e8f1fb;--on-b1:#ffffff;--chip-fg:#0b2545;--head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1829;--panel:#13233a;--fg:#e6eefa;--muted:#9fb3cf;--line:#26405f;--hero:#16335a;--hero-fg:#ffffff;--hero-soft:#a9c6ea;--b1:#3b82d0;--b2:#5a9be0;--b3:#7fb1e6;--b4:#1f3b5e;--b5:#172c47;--on-b1:#ffffff;--chip-fg:#e6eefa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1829;--panel:#13233a;--fg:#e6eefa;--muted:#9fb3cf;--line:#26405f;--hero:#16335a;--hero-fg:#ffffff;--hero-soft:#a9c6ea;--b1:#3b82d0;--b2:#5a9be0;--b3:#7fb1e6;--b4:#1f3b5e;--b5:#172c47;--on-b1:#ffffff;--chip-fg:#e6eefa;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);padding:0;min-height:100%}
+.in{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--hero);color:var(--hero-fg);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:72px}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--hero-soft)}
+h1{font-family:var(--head);font-weight:600;font-size:clamp(1.9rem,6vw,2.7rem);line-height:1.1;margin:10px 0 12px;text-wrap:balance}
+.lead{margin:0;line-height:1.55;color:var(--hero-soft);max-width:48ch;font-size:1.02rem}
+main{display:flex;flex-direction:column;gap:20px;margin-top:-44px;padding-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;box-shadow:0 8px 24px rgba(15,40,80,.12)}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px}
+label{font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+input{font:inherit;font-size:1.05rem;padding:12px 14px;border-radius:10px;border:1.5px solid var(--b3);background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+input::placeholder{color:var(--muted);opacity:.7}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 22px;background:var(--b1);color:var(--on-b1);cursor:pointer}
+button:hover{background:var(--b2)}
+:focus-visible{outline:3px solid var(--b3);outline-offset:2px}
+.res{display:flex;flex-direction:column;gap:18px}
+.res:empty{display:none}
+.res .msg{margin:0;color:var(--muted);line-height:1.5}
+.card.out{margin-top:0}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.code{font-family:var(--head);font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+.now{background:var(--b5);color:var(--chip-fg);border:1px solid var(--b4);border-radius:999px;padding:4px 14px;font-weight:600;font-size:.9rem}
+.h2{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+ol{list-style:none;margin:0;padding:0}
+li.st{position:relative;display:grid;grid-template-columns:36px 1fr;gap:14px;padding-bottom:22px}
+li.st:last-child{padding-bottom:0}
+li.st::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+li.st:last-child::before{display:none}
+li.st.done::before{background:var(--b1)}
+.dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;border:2px solid var(--b3);background:var(--panel);color:var(--b1);box-sizing:border-box}
+.done .dot{background:var(--b1);border-color:var(--b1);color:var(--on-b1)}
+.current .dot{background:var(--b5);border-color:var(--b2)}
+.todo .dot{border-color:var(--line);color:var(--muted)}
+.txt{display:flex;flex-direction:column;gap:2px;padding-top:5px;min-width:0}
+.ttl{font-weight:600}
+.sub{font-size:.9rem;color:var(--muted)}
+.done .sub{color:var(--b1)}
+:root[data-theme="dark"] .done .sub{color:var(--b3)}
+.dec{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.dec .big{font-family:var(--head);font-size:1.5rem;font-weight:600}
+.dec p{margin:0;line-height:1.5}
+.dec.S{background:var(--b1);color:var(--on-b1)}
+.dec.N{background:var(--b5);color:var(--fg);border:1px solid var(--b4)}
+.dec.P{background:var(--panel);color:var(--fg);border:2px dashed var(--b3)}
+.contact{display:flex;flex-direction:column;gap:10px}
+.contact h2{font-family:var(--head);font-size:1.1rem;margin:0}
+.contact p{margin:0;color:var(--muted);line-height:1.5}
+.mail{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mail a{font-weight:600;color:var(--b1);overflow-wrap:anywhere}
+:root[data-theme="dark"] .mail a{color:var(--b3)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mail a,:root:not([data-theme="light"]) .done .sub{color:var(--b3)}}
+.mail button{background:var(--b5);color:var(--chip-fg);border:1px solid var(--b4);padding:8px 14px;font-size:.9rem}
+.mail button:hover{background:var(--b4)}
+</style>
+<header class="hero"><div class="in">
+  <div class="eyebrow">GRI · Application status</div>
+  <h1>Check your application status</h1>
+  <p class="lead">Enter the code GRI shared with you to see where your application stands.</p>
+</div></header>
+<div class="in"><main>
+  <section class="card" aria-label="Look up your status">
+    <form id="f" autocomplete="off">
+      <div class="fld"><label for="code">Your code</label>
+      <input id="code" type="text" placeholder="For example CSO_001" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>
+      <button type="submit">Show my status</button>
+    </form>
+  </section>
+  <section class="card out" id="out" hidden aria-live="polite"><div class="res" id="res"></div></section>
+  <section class="card contact" aria-label="Contact">
+    <h2>Questions, or something looks wrong?</h2>
+    <p>Please contact the GRI team.</p>
+    <div class="mail"><a id="mail" href="mailto:gri.mel@soulscale.org">gri.mel@soulscale.org</a><button type="button" id="copy">Copy address</button></div>
+  </section>
+</main></div>
+<script>
+(function(){
+var SALT="gri-c6-status-v1";
+var DATA={"bf66dbf1564f1f8cb19ac1d1d1dde58df79d830660497cf913f300e5221ca441":{"a":true,"n":false,"d":true,"g":true,"r":1,"s":"Under internal review","x":"P"},"f74ccd482016b9f5893f29a3e24fb036a20917fccb12b39c1e44f0dbfc679fb4":{"a":true,"n":false,"d":true,"g":true,"r":1,"s":"Under internal review","x":"P"},"881a4a7de49ff9a3a0ffaea0d92bfcd872c4aaf3d7f3aafaa4fee9ed77381018":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"S"},"9eda545b4646d6c89213bcb465b60d305e927eefb57f738835afbb13b2c776fc":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"N"},"ffc9f460a2021e64fe88ce80e35f1ba7fc44aa95c53e883851b40052dc610190":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"S"},"9bbc548bdf41e42d814a698c5eba2a77a6addabdef489c82754345cf92b71b02":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"N"},"29ada1921580f2b66d664962c3dbd2f9dcbaeb7316ec7d7aee72c7c3a0aaed06":{"a":true,"n":true,"d":false,"g":true,"r":2,"s":"Under internal review","x":"P"},"d19b711834ee724dd1e1f2a0f113259563747c5662c884e904fbbf1c2a500955":{"a":true,"n":false,"d":false,"g":false,"r":0,"s":"Application received","x":"P"},"bcf591adb31340df915efd3b6bfbf56b7b058ae014c78df6b1c6dcdd4a12218f":{"a":true,"n":true,"d":true,"g":false,"r":3,"s":"Review complete","x":"P"},"c0c2c275eb8d4ce42aea7f8ac69c2da07e605989ad2b42fd77c5fd14aeeb00bb":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"N"},"9281e142bb285ec738255368b0036789dfe57440ee636fca491c0b0df219b373":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"S"},"26ba01f30e0cb5be8bc5fe93d9ef3aec79fdc6c4405b1efa57e1b146032d743a":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"N"},"264e189d96be1e3b17a0816c22bbf8047ac6de36384526282b7511ea7ceef341":{"a":true,"n":true,"d":true,"g":true,"r":3,"s":"Review complete","x":"S"}};
+var res=document.getElementById('res'),out=document.getElementById('out');
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+async function hash(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+s.trim().toLowerCase()));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function show(code,r){
+  res.replaceChildren();out.hidden=false;
+  if(!r){res.appendChild(el('p','msg','We could not find that code. Please check it and try again, or contact the GRI team below.'));return}
+  var top=el('div','top');top.appendChild(el('div','code','Code '+code.trim().toUpperCase()));top.appendChild(el('div','now',r.s));res.appendChild(top);
+  res.appendChild(el('h2','h2','Your process'));
+  var ol=el('ol');
+  function step(n,t,state,txt){var li=el('li','st '+state);li.appendChild(el('div','dot',state==='done'?'✓':String(n)));var b=el('div','txt');b.appendChild(el('div','ttl',t));b.appendChild(el('div','sub',txt));li.appendChild(b);ol.appendChild(li)}
+  step(1,'Application',r.a?'done':'todo',r.a?'Received':'Not received yet');
+  step(2,'Needs assessment (by you)',r.n?'done':'current',r.n?'Submitted':'Awaiting your submission');
+  step(3,'GRI visit report',r.d?'done':'current',r.d?'Done':'In progress');
+  step(4,'GRI needs assessment',r.g?'done':'current',r.g?'Done':'In progress');
+  step(5,'Internal review',r.r===3?'done':(r.r>0?'current':'todo'),r.r===3?'Complete':(r.r>0?'In progress':'Not started'));
+  res.appendChild(ol);
+  res.appendChild(el('h2','h2','Decision'));
+  var v=r.x,d=el('div','dec '+(v==='S'||v==='N'?v:'P'));
+  d.appendChild(el('div','big',v==='S'?'Selected':v==='N'?'Not selected this time':'Decision pending'));
+  d.appendChild(el('p',null,v==='S'?'Congratulations. The GRI team will be in touch with next steps.':v==='N'?'Thank you for the time and effort you put into this process.':'GRI has not made a final decision yet. This page updates as your application moves forward.'));
+  res.appendChild(d);
+}
+document.getElementById('f').addEventListener('submit',async function(e){
+  e.preventDefault();var c=document.getElementById('code').value;res.replaceChildren();out.hidden=true;
+  if(!c.trim())return;
+  try{var h=await hash(c);show(c,DATA[h])}catch(x){out.hidden=false;res.appendChild(el('p','msg','Status cannot be shown right now. Please try again later.'))}
+});
+var cb=document.getElementById('copy');
+cb.addEventListener('click',function(){
+  var a=document.getElementById('mail');
+  function sel(){var r=document.createRange();r.selectNodeContents(a);var s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent='Address selected'}
+  try{navigator.clipboard.writeText(a.textContent).then(function(){cb.textContent='Copied'},sel)}catch(x){sel()}
+  setTimeout(function(){cb.textContent='Copy address'},2500);
+});
+})();
+</script>
+
+</body></html>
