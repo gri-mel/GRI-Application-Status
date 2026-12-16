@@ -263,14 +263,18 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
         <h2>Review completion status</h2>
         <p class="c6-note">Organisations by number of reviews completed (of 3).</p>
         <div class="c6-chart sm" data-draw="ch_revdist"></div>
-        <p class="c6-note">Organisations with a review done, by review stream.</p>
-        <div class="c6-chart sm" data-draw="ch_revstream"></div>
       </div>
       <div class="c6-card">
         <h2>Overall stage</h2>
         <p class="c6-note">Organisations by overall stage.</p>
         <div class="c6-chart sm" data-draw="ch_stage"></div>
       </div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Review progress by stream</h2>
+      <p class="c6-note">Share of organisations with a review done. Hover or tap a ring to see which organisations are done and which are pending.</p>
+      <div class="c6-chart" style="min-height:230px" data-draw="ch_revstream"></div>
     </div>
 
     <div class="c6-card">
@@ -624,7 +628,86 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
     return out;
   };
   bars('ch_revdist', (a) => ({ rows: [0, 1, 2, 3].map((k) => ({ L: k + ' of 3', C: cnt(a, (r) => +r['Reviews completed (of 3)'] === k) })), lab: 'L', val: 'C' }));
-  bars('ch_revstream', (a) => ({ rows: ['Program', 'Finance', 'Comms'].map((s) => ({ L: s, C: cnt(a, (r) => r[s + ' rating'] && r[s + ' rating'] !== 'Not yet') })), lab: 'L', val: 'C' }));
+  // Review stream progress: three animated rings; hover/tap opens a drill-down of done vs pending
+  D('ch_revstream', (el) => {
+    const a = rowsF(); el.replaceChildren(); if (!a) return;
+    if (!a.length) { empty(el, 'Nothing to show yet.'); return; }
+    el.style.position = 'relative';
+    const S = [['Program', '#1f4e8c'], ['Finance', '#3b82d0'], ['Comms', '#7fb1e6']];
+    const N = a.length;
+    const isDone = (r, s) => !!r[s + ' rating'] && r[s + ' rating'] !== 'Not yet';
+    const dn = (s) => cnt(a, (r) => isDone(r, s));
+    const w = Math.max(240, el.clientWidth), colW = w / 3, R = Math.max(36, Math.min(72, colW / 2 - 14)), T = Math.max(10, R * 0.22), h = R * 2 + 62;
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'group')
+      .attr('aria-label', 'Review progress by stream: ' + S.map((x) => x[0] + ' ' + dn(x[0]) + ' of ' + N).join(', '));
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const arc = d3.arc().innerRadius(R - T).outerRadius(R).cornerRadius(T / 2);
+
+    // drill-down popover
+    const pop = document.createElement('div');
+    pop.hidden = true; pop.setAttribute('role', 'dialog');
+    pop.style.cssText = 'position:absolute;z-index:20;width:min(480px,100%);box-sizing:border-box;background:var(--cds-surface-popover);color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:10px;box-shadow:var(--cds-shadow-popover);padding:12px 14px;font-size:var(--cds-font-size-caption)';
+    el.appendChild(pop);
+    let timer = null, pinned = null, shown = null;
+    const hideNow = () => { pop.hidden = true; shown = null; pinned = null; };
+    const hideSoon = () => { clearTimeout(timer); timer = setTimeout(() => { if (!pinned) hideNow(); }, 220); };
+    const col = (title, color, rows, s) => {
+      const c = document.createElement('div'); c.style.cssText = 'flex:1;min-width:0';
+      const hd = document.createElement('div'); hd.style.cssText = 'display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:6px';
+      const dot = document.createElement('i'); dot.className = 'c6-sw'; dot.style.background = color; dot.style.margin = '0';
+      hd.append(dot, document.createTextNode(title + ' (' + rows.length + ')')); c.appendChild(hd);
+      const list = document.createElement('div'); list.style.cssText = 'max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:2px';
+      if (!rows.length) { const n = document.createElement('div'); n.style.color = 'var(--color-fg-muted)'; n.textContent = 'None'; list.appendChild(n); }
+      rows.forEach((r) => {
+        const bt = document.createElement('button'); bt.type = 'button';
+        bt.style.cssText = 'font:inherit;text-align:left;background:none;border:0;padding:3px 4px;border-radius:5px;cursor:pointer;color:var(--color-fg)';
+        bt.title = 'Open ' + r['CSO code'];
+        const cd = document.createElement('b'); cd.textContent = r['CSO code']; cd.style.color = 'var(--b2)';
+        bt.append(cd, document.createTextNode(' ' + (r['Organisation'] || '')));
+        bt.addEventListener('mouseenter', () => { bt.style.background = 'var(--b5)'; });
+        bt.addEventListener('mouseleave', () => { bt.style.background = 'none'; });
+        bt.addEventListener('click', () => { hideNow(); openCso(r['CSO code']); });
+        list.appendChild(bt);
+      });
+      c.appendChild(list); return c;
+    };
+    const showPop = (i) => {
+      clearTimeout(timer);
+      if (shown === i) return;
+      shown = i; const x = S[i]; const done = a.filter((r) => isDone(r, x[0])), pend = a.filter((r) => !isDone(r, x[0]));
+      const t = document.createElement('div'); t.style.cssText = 'font-weight:600;font-size:var(--cds-font-size-heading);margin-bottom:8px;color:var(--b2)'; t.textContent = x[0] + ' review: ' + done.length + ' of ' + N + ' done';
+      const cols = document.createElement('div'); cols.style.cssText = 'display:flex;gap:14px';
+      cols.append(col('Done', 'var(--color-ok)', done, x[0]), col('Pending', '#9aa8bb', pend, x[0]));
+      pop.replaceChildren(t, cols); pop.hidden = false;
+      const pw = pop.offsetWidth, cx = colW * i + colW / 2;
+      pop.style.left = Math.max(0, Math.min(w - pw, cx - pw / 2)) + 'px';
+      pop.style.top = (R * 2 + 52) + 'px';
+    };
+    pop.addEventListener('mouseenter', () => clearTimeout(timer));
+    pop.addEventListener('mouseleave', hideSoon);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideNow(); });
+
+    S.forEach((x, i) => {
+      const d = dn(x[0]), f = N ? d / N : 0, cx = colW * i + colW / 2, cy = R + 6;
+      const g = svg.append('g').attr('transform', 'translate(' + cx + ',' + cy + ')').attr('tabindex', 0).attr('role', 'button')
+        .attr('aria-label', x[0] + ': ' + d + ' of ' + N + ' reviews done. Press Enter to list organisations.').style('cursor', 'pointer').style('outline', 'none')
+        .on('mouseenter', () => showPop(i)).on('mouseleave', hideSoon)
+        .on('focus', () => showPop(i))
+        .on('click', () => { if (pinned === i) { hideNow(); } else { showPop(i); pinned = i; } })
+        .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); showPop(i); pinned = i; } });
+      g.append('circle').attr('r', R + 6).style('fill', 'transparent');
+      g.append('path').attr('d', arc({ startAngle: 0, endAngle: Math.PI * 2 })).style('fill', 'var(--b5)').style('stroke', 'var(--color-border-line)').style('stroke-width', 0.5);
+      const fg = g.append('path').style('fill', x[1]);
+      const pc = g.append('text').attr('text-anchor', 'middle').attr('y', R * 0.14).style('font-family', 'var(--font-anthropic-sans)').style('font-weight', 600).style('font-size', Math.round(R * 0.42) + 'px').style('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums');
+      if (calm || !f) { fg.attr('d', f ? arc({ startAngle: 0, endAngle: Math.PI * 2 * f }) : null); pc.text(Math.round(f * 100) + '%'); }
+      else fg.transition().duration(900).delay(i * 150).ease(d3.easeCubicOut)
+        .attrTween('d', () => { const ip = d3.interpolateNumber(0, Math.PI * 2 * f); return (t) => arc({ startAngle: 0, endAngle: ip(t) }); })
+        .tween('pc', () => { const ip = d3.interpolateNumber(0, f * 100); return (t) => pc.text(Math.round(ip(t)) + '%'); });
+      TXT(svg.append('text').attr('x', cx).attr('y', R * 2 + 26).attr('text-anchor', 'middle')).style('font-weight', 600).text(x[0]);
+      TXT(svg.append('text').attr('x', cx).attr('y', R * 2 + 44).attr('text-anchor', 'middle')).text(d + ' of ' + N + ' done');
+    });
+  });
+
   bars('ch_dec', (a) => ({ rows: grouped(a, 'Decision', ['Selected', 'Pending scores', 'Not selected']), lab: 'L', val: 'C' }), (l, i) => BL[Math.min(i, 3)]);
   bars('ch_stage', (a) => ({ rows: grouped(a, 'Overall stage'), lab: 'L', val: 'C' }));
   bars('ch_state', (a) => ({ rows: grouped(a, 'State'), lab: 'L', val: 'C' }));
