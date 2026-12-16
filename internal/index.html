@@ -324,6 +324,71 @@ data:function(){return rows?{status:'ok',data:rows}:{status:'loading'}},
 onData:function(cb){cbs.push(cb)},setLink:function(k){try{history.replaceState(null,'','#'+k)}catch(e){}},
 start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c){c()})}}})();
 </script>
+<script>(function(){
+var W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+var X=function(t){return String(t==null?'':t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+var run=function(t,o){o=o||{};return '<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+X(t)+'</w:t></w:r>';};
+var para=function(t,o){o=o||{};return '<w:p><w:pPr>'+(o.style?'<w:pStyle w:val="'+o.style+'"/>':'')+'<w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after==null?120:o.after)+'"/></w:pPr>'+(t===''?'':run(t,o))+'</w:p>';};
+var GREEN='D9EAD3',AMBER='FFF2CC',RED='F4CCCC',GREY='E7EDF5';
+var low=function(t){return String(t||'').toLowerCase();};
+var fillFor=function(tone,col,txt,row){
+  var s=low(txt);
+  if(tone===1&&col===1)return /^(received|submitted|report in)/.test(s)?GREEN:(/^3 of 3/.test(s)?GREEN:(/^0 of 3/.test(s)?GREY:(/ of 3 done/.test(s)?AMBER:GREY)));
+  if(tone===2&&col===1)return /low/.test(s)?GREEN:/medium/.test(s)?AMBER:/high/.test(s)?RED:GREY;
+  if(tone===3&&row[0]==='Decision')return s==='selected'?GREEN:s==='not selected'?RED:AMBER;
+  return null;
+};
+var cell=function(t,w,o){o=o||{};return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':'')+'</w:tcPr>'+para(t,{b:o.b,color:o.color,sz:20,after:40,before:40})+'</w:tc>';};
+var table=function(sec){
+  var wd=sec.widths,sum=wd.reduce(function(a,b){return a+b;},0);
+  var x='<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="'+sum+'" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+wd.map(function(w){return '<w:gridCol w:w="'+w+'"/>';}).join('')+'</w:tblGrid>';
+  if(sec.head)x+='<w:tr><w:trPr><w:tblHeader/></w:trPr>'+sec.head.map(function(h,i){return cell(h,wd[i],{b:1,fill:'1F4E8C',color:'FFFFFF'});}).join('')+'</w:tr>';
+  sec.rows.forEach(function(r){x+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+r.map(function(c,i){return cell(c,wd[i],{b:sec.kv&&i===0,fill:sec.kv&&i===0?'EAF1FB':fillFor(sec.tone,i,c,r)});}).join('')+'</w:tr>';});
+  return x+'</w:tbl>';
+};
+var STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="'+W+'"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
++'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'
++'<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr><w:rPr><w:b/><w:color w:val="1F4E8C"/><w:sz w:val="40"/></w:rPr></w:style>'
++'<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="3B82D0"/><w:sz w:val="28"/></w:rPr></w:style>'
++'<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>'
++'<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="BFCFE3"/><w:left w:val="single" w:sz="4" w:space="0" w:color="BFCFE3"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFCFE3"/><w:right w:val="single" w:sz="4" w:space="0" w:color="BFCFE3"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="BFCFE3"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="BFCFE3"/></w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+var CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+var RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+var DRELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+var crcT=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+var crc32=function(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+var zip=function(files){
+  var enc=new TextEncoder(),parts=[],central=[],off=0;
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),d=enc.encode(f.text),crc=crc32(d);
+    var lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nm,d);
+    var ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length;
+  });
+  var cd=central.reduce(function(s,x){return s+x.length;},0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cd,true);end.setUint32(16,off,true);
+  return new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+};
+window.__griReport=function(m){
+  var today=new Date().toISOString().slice(0,10),asof=document.getElementById('asof'),as=asof&&asof.textContent&&asof.textContent.trim()!=='—'?asof.textContent.trim():'';
+  var b='';
+  b+=para('Internal and confidential – for GRI team use only',{color:'7A8AA0',sz:18,after:60});
+  b+=para(m.title,{style:'Title'});
+  b+=para(m.sub,{color:'4B5F78',sz:24,after:60});
+  b+=para('Organisation profile · '+m.view+(m.dummy?' · Dummy entry':''),{color:'4B5F78',sz:20,after:200});
+  b+=para('Where this organisation stands',{style:'Heading1'});
+  b+=para(m.standing);
+  m.sections.forEach(function(sec){b+=para(sec.h,{style:'Heading1'});b+=table(sec);b+=para('',{after:60});});
+  b+=para('Report created '+today+(as?' from dashboard data last updated '+as:'')+'. Figures are a snapshot and may have changed since.',{color:'7A8AA0',sz:18,before:240});
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="'+W+'"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  var blob=zip([{name:'[Content_Types].xml',text:CT},{name:'_rels/.rels',text:RELS},{name:'word/document.xml',text:doc},{name:'word/_rels/document.xml.rels',text:DRELS},{name:'word/styles.xml',text:STYLES}]);
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='GRI_profile_'+String(m.code).replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+(m.view==='Process view'?'process_':'')+today+'.docx';
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+};
+})();
+</script>
 <script>
 (function () {
   // ---------- Loader: one tab, one record per CSO ----------
@@ -569,6 +634,30 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
     }
     return parts.join(' ');
   };
+  // Report model for the "Download report (Word)" button (the button only appears where a report builder is provided)
+  const profileModel = (r, pool, isB) => {
+    const subm = (k) => +r[k] || 0;
+    const done = (p) => r[p + ' rating'] && r[p + ' rating'] !== 'Not yet';
+    const m = { title: r['Organisation'] || r['CSO code'], code: r['CSO code'], sub: r['CSO code'] + (r['State'] ? ' · ' + r['State'] : '') + (r['Cohort'] ? ' · ' + r['Cohort'] : ''), dummy: r['Data source'] === 'Dummy',
+      view: isB ? 'Process view' : 'Master view', standing: standing(r, pool), sections: [] };
+    if (isB) {
+      m.sections.push({ h: 'Process steps', head: ['Step', 'Status', 'Detail'], widths: [3200, 2400, 4038], tone: 1, rows: [
+        ['1. Application', r['Application received'] === 'Yes' ? 'Received' : 'Not received', ''],
+        ['2. CSO needs assessment', r['CSO NA submitted'] === 'Yes' ? 'Submitted' : 'Not submitted', subm('CSO NA submissions') + ' submission(s)'],
+        ['3. Internal reviews', (r['Reviews completed (of 3)'] || 0) + ' of 3 done', ['Program', 'Finance', 'Comms'].map((p) => p + ': ' + (done(p) ? 'done' : 'pending')).join(' · ')],
+        ['4. GRI due-diligence visit', subm('DD report submissions') > 0 ? 'Report in' : 'Awaiting report', subm('DD report submissions') + ' report(s)'],
+        ['5. GRI needs assessment', subm('GRI NA submissions') > 0 ? 'Submitted' : 'Awaiting', subm('GRI NA submissions') + ' submission(s)']] });
+    } else {
+      m.sections.push({ h: 'Internal review ratings', head: ['Review team', 'Rating', 'Recommendation'], widths: [3200, 2800, 3638], tone: 2, rows:
+        ['Program', 'Finance', 'Comms'].map((p) => { const rec = r[p + ' recommendation']; return [p + ' team', r[p + ' rating'] || 'Not yet', rec && rec !== 'Not yet' ? rec : 'No recommendation yet']; }) });
+      m.sections.push({ h: 'Scores and how the 360 score is built', head: ['Assessment', 'Weight', 'Score'], widths: [4200, 2400, 3038], rows:
+        WTS.map((k) => [k[1], Math.round(k[2] * 100) + '%', num(r[k[0]]) == null ? 'No score yet' : pct(r[k[0]])]).concat([['360 score (weighted total)', '100%', num(r['360 score']) == null ? 'No score yet' : pct(r['360 score'])]]) });
+      const dec = [['Rank', r['Rank'] ? r['Rank'] + ' of ' + nScored(pool) : 'Not ranked yet'], ['Decision', r['Decision'] || '—'], ['Why', basis(r, pool)]];
+      if (r['Remarks']) dec.push(['Remarks', r['Remarks']]);
+      m.sections.push({ h: 'Decision', kv: true, widths: [2400, 7238], tone: 3, rows: dec });
+    }
+    return m;
+  };
   D('cso_panel', (host) => {
     host.replaceChildren();
     const a = allRows(); if (!a || !cur) return;
@@ -580,7 +669,14 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
     left.appendChild(el$('div', 'sub', r['CSO code'] + (r['State'] ? ' · ' + r['State'] : '') + (r['Cohort'] ? ' · ' + r['Cohort'] : '')));
     if (r['Data source'] === 'Dummy') left.appendChild(el$('div', 'dmy', 'Dummy entry'));
     hd.appendChild(left);
-    const x = el$('button', 'x', 'Close'); x.type = 'button'; x.addEventListener('click', closeCso); hd.appendChild(x);
+    const x = el$('button', 'x', 'Close'); x.type = 'button'; x.addEventListener('click', closeCso);
+    const acts = el$('div'); acts.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end';
+    if (typeof window.__griReport === 'function') {
+      const dl = el$('button', 'x', 'Download report (Word)'); dl.type = 'button';
+      dl.addEventListener('click', () => { try { window.__griReport(profileModel(r, pool, activeTab === 'backend')); } catch (e) { dl.textContent = 'Report not available'; } });
+      acts.appendChild(dl);
+    }
+    acts.appendChild(x); hd.appendChild(acts);
     host.appendChild(hd);
 
     const sum = el$('div', 'sum'); sum.appendChild(el$('div', 'lab', 'Where this organisation stands')); sum.appendChild(el$('div', null, standing(r, pool))); host.appendChild(sum);
