@@ -92,7 +92,10 @@ def visits_from_xlsx(path, codes):
             continue
         d = g('date')
         d = d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d or '').strip()[:10]
-        code = str(g('code') or '').strip().upper()
+        code = ''
+        for i, h in enumerate(head):
+            if h.startswith(("cso code", "cso's code", 'cso id', 'id-code')) and i < len(row) and str(row[i] or '').strip():
+                code = str(row[i]).strip().upper(); break
         info = codes.get(code, {})
         t = lambda k: ' '.join(str(g(k) or '').replace('\xa0', ' ').split())
         out.append({'id': t('id'), 'date': d, 'observer': t('observer'), 'code': code, 'org': info.get('org') or t('orgname'),
