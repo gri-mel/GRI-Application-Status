@@ -139,6 +139,9 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
         <button role="tab" data-g="g2" aria-selected="false">Internal reviews</button>
         <button role="tab" data-g="g3" aria-selected="false">Assessment scores</button>
       </div>
+      <div class="c6-ctl">
+        <label for="f-state">State</label><select class="dash-select" id="f-state" data-draw="f_state" aria-label="Filter by state"></select>
+      </div>
       <p class="c6-note" style="margin-top: var(--cds-gap-sm)">Click any row for the full picture of that organisation.</p>
 
       <div id="g0">
@@ -149,7 +152,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
           <span>“Basis” says what led to the decision.</span>
         </div>
         <div class="c6-scroll"><table data-source="master" data-row-key="CSO code">
-          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="Reviews completed (of 3)">Reviews (of 3)</th><th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th data-field="Decision">Decision</th><th>Basis</th></tr></thead>
+          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="State">State</th><th data-field="Reviews completed (of 3)">Reviews (of 3)</th><th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th data-field="Decision">Decision</th><th>Basis</th><th data-field="Remarks">Remarks</th></tr></thead>
           <tbody data-draw="g0_body"></tbody>
         </table></div>
       </div>
@@ -161,7 +164,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
           <span><i class="c6-sw" style="background: var(--color-border-line)"></i>Not yet reviewed</span>
         </div>
         <div class="c6-scroll"><table data-source="master" data-row-key="CSO code">
-          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="Program rating">Program</th><th data-field="Program recommendation">Program recommendation</th><th data-field="Finance rating">Finance</th><th data-field="Finance recommendation">Finance recommendation</th><th data-field="Comms rating">Comms</th><th data-field="Comms recommendation">Comms recommendation</th><th data-field="Reviews completed (of 3)">Done (of 3)</th></tr></thead>
+          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="State">State</th><th data-field="Program rating">Program</th><th data-field="Program recommendation">Program recommendation</th><th data-field="Finance rating">Finance</th><th data-field="Finance recommendation">Finance recommendation</th><th data-field="Comms rating">Comms</th><th data-field="Comms recommendation">Comms recommendation</th><th data-field="Reviews completed (of 3)">Done (of 3)</th></tr></thead>
           <tbody data-draw="g2_body"></tbody>
         </table></div>
       </div>
@@ -173,7 +176,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
           <span><i class="c6-sw" style="background: var(--color-border-line)"></i>No score yet</span>
         </div>
         <div class="c6-scroll"><table data-source="master" data-row-key="CSO code">
-          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="CSO NA score">CSO NA</th><th data-field="DD report score">DD report</th><th data-field="GRI NA score">GRI NA</th><th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th>Basis</th></tr></thead>
+          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="State">State</th><th data-field="CSO NA score">CSO NA</th><th data-field="DD report score">DD report</th><th data-field="GRI NA score">GRI NA</th><th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th>Basis</th></tr></thead>
           <tbody data-draw="g3_body"></tbody>
         </table></div>
       </div>
@@ -213,26 +216,6 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       <p class="c6-note">Each row is an organisation with its three scores. Click a dot for details.</p>
       <div class="c6-leg" data-draw="leg_cmp"></div>
       <div class="c6-chart" data-draw="cmp_chart"></div>
-    </div>
-
-    <div class="c6-card">
-      <h2>Organisation register</h2>
-      <div class="c6-ctl">
-        <input class="c6-search" id="m-search" type="search" placeholder="Search code, organisation or remarks" aria-label="Search organisations">
-        <label for="f-decision">Decision</label><select class="dash-select" id="f-decision" data-draw="f_decision" aria-label="Filter by decision"></select>
-        <label for="f-state">State</label><select class="dash-select" id="f-state" data-draw="f_state" aria-label="Filter by state"></select>
-      </div>
-      <div class="c6-scroll">
-        <table data-source="master" data-row-key="CSO code" id="master-table">
-          <thead><tr>
-            <th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="State">State</th>
-            <th data-field="Reviews completed (of 3)">Reviews (of 3)</th>
-            <th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th data-field="Decision">Decision</th>
-            <th data-field="Remarks">Remarks</th>
-          </tr></thead>
-          <tbody data-draw="master_body"></tbody>
-        </table>
-      </div>
     </div>
   </section>
 
@@ -738,48 +721,31 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
   document.getElementById('dist-stream').addEventListener('change', (e) => { distStream = e.target.value; dash.draw('ch_dist'); });
 
   // ---------- Master tables ----------
-  let stateF = '', decF = '', stageF = '', mQ = '';
+  let stateF = '', stageF = '';
   const fsel = (name, field, get, set, target) => D(name, (sel) => {
     const rows = rowsF() || [];
     const vals = Array.from(new Set(rows.map((r) => r[field]).filter(Boolean))).sort();
     sel.replaceChildren(new Option('All', ''), ...vals.map((s) => new Option(s)));
-    sel.value = get(); sel.onchange = () => { set(sel.value); dash.draw(target || 'master_body'); };
+    sel.value = get(); sel.onchange = () => { set(sel.value); (target ? [target] : ['g0_body', 'g2_body', 'g3_body']).forEach((n) => dash.draw(n)); };
   });
   fsel('f_state', 'State', () => stateF, (v) => { stateF = v; });
-  fsel('f_decision', 'Decision', () => decF, (v) => { decF = v; });
   fsel('f_stage', 'Overall stage', () => stageF, (v) => { stageF = v; }, 'backend_body');
-  document.getElementById('m-search').addEventListener('input', (e) => { mQ = e.target.value.toLowerCase(); dash.draw('master_body'); });
 
-  D('master_body', (tb) => {
-    const rows = rowsF();
-    if (!rows) { tb.replaceChildren(); return; }
-    const f = rows.filter((r) => (!stateF || r['State'] === stateF) && (!decF || r['Decision'] === decF) &&
-      (!mQ || (r['CSO code'] + ' ' + r['Organisation'] + ' ' + r['Remarks']).toLowerCase().includes(mQ)));
-    tb.replaceChildren(...f.map((r) => {
-      const tr = mk(r);
-      td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']); td(tr, r['State']);
-      td(tr, r['Reviews completed (of 3)'], { heat: revHeat(+r['Reviews completed (of 3)']) });
-      td(tr, pct(r['360 score']), { heat: scoreHeat(r['360 score']) });
-      td(tr, r['Rank'], { heat: GREY });
-      td(tr, r['Decision'], { heat: decHeat(r['Decision']) });
-      td(tr, r['Remarks']);
-      return tr;
-    }));
-  });
   const grp = (name, fn) => D(name, (tb) => {
     const rows = rowsF();
     if (!rows) { tb.replaceChildren(); return; }
-    tb.replaceChildren(...rows.map((r) => { const tr = mk(r); fn(tr, r, rows); return tr; }));
+    tb.replaceChildren(...rows.filter((r) => !stateF || r['State'] === stateF).map((r) => { const tr = mk(r); fn(tr, r, rows); return tr; }));
   });
   grp('g0_body', (tr, r, rows) => {
-    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']); td(tr, r['State']);
     td(tr, r['Reviews completed (of 3)'], { heat: revHeat(+r['Reviews completed (of 3)']) });
     td(tr, pct(r['360 score']), { heat: scoreHeat(r['360 score']) }); td(tr, r['Rank'], { heat: GREY });
     td(tr, r['Decision'], { heat: decHeat(r['Decision']) });
     td(tr, basis(r, rows), { cls: 'why' });
+    td(tr, r['Remarks']);
   });
   grp('g2_body', (tr, r) => {
-    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']); td(tr, r['State']);
     ['Program', 'Finance', 'Comms'].forEach((p) => {
       td(tr, r[p + ' rating'] || 'Not yet', { heat: ratingHeat(r[p + ' rating']) });
       td(tr, r[p + ' recommendation'] || 'Not yet');
@@ -787,7 +753,7 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
     td(tr, r['Reviews completed (of 3)'], { heat: revHeat(+r['Reviews completed (of 3)']) });
   });
   grp('g3_body', (tr, r, rows) => {
-    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']); td(tr, r['State']);
     ['CSO NA score', 'DD report score', 'GRI NA score', '360 score'].forEach((k) => td(tr, pct(r[k]), { heat: scoreHeat(r[k]), title: k.replace(' score', '') + ': ' + (pct(r[k]) || 'no score yet') }));
     td(tr, r['Rank'], { heat: GREY }); td(tr, +r['Scores available (of 3)'] === 3 ? 'All three scores in; 360 = 30% CSO NA + 40% DD report + 30% GRI NA.' : 'Missing: ' + (r['Still waiting for'] || '—') + '.', { cls: 'why' });
   });
@@ -977,6 +943,56 @@ document.querySelectorAll('#app table').forEach(function(tb){
     document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
   });
   bar.appendChild(bt);wrap.parentNode.insertBefore(bar,wrap);
+});
+})();
+</script>
+<script>(function(){
+var PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','opacity','font-size','font-family','font-weight','text-anchor','dominant-baseline','letter-spacing'];
+function inline(src,dst){
+  var a=[src].concat(Array.prototype.slice.call(src.querySelectorAll('*'))),b=[dst].concat(Array.prototype.slice.call(dst.querySelectorAll('*')));
+  for(var i=0;i<a.length&&i<b.length;i++){var cs=getComputedStyle(a[i]);for(var k=0;k<PROPS.length;k++)b[i].style.setProperty(PROPS[k],cs.getPropertyValue(PROPS[k]));}
+}
+function findLegend(chart){
+  var e=chart.previousElementSibling,n=0;
+  while(e&&n<4){if(e.querySelector&&e.querySelector('.c6-sw')&&!e.matches('.c6-ctl'))return e;e=e.previousElementSibling;n++;}
+  return null;
+}
+function toPng(chart,title,fname){
+  var svg=chart.querySelector('svg');if(!svg)return;
+  var card=chart.closest('.c6-card')||document.body,bg=getComputedStyle(card).backgroundColor||'#fff';
+  var W=parseFloat(svg.getAttribute('width'))||svg.clientWidth,H=parseFloat(svg.getAttribute('height'))||svg.clientHeight;
+  var clone=svg.cloneNode(true);inline(svg,clone);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',W);clone.setAttribute('height',H);clone.setAttribute('viewBox','0 0 '+W+' '+H);
+  var xml=new XMLSerializer().serializeToString(clone);
+  var img=new Image();
+  img.onload=function(){
+    var S=2,P=20,font='Inter, system-ui, sans-serif';
+    var h2=card.querySelector('h2'),tc=h2?getComputedStyle(h2).color:'#3b82d0';
+    var leg=findLegend(chart),items=[];
+    if(leg)leg.querySelectorAll('span').forEach(function(sp){var sw=sp.querySelector('.c6-sw');if(sw)items.push([getComputedStyle(sw).backgroundColor,sp.textContent.trim()]);});
+    var tmp=document.createElement('canvas').getContext('2d');tmp.font='13px '+font;
+    var cw=Math.max(W,420)+P*2,x=P,y=0,rows=1,pos=[];
+    items.forEach(function(it){var w=tmp.measureText(it[1]).width+26;if(x+w>cw-P){x=P;rows++;}pos.push([x,rows,it]);x+=w+10;});
+    var headH=P+22+(items.length?rows*22+6:0)+8;
+    var cv=document.createElement('canvas');cv.width=Math.round(cw*S);cv.height=Math.round((headH+H+P)*S);
+    var c=cv.getContext('2d');c.scale(S,S);c.fillStyle=bg;c.fillRect(0,0,cw,headH+H+P);
+    c.textBaseline='alphabetic';c.fillStyle=tc;c.font='600 18px '+font;c.fillText(title,P,P+16);
+    c.font='13px '+font;
+    pos.forEach(function(p){var ty=P+22+p[1]*22-4;c.fillStyle=p[2][0];c.fillRect(p[0],ty-11,12,12);c.fillStyle=getComputedStyle(document.body).color;c.fillText(p[2][1],p[0]+17,ty);});
+    c.drawImage(img,(cw-W)/2,headH,W,H);
+    var d=new Date().toISOString().slice(0,10);
+    cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname+'_'+d+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);},'image/png');
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}
+document.querySelectorAll('#app .c6-chart').forEach(function(ch){
+  var card=ch.closest('.c6-card');var h=card&&card.querySelector('h2');var title=(h?h.textContent:'Chart').trim();
+  var all=card?card.querySelectorAll('.c6-chart'):[ch];var idx=Array.prototype.indexOf.call(all,ch);
+  var base='GRI_'+title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+(all.length>1?'_'+(idx+1):'');
+  var bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:flex-end;margin:0 0 4px';
+  var bt=document.createElement('button');bt.type='button';bt.className='c6-chip';bt.setAttribute('aria-pressed','false');bt.textContent='Download chart (PNG)';
+  bt.addEventListener('click',function(){toPng(ch,title,base);});
+  bar.appendChild(bt);ch.parentNode.insertBefore(bar,ch);
 });
 })();
 </script>
