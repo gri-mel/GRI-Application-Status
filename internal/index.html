@@ -952,4 +952,32 @@ document.getElementById('gf').addEventListener('submit',async function(e){
 });
 })();
 </script>
+<script>
+(function(){
+var clean=function(t){t=(t||'').replace(/\s+/g,' ').trim();return /^[=+@]|^-[A-Za-z]/.test(t)?"'"+t:t};
+var q=function(t){return '"'+t.replace(/"/g,'""')+'"'};
+document.querySelectorAll('#app table').forEach(function(tb){
+  var wrap=tb.closest('.c6-scroll')||tb;
+  var card=tb.closest('.c6-card')||tb.closest('section');
+  var h=card&&card.querySelector('h2');
+  var title=(h?h.textContent:'table').trim();
+  var bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:flex-end;margin:0 0 6px';
+  var bt=document.createElement('button');bt.type='button';bt.className='c6-chip';bt.setAttribute('aria-pressed','false');bt.textContent='Download table (CSV, opens in Excel)';
+  bt.addEventListener('click',function(){
+    var rows=[];
+    tb.querySelectorAll('tr').forEach(function(tr){
+      if(tr.hidden||tr.offsetParent===null)return;
+      var cells=Array.prototype.map.call(tr.children,function(c){return q(clean(c.textContent))});
+      if(cells.length)rows.push(cells.join(','));
+    });
+    var blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    var d=new Date().toISOString().slice(0,10);
+    a.download='GRI_'+title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'_'+d+'.csv';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  });
+  bar.appendChild(bt);wrap.parentNode.insertBefore(bar,wrap);
+});
+})();
+</script>
 </body></html>
