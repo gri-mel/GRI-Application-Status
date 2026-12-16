@@ -415,6 +415,55 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
       hide: () => { t.hidden = true; }
     };
   };
+  // Drill-down popover for chart bars: lists the organisations behind a number
+  const drillFor = (el) => {
+    el.style.position = 'relative';
+    const pop = document.createElement('div'); pop.hidden = true; pop.setAttribute('role', 'dialog');
+    pop.style.cssText = 'position:absolute;z-index:20;box-sizing:border-box;background:var(--cds-surface-popover);color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:10px;box-shadow:var(--cds-shadow-popover);padding:12px 14px;font-size:var(--cds-font-size-caption)';
+    el.appendChild(pop);
+    let timer = null, pinned = false, key = null;
+    const hideNow = () => { pop.hidden = true; pinned = false; key = null; };
+    const hideSoon = () => { clearTimeout(timer); timer = setTimeout(() => { if (!pinned) { pop.hidden = true; key = null; } }, 220); };
+    pop.addEventListener('mouseenter', () => clearTimeout(timer)); pop.addEventListener('mouseleave', hideSoon);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideNow(); });
+    const col = (g, showHd) => {
+      const c = document.createElement('div'); c.style.cssText = 'flex:1;min-width:0';
+      const hd = document.createElement('div'); hd.style.cssText = 'display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:6px';
+      if (g.color) { const dot = document.createElement('i'); dot.className = 'c6-sw'; dot.style.background = g.color; dot.style.margin = '0'; hd.appendChild(dot); }
+      hd.appendChild(document.createTextNode(g.label + ' (' + g.rows.length + ')')); if (showHd) c.appendChild(hd);
+      const list = document.createElement('div'); list.style.cssText = 'max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:2px';
+      if (!g.rows.length) { const n = document.createElement('div'); n.style.color = 'var(--color-fg-muted)'; n.textContent = 'None'; list.appendChild(n); }
+      g.rows.forEach((r) => {
+        const bt = document.createElement('button'); bt.type = 'button';
+        bt.style.cssText = 'font:inherit;text-align:left;background:none;border:0;padding:3px 4px;border-radius:5px;cursor:pointer;color:var(--color-fg)';
+        bt.title = 'Open ' + r['CSO code'];
+        const cd = document.createElement('b'); cd.textContent = r['CSO code']; cd.style.color = 'var(--b2)';
+        bt.append(cd, document.createTextNode(' ' + (r['Organisation'] || '')));
+        const nt = g.note ? g.note(r) : ''; if (nt) { const m = document.createElement('span'); m.style.color = 'var(--color-fg-muted)'; m.textContent = ' · ' + nt; bt.appendChild(m); }
+        bt.addEventListener('mouseenter', () => { bt.style.background = 'var(--b5)'; });
+        bt.addEventListener('mouseleave', () => { bt.style.background = 'none'; });
+        bt.addEventListener('click', () => { hideNow(); openCso(r['CSO code']); });
+        list.appendChild(bt);
+      });
+      c.appendChild(list); return c;
+    };
+    return {
+      hideSoon,
+      toggle: () => { pinned = !pinned; if (!pinned) hideNow(); },
+      show: (ev, spec) => {
+        clearTimeout(timer);
+        const k = spec.title; if (key === k && !pop.hidden) return; key = k;
+        const t = document.createElement('div'); t.style.cssText = 'font-weight:600;font-size:var(--cds-font-size-heading);margin-bottom:8px;color:var(--b2)'; t.textContent = spec.title;
+        const cols = document.createElement('div'); cols.style.cssText = 'display:flex;gap:14px'; spec.groups.forEach((g) => cols.appendChild(col(g, spec.groups.length > 1)));
+        pop.replaceChildren(t, cols);
+        const b = el.getBoundingClientRect();
+        pop.style.width = Math.min(spec.groups.length > 1 ? 480 : 340, b.width) + 'px'; pop.hidden = false;
+        pop.style.left = Math.max(0, Math.min(b.width - pop.offsetWidth, ev.clientX - b.left + 10)) + 'px';
+        pop.style.top = Math.max(0, ev.clientY - b.top + 8) + 'px';
+      }
+    };
+  };
+  const doneRev = (r, p) => !!r[p + ' rating'] && r[p + ' rating'] !== 'Not yet';
   const empty = (el, msg) => { el.replaceChildren(); const p = document.createElement('p'); p.textContent = msg; el.appendChild(p); };
   const measure = (svg, labels) => { const g = svg.append('g').attr('opacity', 0); let mx = 0; labels.forEach((l) => { const tx = TXT(g.append('text')).text(l); mx = Math.max(mx, (tx.node().getComputedTextLength && tx.node().getComputedTextLength()) || l.length * 6.6); }); g.remove(); return Math.ceil(mx); };
   const cnt = (rows, f) => rows.filter(f).length;
@@ -423,8 +472,8 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
   };
 
   // single-series horizontal bars
-  const hbar = (el, rows, lab, val, colorFn, fmt) => {
-    el.replaceChildren();
+  const hbar = (el, rows, lab, val, colorFn, fmt, drill) => {
+    el.replaceChildren(); el._lists = [];
     if (!rows.length) { empty(el, 'Nothing to show yet.'); return; }
     const w = Math.max(240, el.clientWidth), rowH = 26;
     const svg = d3.select(el).append('svg').attr('width', w).attr('role', 'img').attr('aria-label', 'Bar chart: ' + rows.map((r) => r[lab] + ' ' + (fmt ? fmt(r[val]) : r[val])).join(', '));
@@ -432,25 +481,31 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
     svg.attr('height', rowH * rows.length + 4);
     const mx = d3.max(rows, (r) => +r[val]) || 1;
     const x = d3.scaleLinear().domain([0, mx]).range([ml, w - mr]);
-    const tip = tipFor(el);
+    const tip = tipFor(el); const dp = drill ? drillFor(el) : null;
     rows.forEach((r, i) => {
       const y = 2 + i * rowH; const v = +r[val];
       TXT(svg.append('text').attr('x', ml - 8).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'end')).text(r[lab]);
-      svg.append('rect').attr('x', ml).attr('y', y + 3).attr('height', rowH - 6).attr('width', Math.max(2, x(v) - ml)).attr('rx', 3)
-        .style('fill', colorFn ? colorFn(r[lab], i) : BASE)
-        .on('mousemove', (ev) => tip.show(ev, r[lab] + ': ' + (fmt ? fmt(v) : v))).on('mouseleave', tip.hide);
+      const bar = svg.append('rect').attr('x', ml).attr('y', y + 3).attr('height', rowH - 6).attr('width', Math.max(2, x(v) - ml)).attr('rx', 3)
+        .style('fill', colorFn ? colorFn(r[lab], i) : BASE);
+      if (dp) {
+        (el._lists = el._lists || []).push(drill(r, i));
+        svg.append('rect').attr('x', 0).attr('y', y).attr('width', w).attr('height', rowH).style('fill', 'transparent').style('cursor', 'pointer')
+          .on('mouseenter', (ev) => { bar.style('opacity', 0.82); dp.show(ev, drill(r, i)); }).on('mouseleave', () => { bar.style('opacity', 1); dp.hideSoon(); }).on('click', () => dp.toggle());
+      } else {
+        bar.on('mousemove', (ev) => tip.show(ev, r[lab] + ': ' + (fmt ? fmt(v) : v))).on('mouseleave', tip.hide);
+      }
       svg.append('text').attr('x', x(v) + 6).attr('y', y + rowH / 2 + 4).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text(fmt ? fmt(v) : v);
     });
   };
   // stacked bars per group; cats in fixed order, blue shades by position
-  const stacked = (el, rows, gk, ck, vk, cats) => {
-    el.replaceChildren();
+  const stacked = (el, rows, gk, ck, vk, cats, drill) => {
+    el.replaceChildren(); el._lists = [];
     const groups = Array.from(new Set(rows.map((r) => r[gk])));
     if (!groups.length) { empty(el, 'Nothing to show yet.'); return; }
     const w = Math.max(240, el.clientWidth), rowH = 32;
     const svg = d3.select(el).append('svg').attr('width', w).attr('role', 'img').attr('aria-label', 'Stacked bars by ' + gk + ': ' + rows.map((r) => r[gk] + ' ' + r[ck] + ' ' + r[vk]).join(', '));
     const ml = measure(svg, groups.map(String)) + 12, mr = 8; svg.attr('height', rowH * groups.length + 4);
-    const tip = tipFor(el);
+    const tip = tipFor(el); const dp = drill ? drillFor(el) : null;
     groups.forEach((g, i) => {
       const rs = cats.map((c) => rows.find((r) => r[gk] === g && r[ck] === c)).filter(Boolean);
       const tot = d3.sum(rs, (r) => +r[vk]) || 1; let x0 = ml; const y = 2 + i * rowH;
@@ -459,8 +514,10 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
         const ww = (w - ml - mr) * (+r[vk] / tot);
         if (ww <= 0) return;
         const ci = cats.indexOf(r[ck]);
-        svg.append('rect').attr('x', x0).attr('y', y + 3).attr('height', rowH - 6).attr('width', Math.max(0, ww - 2)).attr('rx', 3).style('fill', BL[Math.min(ci, 3)])
-          .on('mousemove', (ev) => tip.show(ev, g + ' · ' + r[ck] + ': ' + r[vk])).on('mouseleave', tip.hide);
+        const seg = svg.append('rect').attr('x', x0).attr('y', y + 3).attr('height', rowH - 6).attr('width', Math.max(0, ww - 2)).attr('rx', 3).style('fill', BL[Math.min(ci, 3)]);
+        if (dp) (el._lists = el._lists || []).push(drill(g, r));
+        if (dp) seg.style('cursor', 'pointer').on('mouseenter', (ev) => { seg.style('opacity', 0.82); dp.show(ev, drill(g, r)); }).on('mouseleave', () => { seg.style('opacity', 1); dp.hideSoon(); }).on('click', () => dp.toggle());
+        else seg.on('mousemove', (ev) => tip.show(ev, g + ' · ' + r[ck] + ': ' + r[vk])).on('mouseleave', tip.hide);
         if (ww > 24) svg.append('text').attr('x', x0 + (ww - 2) / 2).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', ci <= 1 ? '#fff' : INK).style('pointer-events', 'none').text(r[vk]);
         x0 += ww;
       });
@@ -603,14 +660,18 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
   tile('b_avg', (a) => { const v = avg(a, '360 score'); return v == null ? '—' : pct(v); });
 
   // ---------- Master charts ----------
-  const bars = (name, build, colorFn, fmt) => D(name, (el) => { const a = rowsF(); if (!a) { el.replaceChildren(); return; } const r = build(a); hbar(el, r.rows, r.lab, r.val, colorFn, fmt); });
+  const bars = (name, build, colorFn, fmt) => D(name, (el) => { const a = rowsF(); if (!a) { el.replaceChildren(); return; } const r = build(a); hbar(el, r.rows, r.lab, r.val, colorFn, fmt, r.drill ? (row, i) => r.drill(row, a, i) : null); });
   const grouped = (a, key, order) => {
     const m = new Map(); a.forEach((r) => { const k = r[key] || 'Not set'; m.set(k, (m.get(k) || 0) + 1); });
     let out = Array.from(m, ([L, C]) => ({ L, C }));
     out = order ? out.sort((x, y) => (order.indexOf(x.L) + 99 * (order.indexOf(x.L) < 0)) - (order.indexOf(y.L) + 99 * (order.indexOf(y.L) < 0))) : out.sort((x, y) => y.C - x.C);
     return out;
   };
-  bars('ch_revdist', (a) => ({ rows: [0, 1, 2, 3].map((k) => ({ L: k + ' of 3', C: cnt(a, (r) => +r['Reviews completed (of 3)'] === k) })), lab: 'L', val: 'C' }));
+  const dnote = (r) => r['Decision'] || '';
+  const penNote = (r) => { const p = ['Program', 'Finance', 'Comms'].filter((x) => !doneRev(r, x)); return p.length ? 'Pending: ' + p.join(', ') : 'All reviews done'; };
+  const waitNote = (r) => (r['Still waiting for'] && r['Still waiting for'] !== 'Nothing') ? 'Waiting for: ' + r['Still waiting for'] : 'Nothing waiting';
+  bars('ch_revdist', (a) => ({ rows: [0, 1, 2, 3].map((k) => ({ L: k + ' of 3', K: k, C: cnt(a, (r) => +r['Reviews completed (of 3)'] === k) })), lab: 'L', val: 'C',
+    drill: (row, a2) => ({ title: 'Reviews completed ' + row.L + ': ' + row.C, groups: [{ label: row.L, color: BL[Math.min(row.K, 3)], rows: a2.filter((r) => (+r['Reviews completed (of 3)'] || 0) === row.K), note: penNote }] }) }));
   // Review stream progress: three animated rings; hover/tap opens a drill-down of done vs pending
   D('ch_revstream', (el) => {
     const a = rowsF(); el.replaceChildren(); if (!a) return;
@@ -623,6 +684,7 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
     const w = Math.max(240, el.clientWidth), colW = w / 3, R = Math.max(36, Math.min(72, colW / 2 - 14)), T = Math.max(10, R * 0.22), h = R * 2 + 62;
     const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'group')
       .attr('aria-label', 'Review progress by stream: ' + S.map((x) => x[0] + ' ' + dn(x[0]) + ' of ' + N).join(', '));
+    el._lists = S.map((x) => ({ title: x[0] + ' review: ' + dn(x[0]) + ' of ' + N + ' done', groups: [{ label: 'Done', rows: a.filter((r) => isDone(r, x[0])) }, { label: 'Pending', rows: a.filter((r) => !isDone(r, x[0])) }] }));
     const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const arc = d3.arc().innerRadius(R - T).outerRadius(R).cornerRadius(T / 2);
 
@@ -691,9 +753,10 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
     });
   });
 
-  bars('ch_dec', (a) => ({ rows: grouped(a, 'Decision', ['Selected', 'Pending scores', 'Not selected']), lab: 'L', val: 'C' }), (l, i) => BL[Math.min(i, 3)]);
-  bars('ch_stage', (a) => ({ rows: grouped(a, 'Overall stage'), lab: 'L', val: 'C' }));
-  bars('ch_state', (a) => ({ rows: grouped(a, 'State'), lab: 'L', val: 'C' }));
+  const byKey = (key, note, label) => (row, a2) => ({ title: label + ': ' + row.L + ' (' + row.C + ')', groups: [{ label: row.L, rows: a2.filter((r) => (r[key] || 'Not set') === row.L), note }] });
+  bars('ch_dec', (a) => ({ rows: grouped(a, 'Decision', ['Selected', 'Pending scores', 'Not selected']), lab: 'L', val: 'C', drill: byKey('Decision', (r) => num(r['360 score']) != null ? pct(r['360 score']) : '', 'Decision') }), (l, i) => BL[Math.min(i, 3)]);
+  bars('ch_stage', (a) => ({ rows: grouped(a, 'Overall stage'), lab: 'L', val: 'C', drill: byKey('Overall stage', waitNote, 'Stage') }));
+  bars('ch_state', (a) => ({ rows: grouped(a, 'State'), lab: 'L', val: 'C', drill: byKey('State', dnote, 'State') }));
 
   // merged ratings / recommendations
   const RAT = ['Low concern', 'Medium concern', 'High concern', 'Not yet'];
@@ -709,8 +772,13 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
   D('ch_dist', (el) => {
     const a = rowsF(); if (!a) { el.replaceChildren(); return; }
     const rows = distRows(a);
-    if (distStream) hbar(el, rows.map((r) => ({ L: r.Category, C: r.Count })), 'L', 'C', (l, i) => BL[Math.min(i, 3)]);
-    else stacked(el, rows, 'Stream', 'Category', 'Count', cats());
+    const dspec = (s, cat, n) => {
+      const key = s + (distMode === 'rating' ? ' rating' : ' recommendation'), oth = s + (distMode === 'rating' ? ' recommendation' : ' rating'), c = cats();
+      return { title: s + ' · ' + cat + ': ' + n, groups: [{ label: cat, color: BL[Math.min(c.indexOf(cat), 3)], note: (r) => (distMode === 'rating' ? 'Recommendation: ' : 'Rating: ') + (r[oth] || 'Not yet'),
+        rows: a.filter((r) => { const v = r[key] || 'Not yet'; return (c.includes(v) ? v : 'Not yet') === cat; }) }] };
+    };
+    if (distStream) hbar(el, rows.map((r) => ({ L: r.Category, C: r.Count })), 'L', 'C', (l, i) => BL[Math.min(i, 3)], null, (row) => dspec(distStream, row.L, row.C));
+    else stacked(el, rows, 'Stream', 'Category', 'Count', cats(), (g, r) => dspec(g, r.Category, r.Count));
   });
   D('leg_dist', (el) => swatches(el, cats().map((c, i) => [c, BL[Math.min(i, 3)]])));
   document.querySelectorAll('#dist-mode button').forEach((b) => b.addEventListener('click', () => {
@@ -765,11 +833,19 @@ start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c)
   const STREAMS = [['CSO NA score', 'CSO NA', 'CSO NA submissions', 0.3], ['DD report score', 'DD report', 'DD report submissions', 0.4], ['GRI NA score', 'GRI NA', 'GRI NA submissions', 0.3]];
   const SC = ['#1f4e8c', '#3b82d0', '#9cc3ee'];
   D('ch_prog', (el) => { const a = rowsF(); if (!a) { el.replaceChildren(); return; }
-    hbar(el, STREAMS.map((s) => ({ L: s[1], C: cnt(a, (r) => +r[s[2]] > 0) })), 'L', 'C', null, (v) => v + ' of ' + a.length); });
-  bars('ch_comp', (a) => ({ rows: [0, 1, 2, 3].map((k) => ({ L: k + ' of 3', C: cnt(a, (r) => +r['Scores available (of 3)'] === k) })), lab: 'L', val: 'C' }));
+    hbar(el, STREAMS.map((s) => ({ L: s[1], C: cnt(a, (r) => +r[s[2]] > 0) })), 'L', 'C', null, (v) => v + ' of ' + a.length, (row) => {
+      const s = STREAMS.find((x) => x[1] === row.L); const yes = a.filter((r) => +r[s[2]] > 0), no = a.filter((r) => !(+r[s[2]] > 0));
+      return { title: row.L + ' submissions: ' + row.C + ' of ' + a.length, groups: [{ label: 'Submitted', color: 'var(--color-ok)', rows: yes }, { label: 'Not yet', color: '#9aa8bb', rows: no }] };
+    }); });
+  bars('ch_comp', (a) => ({ rows: [0, 1, 2, 3].map((k) => ({ L: k + ' of 3', K: k, C: cnt(a, (r) => +r['Scores available (of 3)'] === k) })), lab: 'L', val: 'C',
+    drill: (row, a2) => ({ title: 'Assessments in ' + row.L + ': ' + row.C, groups: [{ label: row.L, color: BL[Math.min(row.K, 3)], rows: a2.filter((r) => (+r['Scores available (of 3)'] || 0) === row.K), note: waitNote }] }) }));
   D('ch_avg', (el) => { const a = rowsF(); if (!a) { el.replaceChildren(); return; }
     const rows = STREAMS.map((s) => ({ L: s[1], V: avg(a, s[0]) })).concat([{ L: '360 (weighted)', V: avg(a, '360 score') }]).filter((x) => x.V != null);
-    hbar(el, rows, 'L', 'V', null, (v) => (v * 100).toFixed(1) + '%'); });
+    hbar(el, rows, 'L', 'V', null, (v) => (v * 100).toFixed(1) + '%', (row) => {
+      const s = STREAMS.find((x) => x[1] === row.L); const k = s ? s[0] : '360 score';
+      const yes = a.filter((r) => num(r[k]) != null).sort((x, y) => num(y[k]) - num(x[k])), no = a.filter((r) => num(r[k]) == null);
+      return { title: row.L + ' average ' + (row.V * 100).toFixed(1) + '% (from ' + yes.length + ' of ' + a.length + ')', groups: [{ label: 'Score in', color: 'var(--color-ok)', rows: yes, note: (r) => pct(r[k]) }, { label: 'No score yet', color: '#9aa8bb', rows: no }] };
+    }); });
 
   // ranking: one column per organisation, stacked from its three weighted scores
   D('leg_rank', (el) => swatches(el, STREAMS.map((s, i) => [s[1] + ' (' + Math.round(s[3] * 100) + '%)', SC[i]])));
@@ -957,7 +1033,14 @@ function findLegend(chart){
   while(e&&n<4){if(e.querySelector&&e.querySelector('.c6-sw')&&!e.matches('.c6-ctl'))return e;e=e.previousElementSibling;n++;}
   return null;
 }
-function toPng(chart,title,fname){
+function flat(chart){var out=[];(chart._lists||[]).forEach(function(sp){sp.groups.forEach(function(g){g.rows.forEach(function(r){out.push({bar:sp.title,group:sp.groups.length>1?g.label:'',code:r['CSO code'],org:r['Organisation']||'',note:g.note?g.note(r):''});});});});return out;}
+function toCsv(chart,title,fname){
+  var q=function(t){t=String(t==null?'':t);return /^[=+@]|^-[A-Za-z]/.test(t)?"'"+t:t};var e=function(t){return '"'+q(t).replace(/"/g,'""')+'"'};
+  var rows=[['Bar','Group','CSO','Organisation','Note'].map(e).join(',')];
+  flat(chart).forEach(function(r){rows.push([r.bar,r.group,r.code,r.org,r.note].map(e).join(','));});
+  var blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname+'_CSO_list_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function toPng(chart,title,fname,withLists){
   var svg=chart.querySelector('svg');if(!svg)return;
   var card=chart.closest('.c6-card')||document.body,bg=getComputedStyle(card).backgroundColor||'#fff';
   var W=parseFloat(svg.getAttribute('width'))||svg.clientWidth,H=parseFloat(svg.getAttribute('height'))||svg.clientHeight;
@@ -974,24 +1057,53 @@ function toPng(chart,title,fname){
     var cw=Math.max(W,420)+P*2,x=P,y=0,rows=1,pos=[];
     items.forEach(function(it){var w=tmp.measureText(it[1]).width+26;if(x+w>cw-P){x=P;rows++;}pos.push([x,rows,it]);x+=w+10;});
     var headH=P+22+(items.length?rows*22+6:0)+8;
-    var cv=document.createElement('canvas');cv.width=Math.round(cw*S);cv.height=Math.round((headH+H+P)*S);
-    var c=cv.getContext('2d');c.scale(S,S);c.fillStyle=bg;c.fillRect(0,0,cw,headH+H+P);
+    var ops=[],LH=18,ly=0,body=getComputedStyle(document.body).color;
+    if(withLists&&chart._lists&&chart._lists.length){
+      var cols=cw>760?2:1,colW=(cw-P*2)/cols;
+      var fit=function(t,w){tmp.font='13px '+font;if(tmp.measureText(t).width<=w)return t;while(t.length>3&&tmp.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…';};
+      ly=22;ops.push({k:'rule',y:ly-10});
+      chart._lists.forEach(function(sp){
+        ops.push({k:'title',y:ly+14,t:sp.title});ly+=26;
+        sp.groups.forEach(function(g){
+          if(sp.groups.length>1){ops.push({k:'ghead',y:ly+12,t:g.label+' ('+g.rows.length+')',c:g.color});ly+=20;}
+          if(!g.rows.length){ops.push({k:'none',y:ly+12});ly+=LH;}
+          else{var per=Math.ceil(g.rows.length/cols);g.rows.forEach(function(r,i){var ci=Math.floor(i/per),ri=i%per;var nt=g.note?g.note(r):'';ops.push({k:'item',x:P+ci*colW,y:ly+12+ri*LH,w:colW-12,code:r['CSO code'],t:(r['Organisation']||'')+(nt?' · '+nt:'')});});ly+=per*LH;}
+          ly+=4;
+        });
+        ly+=8;
+      });
+    }
+    var cv=document.createElement('canvas');cv.width=Math.round(cw*S);cv.height=Math.round((headH+H+ly+P)*S);
+    var c=cv.getContext('2d');c.scale(S,S);c.fillStyle=bg;c.fillRect(0,0,cw,headH+H+ly+P);
     c.textBaseline='alphabetic';c.fillStyle=tc;c.font='600 18px '+font;c.fillText(title,P,P+16);
     c.font='13px '+font;
     pos.forEach(function(p){var ty=P+22+p[1]*22-4;c.fillStyle=p[2][0];c.fillRect(p[0],ty-11,12,12);c.fillStyle=getComputedStyle(document.body).color;c.fillText(p[2][1],p[0]+17,ty);});
     c.drawImage(img,(cw-W)/2,headH,W,H);
+    var oy=headH+H;
+    ops.forEach(function(o){
+      if(o.k==='rule'){c.fillStyle='rgba(120,140,170,.35)';c.fillRect(P,oy+o.y,cw-P*2,1);}
+      else if(o.k==='title'){c.fillStyle=tc;c.font='600 14px '+font;c.fillText(o.t,P,oy+o.y);}
+      else if(o.k==='ghead'){if(o.c){c.fillStyle=o.c;c.fillRect(P,oy+o.y-10,10,10);}c.fillStyle=body;c.font='600 13px '+font;c.fillText(o.t,P+(o.c?16:0),oy+o.y);}
+      else if(o.k==='none'){c.fillStyle='#8a97a8';c.font='13px '+font;c.fillText('None',P,oy+o.y);}
+      else if(o.k==='item'){c.font='600 13px '+font;c.fillStyle=tc;c.fillText(o.code,o.x,oy+o.y);var cwid=c.measureText(o.code).width;c.font='13px '+font;c.fillStyle=body;c.fillText(fit(o.t,o.w-cwid-8),o.x+cwid+8,oy+o.y);}
+    });
     var d=new Date().toISOString().slice(0,10);
-    cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname+'_'+d+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);},'image/png');
+    cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname+(withLists?'_with_CSO_list_':'_')+d+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);},'image/png');
   };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
 }
+window.__chartExport={png:toPng,csv:toCsv};
 document.querySelectorAll('#app .c6-chart').forEach(function(ch){
   var card=ch.closest('.c6-card');var h=card&&card.querySelector('h2');var title=(h?h.textContent:'Chart').trim();
   var all=card?card.querySelectorAll('.c6-chart'):[ch];var idx=Array.prototype.indexOf.call(all,ch);
   var base='GRI_'+title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+(all.length>1?'_'+(idx+1):'');
-  var bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:flex-end;margin:0 0 4px';
+  var bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 4px';
   var bt=document.createElement('button');bt.type='button';bt.className='c6-chip';bt.setAttribute('aria-pressed','false');bt.textContent='Download chart (PNG)';
   bt.addEventListener('click',function(){toPng(ch,title,base);});
+  if(/^(ch_dec|ch_state|ch_dist|ch_avg|ch_prog|ch_comp|ch_revdist|ch_stage|ch_revstream)$/.test(ch.getAttribute('data-draw')||'')){
+    var bl=document.createElement('button');bl.type='button';bl.className='c6-chip';bl.setAttribute('aria-pressed','false');bl.textContent='Download CSO list (CSV)';
+    bl.addEventListener('click',function(){toCsv(ch,title,base);});bar.appendChild(bl);
+  }
   bar.appendChild(bt);ch.parentNode.insertBefore(bar,ch);
 });
 })();
