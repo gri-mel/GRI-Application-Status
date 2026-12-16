@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GRI selection dashboard</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{--color-bg:#f4f8fd;--color-panel:#ffffff;--color-fg:#14243a;--color-fg-muted:#4b5f78;--color-border-line:#d3e0f0;--color-ok:#2e9e6b;--color-warn:#e0a526;--color-bad:#d1495b;
+--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-pad-lg:16px;--cds-radius:8px;--cds-font-size-caption:.8rem;--cds-font-size-heading:1.1rem;--cds-font-size-title:1.9rem;--cds-font-weight-medium:600;
+--cds-text-secondary:#4b5f78;--cds-chart-grid:#dbe6f3;--cds-border:#d3e0f0;--cds-surface-popover:#ffffff;--cds-shadow-popover:0 6px 20px rgba(15,40,80,.18);
+--font-anthropic-sans:'Inter',system-ui,sans-serif;--font-anthropic-serif:'Space Grotesk',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--color-bg:#0d1829;--color-panel:#13233a;--color-fg:#e6eefa;--color-fg-muted:#9fb3cf;--color-border-line:#26405f;--cds-text-secondary:#9fb3cf;--cds-chart-grid:#26405f;--cds-border:#26405f;--cds-surface-popover:#13233a;color-scheme:dark}}
+html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);padding:20px max(16px,env(safe-area-inset-left,0px))}
+.dash-select{font:inherit;padding:5px 10px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg)}
+[hidden]{display:none!important}
+.gate{max-width:420px;margin:12vh auto 0;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.gate h1{font-family:var(--font-anthropic-serif);font-size:1.5rem;margin:0;color:#3b82d0}
+.gate p{margin:0;color:var(--color-fg-muted);line-height:1.5}
+.gate input{font:inherit;padding:11px 12px;border-radius:8px;border:1.5px solid #7fb1e6;background:var(--color-bg);color:var(--color-fg)}
+.gate button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px;background:#1f4e8c;color:#fff;cursor:pointer}
+.gate .err{color:var(--color-bad);min-height:1.2em}
+</style>
+<style>
+.c6-ov { --b1: #1f4e8c; --b2: #3b82d0; --b3: #7fb1e6; --b4: #c3d9f2; --b5: #e8f1fb; }
+.c6 { --b1: #1f4e8c; --b2: #3b82d0; --b3: #7fb1e6; --b4: #c3d9f2; --b5: #e8f1fb; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.c6 h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; color: var(--b2); }
+.c6 h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); color: var(--b2); }
+.c6 h3 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 var(--cds-gap-sm); color: var(--b2); text-transform: uppercase; letter-spacing: .04em; }
+.c6 p { margin: 0; color: var(--color-fg-muted); }
+.c6-top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--cds-gap-md); flex-wrap: wrap; }
+.c6-cohort { display: flex; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.c6-tabs, .c6-seg { display: flex; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.c6-tab, .c6-seg button, .c6-chip { font: inherit; padding: 6px 14px; border-radius: var(--cds-radius); border: 1px solid var(--b3); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.c6-seg button, .c6-chip { padding: 4px 12px; font-size: var(--cds-font-size-caption); }
+.c6-tab[aria-selected="true"], .c6-seg button[aria-selected="true"], .c6-chip[aria-pressed="true"] { background: var(--b1); border-color: var(--b1); color: #fff; }
+.c6-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.c6-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-top: 3px solid var(--b2); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.c6-tile .n { font-family: var(--font-anthropic-serif); font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; display: block; color: var(--b2); }
+.c6-tile .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.c6-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.c6-stack { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.c6-scroll { overflow-x: auto; }
+.c6 table { border-collapse: separate; border-spacing: 0 3px; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.c6 th, .c6 td { text-align: left; padding: 7px 10px; white-space: nowrap; vertical-align: top; }
+.c6 th { color: var(--b2); font-weight: var(--cds-font-weight-medium); }
+.c6 th.sortable { cursor: pointer; user-select: none; }
+.c6 th.sortable[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+.c6 th.sortable[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+.c6 td.code { font-weight: var(--cds-font-weight-medium); color: var(--b2); }
+.c6 td.heat { text-align: center; border-radius: 4px; min-width: 84px; }
+.c6 td.cell { background: var(--color-bg); }
+.c6 td.why { white-space: normal; min-width: 230px; max-width: 300px; background: var(--color-bg); }
+.c6 td.why .rec { font-weight: var(--cds-font-weight-medium); }
+.c6 td.why .sub { color: var(--color-fg-muted); margin-top: 2px; }
+.c6 tr.row { cursor: pointer; }
+.c6 tr.row:hover td.cell, .c6 tr.row:hover td.why { background: var(--b5); color: #0b2545; }
+.c6-ctl { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; margin-bottom: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.c6-search { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 10px; border-radius: var(--cds-radius); border: 1px solid var(--b3); background: var(--color-bg); color: var(--color-fg); min-width: 180px; }
+.c6-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0; }
+.c6-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.c6-chart { min-height: 260px; position: relative; }
+.c6-note { font-size: var(--cds-font-size-caption); }
+.c6-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+.c6-grid .c6-card { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.c6-tip { position: absolute; pointer-events: none; z-index: 5; padding: 4px 8px; border-radius: 6px; font-size: var(--cds-font-size-caption); background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); color: var(--cds-text-secondary); white-space: nowrap; }
+.c6-chart svg { display: block; max-width: 100%; }
+.c6 .c6-leg { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.c6-chart.sm { min-height: 100px; }
+.c6-ov { position: fixed; inset: 0; z-index: 50; background: rgba(8, 24, 48, .5); display: flex; justify-content: flex-end; }
+.c6-ov[hidden] { display: none; }
+.c6-pn { width: min(600px, 100%); height: 100%; overflow-y: auto; background: var(--color-panel); color: var(--color-fg); padding: var(--cds-pad-lg); box-shadow: -8px 0 24px rgba(0,0,0,.25); font-size: var(--cds-font-size-caption); }
+.c6-pn [data-draw="cso_panel"] { display: flex; flex-direction: column; gap: 10px; }
+.c6-pn .hdb { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; background: var(--b1); color: #fff; border-radius: 10px; padding: 14px 16px; }
+.c6-pn .hdb .ttl { font-size: var(--cds-font-size-heading); font-weight: 600; }
+.c6-pn .hdb .sub { opacity: .85; margin-top: 2px; }
+.c6-pn .hdb .dmy { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); }
+.c6-pn .x { font: inherit; border: 0; background: #fff; color: var(--b1); font-weight: 600; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.c6-pn .sec { background: var(--b2); color: #fff; border-radius: 8px; padding: 6px 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-top: 6px; }
+.c6-pn .lab { display: inline-block; background: var(--b4); color: #0b2545; border-radius: 8px; padding: 4px 12px; font-weight: 600; }
+.c6-pn .sum { background: var(--b5); color: #0b2545; border-left: 4px solid var(--b2); border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.c6-pn .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.c6-pn .step { border: 1px solid var(--color-border-line); border-radius: 10px; padding: 10px; background: var(--color-bg); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.c6-pn .step .note { color: var(--color-fg-muted); }
+.c6-pn .pill { display: inline-block; padding: 3px 12px; border-radius: 6px; }
+.c6-pn .blk { border: 1px solid var(--color-border-line); border-radius: 10px; padding: 10px 12px; background: var(--color-bg); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.c6-pn .kv { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; align-items: center; }
+.c6-pn .bar { height: 26px; border-radius: 6px; background: var(--b5); position: relative; overflow: hidden; }
+.c6-pn .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--b2); }
+.c6-pn .bar .val { position: absolute; left: 10px; top: 0; bottom: 0; display: flex; align-items: center; font-weight: 600; color: #0b2545; }
+.c6-pn .sc { display: grid; grid-template-columns: 170px 1fr; gap: 8px 12px; align-items: center; }
+.c6-pn .cmt { flex-direction: column; align-items: flex-start; }
+.c6-pn .btn { font: inherit; border: 0; background: var(--b1); color: #fff; font-weight: 600; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+.c6-pn .btn:hover { background: var(--b2); }
+.c6-pn .cmt .note { color: var(--color-fg-muted); }
+</style>
+
+</head><body>
+<div class="gate" id="gate">
+  <h1>GRI selection dashboard</h1>
+  <p>For GRI team members only. Enter the passphrase you were given.</p>
+  <form id="gf" autocomplete="off"><div style="display:flex;flex-direction:column;gap:10px">
+    <label for="pw" style="font-weight:600">Passphrase</label>
+    <input id="pw" type="password" autocomplete="off" spellcheck="false">
+    <button type="submit" id="gb">Open dashboard</button>
+    <div class="err" id="gerr" role="alert"></div></div></form>
+</div>
+<div id="app" hidden>
+<div class="c6">
+  <div class="c6-top">
+    <h1 id="title">Process dashboard</h1>
+    <div class="c6-cohort"><label for="f-cohort">Cohort</label><select class="dash-select" id="f-cohort" data-draw="f_cohort" aria-label="Filter by cohort"></select></div>
+  </div>
+  <div class="c6-tabs" role="tablist">
+    <button class="c6-tab" role="tab" id="tab-master" aria-selected="true">Master dashboard</button>
+    <button class="c6-tab" role="tab" id="tab-backend" aria-selected="false">Backend 360 dashboard</button>
+  </div>
+
+
+  <section id="sec-master" class="c6-stack">
+    <div class="c6-tiles">
+      <div class="c6-tile"><span class="n" data-draw="t_total">—</span><span class="l">Organisations</span></div>
+      <div class="c6-tile"><span class="n" data-draw="t_sel">—</span><span class="l">Selected</span></div>
+      <div class="c6-tile"><span class="n" data-draw="b_top">—</span><span class="l">Highest 360 score</span></div>
+      <div class="c6-tile"><span class="n" data-draw="b_avg">—</span><span class="l">Average 360 score</span></div>
+    </div>
+
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Decision tracker</h2>
+        <p class="c6-note">Organisations by decision.</p>
+        <div class="c6-chart sm" data-draw="ch_dec"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Organisations by state</h2>
+        <div class="c6-chart sm" data-draw="ch_state"></div>
+      </div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Assessment and decision tracker by organisation</h2>
+      <div class="c6-seg" role="tablist" id="proc-seg">
+        <button role="tab" data-g="g0" aria-selected="true">Decision</button>
+        <button role="tab" data-g="g2" aria-selected="false">Internal reviews</button>
+        <button role="tab" data-g="g3" aria-selected="false">Assessment scores</button>
+      </div>
+      <p class="c6-note" style="margin-top: var(--cds-gap-sm)">Click any row for the full picture of that organisation.</p>
+
+      <div id="g0">
+        <div class="c6-legend">
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>Selected</span>
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-warn) 35%, transparent)"></i>Pending scores</span>
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-bad) 35%, transparent)"></i>Not selected</span>
+          <span>“Basis” says what led to the decision.</span>
+        </div>
+        <div class="c6-scroll"><table data-source="master" data-row-key="CSO code">
+          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="Reviews completed (of 3)">Reviews (of 3)</th><th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th data-field="Decision">Decision</th><th>Basis</th></tr></thead>
+          <tbody data-draw="g0_body"></tbody>
+        </table></div>
+      </div>
+      <div id="g2" hidden>
+        <div class="c6-legend">
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>Low concern</span>
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-warn) 35%, transparent)"></i>Medium concern</span>
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-bad) 35%, transparent)"></i>High concern</span>
+          <span><i class="c6-sw" style="background: var(--color-border-line)"></i>Not yet reviewed</span>
+        </div>
+        <div class="c6-scroll"><table data-source="master" data-row-key="CSO code">
+          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="Program rating">Program</th><th data-field="Program recommendation">Program recommendation</th><th data-field="Finance rating">Finance</th><th data-field="Finance recommendation">Finance recommendation</th><th data-field="Comms rating">Comms</th><th data-field="Comms recommendation">Comms recommendation</th><th data-field="Reviews completed (of 3)">Done (of 3)</th></tr></thead>
+          <tbody data-draw="g2_body"></tbody>
+        </table></div>
+      </div>
+      <div id="g3" hidden>
+        <div class="c6-legend">
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-bad) 45%, transparent)"></i>Below 50%</span>
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-warn) 40%, transparent)"></i>Around 50%</span>
+          <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 45%, transparent)"></i>Above 50%</span>
+          <span><i class="c6-sw" style="background: var(--color-border-line)"></i>No score yet</span>
+        </div>
+        <div class="c6-scroll"><table data-source="master" data-row-key="CSO code">
+          <thead><tr><th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="CSO NA score">CSO NA</th><th data-field="DD report score">DD report</th><th data-field="GRI NA score">GRI NA</th><th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th>Basis</th></tr></thead>
+          <tbody data-draw="g3_body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Distribution of ratings and recommendations</h2>
+      <div class="c6-ctl">
+        <div class="c6-seg" id="dist-mode">
+          <button data-m="rating" aria-selected="true">Ratings</button>
+          <button data-m="rec" aria-selected="false">Recommendations</button>
+        </div>
+        <label for="dist-stream">Stream</label>
+        <select class="dash-select" id="dist-stream" aria-label="Filter by review stream">
+          <option value="">All streams</option><option>Program</option><option>Finance</option><option>Comms</option>
+        </select>
+      </div>
+      <div class="c6-leg" data-draw="leg_dist"></div>
+      <div class="c6-chart sm" data-draw="ch_dist"></div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Average assessment scores</h2>
+      <p class="c6-note">Average of the scores submitted so far, per stream, and the weighted 360 score.</p>
+      <div class="c6-chart sm" data-draw="ch_avg"></div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Weighted 360 scores and ranking</h2>
+      <p class="c6-note">Each column is one organisation, ranked left to right. The column is built from its three weighted scores, so you see both the total and what it is made of. Only organisations with all three scores are ranked. Weights: <b>30%</b> CSO NA, <b>40%</b> DD report, <b>30%</b> GRI NA (as set in the workbook’s Settings tab). Click a column for details.</p>
+      <div class="c6-leg" data-draw="leg_rank"></div>
+      <div class="c6-chart" data-draw="rank_chart"></div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Comparative assessment performance</h2>
+      <p class="c6-note">Each row is an organisation with its three scores. Click a dot for details.</p>
+      <div class="c6-leg" data-draw="leg_cmp"></div>
+      <div class="c6-chart" data-draw="cmp_chart"></div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Organisation register</h2>
+      <div class="c6-ctl">
+        <input class="c6-search" id="m-search" type="search" placeholder="Search code, organisation or remarks" aria-label="Search organisations">
+        <label for="f-decision">Decision</label><select class="dash-select" id="f-decision" data-draw="f_decision" aria-label="Filter by decision"></select>
+        <label for="f-state">State</label><select class="dash-select" id="f-state" data-draw="f_state" aria-label="Filter by state"></select>
+      </div>
+      <div class="c6-scroll">
+        <table data-source="master" data-row-key="CSO code" id="master-table">
+          <thead><tr>
+            <th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th><th data-field="State">State</th>
+            <th data-field="Reviews completed (of 3)">Reviews (of 3)</th>
+            <th data-field="360 score">360 score</th><th data-field="Rank">Rank</th><th data-field="Decision">Decision</th>
+            <th data-field="Remarks">Remarks</th>
+          </tr></thead>
+          <tbody data-draw="master_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-backend" class="c6-stack" hidden>
+    <div class="c6-tiles">
+      <div class="c6-tile"><span class="n" data-draw="t_app">—</span><span class="l">Applications received</span></div>
+      <div class="c6-tile"><span class="n" data-draw="t_na">—</span><span class="l">CSO NA submitted</span></div>
+      <div class="c6-tile"><span class="n" data-draw="b_all">—</span><span class="l">All 3 assessments in</span></div>
+      <div class="c6-tile"><span class="n" data-draw="t_rev">—</span><span class="l">All 3 reviews completed</span></div>
+      <div class="c6-tile"><span class="n" data-draw="b_wait">—</span><span class="l">Still waiting for an assessment</span></div>
+    </div>
+
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Submission progress</h2>
+        <p class="c6-note">Organisations with at least one submission, per assessment stream.</p>
+        <div class="c6-chart sm" data-draw="ch_prog"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Completion status</h2>
+        <p class="c6-note">Organisations by assessments in (of 3).</p>
+        <div class="c6-chart sm" data-draw="ch_comp"></div>
+      </div>
+    </div>
+
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Review completion status</h2>
+        <p class="c6-note">Organisations by number of reviews completed (of 3).</p>
+        <div class="c6-chart sm" data-draw="ch_revdist"></div>
+        <p class="c6-note">Organisations with a review done, by review stream.</p>
+        <div class="c6-chart sm" data-draw="ch_revstream"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Overall stage</h2>
+        <p class="c6-note">Organisations by overall stage.</p>
+        <div class="c6-chart sm" data-draw="ch_stage"></div>
+      </div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Internal review progress heatmap</h2>
+      <p class="c6-note">Program, Finance and Comms review status for each organisation. Click a row for its process steps.</p>
+      <div class="c6-legend">
+        <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>Review done</span>
+        <span><i class="c6-sw" style="background: var(--color-border-line)"></i>Pending</span>
+      </div>
+      <div class="c6-scroll">
+        <table data-source="master" data-row-key="CSO code" id="revheat-table">
+          <thead><tr>
+            <th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th>
+            <th data-field="Program rating">Program</th><th data-field="Finance rating">Finance</th><th data-field="Comms rating">Comms</th>
+            <th data-field="Reviews completed (of 3)">Done (of 3)</th>
+          </tr></thead>
+          <tbody data-draw="rev_heat"></tbody>
+          <tfoot><tr id="rev-heat-foot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="c6-card">
+      <h2>Process tracker by organisation</h2>
+      <div class="c6-ctl">
+        <input class="c6-search" id="b-search" type="search" placeholder="Search code or organisation" aria-label="Search organisations">
+        <button class="c6-chip" data-b="" aria-pressed="true">All</button>
+        <button class="c6-chip" data-b="done" aria-pressed="false">All 3 assessments in</button>
+        <button class="c6-chip" data-b="wait" aria-pressed="false">Still waiting</button>
+        <label for="f-stage">Stage</label><select class="dash-select" id="f-stage" data-draw="f_stage" aria-label="Filter by stage"></select>
+      </div>
+      <div class="c6-legend">
+        <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>Done</span>
+        <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-warn) 35%, transparent)"></i>In progress</span>
+        <span><i class="c6-sw" style="background: var(--color-border-line)"></i>Not yet</span>
+        <span>Click a row for its process steps and comments.</span>
+      </div>
+      <div class="c6-scroll">
+        <table data-source="master" data-row-key="CSO code" id="backend-table">
+          <thead><tr>
+            <th data-field="CSO code">CSO</th><th data-field="Organisation">Organisation</th>
+            <th data-field="Application received">Application</th><th data-field="CSO NA submitted">CSO NA</th>
+            <th data-field="Reviews completed (of 3)">Internal reviews (of 3)</th>
+            <th data-field="DD report submissions">DD visit report</th><th data-field="GRI NA submissions">GRI NA</th><th data-field="Overall stage">Stage</th>
+            <th data-field="Still waiting for">Still waiting for</th>
+          </tr></thead>
+          <tbody data-draw="backend_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <p class="c6-note">Snapshot of the Dashboard data tab of the Cohort Master workbook, updated daily. Last update: <span id="asof">—</span>. Rows marked “(dummy)” are test entries.</p>
+</div>
+
+<div class="c6-ov" id="cso-ov" hidden><div class="c6-pn" id="cso-pn" role="dialog" aria-modal="true" aria-label="Organisation details"><div data-draw="cso_panel"></div></div></div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+window.dash=(function(){var draws={},cbs=[],rows=null;
+function run(n){var el=document.querySelector('[data-draw="'+n+'"]');if(el&&draws[n])draws[n](el)}
+return{loader:function(){},draw:function(n,fn){if(fn){draws[n]=fn;if(rows)run(n)}else run(n)},
+data:function(){return rows?{status:'ok',data:rows}:{status:'loading'}},
+onData:function(cb){cbs.push(cb)},setLink:function(k){try{history.replaceState(null,'','#'+k)}catch(e){}},
+start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c){c()})}}})();
+</script>
+<script>
+(function () {
+  // ---------- Loader: one tab, one record per CSO ----------
+  const parseCohort = ({ answer }) => {
+    const t = typeof answer === 'string' ? answer : (answer && (answer.text || answer.content)) || JSON.stringify(answer);
+    const lines = t.split('\n');
+    const start = lines.findIndex((l) => l.startsWith('## Sheet: Dashboard data'));
+    if (start < 0) throw new Error('Sheet Dashboard data not found. The answer began: ' + t.slice(0, 600));
+    const head = lines[start + 1].split('\t').map((x) => x.trim());
+    const scoreCols = ['CSO NA score', 'DD report score', 'GRI NA score', '360 score'];
+    const pc = (s) => { const m = /^≈?\s*([\d.]+)\s*%$/.exec(String(s).trim()); return m ? Math.round(parseFloat(m[1]) * 1e4) / 1e6 : null; };
+    const recs = [];
+    let row = 1;
+    for (let i = start + 2; i < lines.length; i++) {
+      const l = lines[i];
+      if (l.startsWith('Formulas:') || l.startsWith('## ')) break;
+      const e = /^\[(\d+) empty rows?\]/.exec(l);
+      if (e) { row += +e[1]; continue; }
+      row++;
+      if (!l) continue;
+      const c = l.split('\t'); const o = { __row: row };
+      head.forEach((x, k) => { o[x] = (c[k] || '').trim(); });
+      if (o['CSO code']) recs.push(o);
+    }
+    const sv = lines.findIndex((l) => l.startsWith('## Stored values'));
+    if (sv >= 0) {
+      let on = false;
+      for (let i = sv + 1; i < lines.length; i++) {
+        const l = lines[i];
+        if (/^Sheet /.test(l)) { on = l.startsWith('Sheet Dashboard data:'); continue; }
+        if (!on) continue;
+        const m = /^([A-Z]+)(\d+): (.+)$/.exec(l); if (!m) continue;
+        const x = head[m[1].charCodeAt(0) - 65]; const v = pc(m[3]);
+        const rec = recs.find((r) => r.__row === +m[2]);
+        if (rec && x && scoreCols.includes(x) && v != null) rec[x] = v;
+      }
+    }
+    const hasCohort = head.includes('Cohort');
+    recs.forEach((r) => {
+      scoreCols.forEach((x) => { if (typeof r[x] === 'string') { const v = pc(r[x]); r[x] = v == null ? '' : v; } });
+      if (r['State']) r['State'] = String(r['State']).split('/').pop().trim();
+      if (r['Still waiting for']) r['Still waiting for'] = String(r['Still waiting for']).trim().replace(/\s{2,}/g, ', ');
+      if (r['Data source'] === 'Dummy' && r['Organisation'] && !/dummy/i.test(r['Organisation'])) r['Organisation'] += ' (dummy)';
+      r['Cohort'] = r['Cohort'] || (hasCohort ? 'Unassigned' : 'C6');
+      delete r.__row;
+    });
+    return recs;
+  };
+  dash.loader('master', { description: 'Reads the Dashboard data tab (built from Master and Backend 360) into one record per CSO. Scores come as fractions.', fn: parseCohort });
+
+  // ---------- Helpers ----------
+  const names = [];
+  const D = (name, fn) => { names.push(name); dash.draw(name, fn); };
+  const refresh = () => names.forEach((n) => dash.draw(n));
+  const num = (v) => (v === '' || v == null || isNaN(+v)) ? null : +v;
+  const pct = (v) => { const n = num(v); return n == null ? '' : (n * 100).toFixed(1) + '%'; };
+  const ok = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : null; };
+  let cohortF = '';
+  const allRows = () => ok('master');
+  const rowsF = () => { const a = allRows(); if (!a) return null; return cohortF ? a.filter((r) => r['Cohort'] === cohortF) : a; };
+  const mix = (c, p) => 'color-mix(in srgb, var(' + c + ') ' + p + '%, transparent)';
+  const GREY = 'var(--color-border-line)';
+  const BL = ['#1f4e8c', '#3b82d0', '#7fb1e6', '#c3d9f2'];
+  const BASE = '#3b82d0';
+  const INK = '#0b2545';
+  const scoreHeat = (v) => {
+    const n = num(v); if (n == null) return GREY;
+    return n < 0.5 ? 'color-mix(in srgb, ' + mix('--color-bad', 40) + ' ' + Math.round((1 - n / 0.5) * 100) + '%, ' + mix('--color-warn', 40) + ')'
+                   : 'color-mix(in srgb, ' + mix('--color-ok', 40) + ' ' + Math.round(((n - 0.5) / 0.5) * 100) + '%, ' + mix('--color-warn', 40) + ')';
+  };
+  const ratingHeat = (v) => /High/.test(v) ? mix('--color-bad', 35) : /Medium/.test(v) ? mix('--color-warn', 35) : /Low/.test(v) ? mix('--color-ok', 35) : GREY;
+  const yesHeat = (v) => v === 'Yes' ? mix('--color-ok', 35) : GREY;
+  const decHeat = (v) => v === 'Selected' ? mix('--color-ok', 35) : v === 'Not selected' ? mix('--color-bad', 35) : mix('--color-warn', 35);
+  const revHeat = (rv) => rv === 3 ? mix('--color-ok', 35) : (rv === 0 ? GREY : mix('--color-warn', 35));
+  const td = (tr, text, o) => {
+    o = o || {}; const c = document.createElement('td');
+    c.textContent = text; c.className = o.heat ? 'heat' : (o.cls || 'cell');
+    if (o.heat) c.style.background = o.heat;
+    if (o.title) c.title = o.title;
+    tr.appendChild(c); return c;
+  };
+  const mk = (r) => { const tr = document.createElement('tr'); tr.className = 'row'; tr.dataset.key = encodeURIComponent(r['CSO code']); return tr; };
+  const TXT = (s) => s.style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)');
+  const tipFor = (el) => {
+    el.style.position = 'relative';
+    const t = document.createElement('div'); t.className = 'c6-tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show: (ev, txt) => { const b = el.getBoundingClientRect(); t.textContent = txt; t.hidden = false; const tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(b.width - tw, ev.clientX - b.left + 10)) + 'px'; t.style.top = Math.max(0, ev.clientY - b.top - 30) + 'px'; },
+      hide: () => { t.hidden = true; }
+    };
+  };
+  const empty = (el, msg) => { el.replaceChildren(); const p = document.createElement('p'); p.textContent = msg; el.appendChild(p); };
+  const measure = (svg, labels) => { const g = svg.append('g').attr('opacity', 0); let mx = 0; labels.forEach((l) => { const tx = TXT(g.append('text')).text(l); mx = Math.max(mx, (tx.node().getComputedTextLength && tx.node().getComputedTextLength()) || l.length * 6.6); }); g.remove(); return Math.ceil(mx); };
+  const cnt = (rows, f) => rows.filter(f).length;
+  const swatches = (el, items) => {
+    el.replaceChildren(...items.map((it) => { const s = document.createElement('span'); const sw = document.createElement('i'); sw.className = 'c6-sw'; sw.style.background = it[1]; s.appendChild(sw); s.appendChild(document.createTextNode(it[0])); return s; }));
+  };
+
+  // single-series horizontal bars
+  const hbar = (el, rows, lab, val, colorFn, fmt) => {
+    el.replaceChildren();
+    if (!rows.length) { empty(el, 'Nothing to show yet.'); return; }
+    const w = Math.max(240, el.clientWidth), rowH = 26;
+    const svg = d3.select(el).append('svg').attr('width', w).attr('role', 'img').attr('aria-label', 'Bar chart: ' + rows.map((r) => r[lab] + ' ' + (fmt ? fmt(r[val]) : r[val])).join(', '));
+    const ml = Math.min(w * 0.45, measure(svg, rows.map((r) => String(r[lab]))) + 12), mr = 54;
+    svg.attr('height', rowH * rows.length + 4);
+    const mx = d3.max(rows, (r) => +r[val]) || 1;
+    const x = d3.scaleLinear().domain([0, mx]).range([ml, w - mr]);
+    const tip = tipFor(el);
+    rows.forEach((r, i) => {
+      const y = 2 + i * rowH; const v = +r[val];
+      TXT(svg.append('text').attr('x', ml - 8).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'end')).text(r[lab]);
+      svg.append('rect').attr('x', ml).attr('y', y + 3).attr('height', rowH - 6).attr('width', Math.max(2, x(v) - ml)).attr('rx', 3)
+        .style('fill', colorFn ? colorFn(r[lab], i) : BASE)
+        .on('mousemove', (ev) => tip.show(ev, r[lab] + ': ' + (fmt ? fmt(v) : v))).on('mouseleave', tip.hide);
+      svg.append('text').attr('x', x(v) + 6).attr('y', y + rowH / 2 + 4).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text(fmt ? fmt(v) : v);
+    });
+  };
+  // stacked bars per group; cats in fixed order, blue shades by position
+  const stacked = (el, rows, gk, ck, vk, cats) => {
+    el.replaceChildren();
+    const groups = Array.from(new Set(rows.map((r) => r[gk])));
+    if (!groups.length) { empty(el, 'Nothing to show yet.'); return; }
+    const w = Math.max(240, el.clientWidth), rowH = 32;
+    const svg = d3.select(el).append('svg').attr('width', w).attr('role', 'img').attr('aria-label', 'Stacked bars by ' + gk + ': ' + rows.map((r) => r[gk] + ' ' + r[ck] + ' ' + r[vk]).join(', '));
+    const ml = measure(svg, groups.map(String)) + 12, mr = 8; svg.attr('height', rowH * groups.length + 4);
+    const tip = tipFor(el);
+    groups.forEach((g, i) => {
+      const rs = cats.map((c) => rows.find((r) => r[gk] === g && r[ck] === c)).filter(Boolean);
+      const tot = d3.sum(rs, (r) => +r[vk]) || 1; let x0 = ml; const y = 2 + i * rowH;
+      TXT(svg.append('text').attr('x', ml - 8).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'end')).text(g);
+      rs.forEach((r) => {
+        const ww = (w - ml - mr) * (+r[vk] / tot);
+        if (ww <= 0) return;
+        const ci = cats.indexOf(r[ck]);
+        svg.append('rect').attr('x', x0).attr('y', y + 3).attr('height', rowH - 6).attr('width', Math.max(0, ww - 2)).attr('rx', 3).style('fill', BL[Math.min(ci, 3)])
+          .on('mousemove', (ev) => tip.show(ev, g + ' · ' + r[ck] + ': ' + r[vk])).on('mouseleave', tip.hide);
+        if (ww > 24) svg.append('text').attr('x', x0 + (ww - 2) / 2).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', ci <= 1 ? '#fff' : INK).style('pointer-events', 'none').text(r[vk]);
+        x0 += ww;
+      });
+    });
+  };
+
+  // ---------- Cohort filter ----------
+  D('f_cohort', (sel) => {
+    const a = allRows(); if (!a) return;
+    const vals = Array.from(new Set(a.map((r) => r['Cohort']).filter(Boolean))).sort();
+    sel.replaceChildren(new Option('All cohorts', ''), ...vals.map((s) => new Option(s)));
+    sel.value = cohortF;
+    sel.onchange = () => { cohortF = sel.value; refresh(); };
+  });
+
+  // ---------- Drill-down panel ----------
+  let cur = null;
+  let activeTab = 'master';
+  let commentsApi = null;
+  try { claude.use('comments').then((c) => { commentsApi = c; if (cur) dash.draw('cso_panel'); }).catch(() => {}); } catch (e) { /* comments not offered */ }
+  const ov = document.getElementById('cso-ov');
+  const openCso = (code) => { cur = code; ov.hidden = false; dash.draw('cso_panel'); };
+  const closeCso = () => { cur = null; ov.hidden = true; };
+  ov.addEventListener('click', (e) => { if (e.target === ov) closeCso(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ov.hidden) closeCso(); });
+  document.addEventListener('click', (e) => { const tr = e.target.closest && e.target.closest('tr[data-key]'); if (tr) openCso(decodeURIComponent(tr.dataset.key)); });
+  const nScored = (rows) => cnt(rows, (r) => num(r['360 score']) != null);
+  const basis = (r, rows) => {
+    if (r['Decision'] === 'Selected') return 'Ranked ' + r['Rank'] + ' of ' + nScored(rows) + ' with all three scores; within the selected group.';
+    if (r['Decision'] === 'Not selected') return 'Ranked ' + r['Rank'] + ' of ' + nScored(rows) + ' with all three scores; outside the selected group.';
+    return r['Still waiting for'] ? 'Waiting for: ' + r['Still waiting for'] + '.' : 'Scores not complete yet.';
+  };
+  const el$ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const pill = (text, bg) => { const s = el$('span', 'pill', text || '—'); s.style.background = bg; return s; };
+  const lab = (t) => el$('span', 'lab', t);
+  const sec = (t) => el$('div', 'sec', t);
+  const WTS = [['CSO NA score', 'CSO NA', 0.3, 'CSO NA submissions'], ['DD report score', 'DD report', 0.4, 'DD report submissions'], ['GRI NA score', 'GRI NA', 0.3, 'GRI NA submissions']];
+  const standing = (r, pool) => {
+    const parts = [];
+    if (activeTab === 'backend') {
+      parts.push('Stage: ' + (r['Overall stage'] || 'not set') + '.');
+      parts.push('Assessments in: ' + (r['Scores available (of 3)'] || 0) + ' of 3.');
+      parts.push('Reviews completed: ' + (r['Reviews completed (of 3)'] || 0) + ' of 3.');
+      parts.push(r['Still waiting for'] ? 'Waiting for: ' + r['Still waiting for'] + '.' : 'Nothing is waiting.');
+    } else {
+      parts.push('Reviews completed: ' + (r['Reviews completed (of 3)'] || 0) + ' of 3.');
+      parts.push('Scores in: ' + (r['Scores available (of 3)'] || 0) + ' of 3.');
+      parts.push(basis(r, pool));
+    }
+    return parts.join(' ');
+  };
+  D('cso_panel', (host) => {
+    host.replaceChildren();
+    const a = allRows(); if (!a || !cur) return;
+    const r = a.find((x) => x['CSO code'] === cur); if (!r) return;
+    const pool = a.filter((x) => x['Cohort'] === r['Cohort']);
+
+    const hd = el$('div', 'hdb'); const left = el$('div');
+    left.appendChild(el$('div', 'ttl', r['Organisation']));
+    left.appendChild(el$('div', 'sub', r['CSO code'] + (r['State'] ? ' · ' + r['State'] : '') + (r['Cohort'] ? ' · ' + r['Cohort'] : '')));
+    if (r['Data source'] === 'Dummy') left.appendChild(el$('div', 'dmy', 'Dummy entry'));
+    hd.appendChild(left);
+    const x = el$('button', 'x', 'Close'); x.type = 'button'; x.addEventListener('click', closeCso); hd.appendChild(x);
+    host.appendChild(hd);
+
+    const sum = el$('div', 'sum'); sum.appendChild(el$('div', 'lab', 'Where this organisation stands')); sum.appendChild(el$('div', null, standing(r, pool))); host.appendChild(sum);
+
+    const isB = activeTab === 'backend';
+    if (isB) host.appendChild(sec('Process steps'));
+    const steps = el$('div', 'steps');
+    const step = (n, title, status, bg, note) => {
+      const b = el$('div', 'step'); const t = el$('div', 't'); t.appendChild(el$('span', 'lab', n + '. ' + title)); b.appendChild(t);
+      b.appendChild(pill(status, bg)); if (note) b.appendChild(el$('div', 'note', note)); steps.appendChild(b);
+    };
+    const subm = (k) => +r[k] || 0;
+    step(1, 'Application', r['Application received'] === 'Yes' ? 'Received' : 'Not received', yesHeat(r['Application received']));
+    step(2, 'CSO needs assessment', r['CSO NA submitted'] === 'Yes' ? 'Submitted' : 'Not submitted', yesHeat(r['CSO NA submitted']), subm('CSO NA submissions') + ' submission(s)');
+    const done = (p) => r[p + ' rating'] && r[p + ' rating'] !== 'Not yet';
+    step(3, 'Internal reviews', (r['Reviews completed (of 3)'] || 0) + ' of 3 done', revHeat(+r['Reviews completed (of 3)']), ['Program', 'Finance', 'Comms'].map((p) => p + ': ' + (done(p) ? 'done' : 'pending')).join(' · '));
+    step(4, 'GRI due-diligence visit', subm('DD report submissions') > 0 ? 'Report in' : 'Awaiting report', yesHeat(subm('DD report submissions') > 0 ? 'Yes' : 'No'), subm('DD report submissions') + ' report(s)');
+    step(5, 'GRI needs assessment', subm('GRI NA submissions') > 0 ? 'Submitted' : 'Awaiting', yesHeat(subm('GRI NA submissions') > 0 ? 'Yes' : 'No'), subm('GRI NA submissions') + ' submission(s)');
+    if (isB) host.appendChild(steps);
+
+    if (!isB) {
+    host.appendChild(sec('Internal review ratings'));
+    ['Program', 'Finance', 'Comms'].forEach((p) => {
+      const rating = r[p + ' rating'] || 'Not yet', rec = r[p + ' recommendation'];
+      const b = el$('div', 'blk'); b.appendChild(lab(p + ' team'));
+      b.appendChild(pill(rating, ratingHeat(rating)));
+      b.appendChild(pill(rec && rec !== 'Not yet' ? rec : 'No recommendation yet', GREY));
+      host.appendChild(b);
+    });
+
+    host.appendChild(sec('Scores and how the 360 score is built'));
+    const sc = el$('div', 'sc');
+    const scRow = (name, v, dark) => {
+      sc.appendChild(lab(name));
+      const bar = el$('div', 'bar'); const f = el$('i'); f.style.width = v == null ? '0%' : (v * 100) + '%'; if (dark) f.style.background = BL[0]; bar.appendChild(f);
+      const t = el$('span', 'val', v == null ? 'No score yet' : pct(v)); if (v != null && v >= 0.25) t.style.color = '#fff'; bar.appendChild(t);
+      sc.appendChild(bar);
+    };
+    WTS.forEach((k) => scRow(k[1] + ' (' + Math.round(k[2] * 100) + '%)', num(r[k[0]]), false));
+    scRow('360 score', num(r['360 score']), true);
+    host.appendChild(sc);
+
+    host.appendChild(sec('Decision'));
+    const kv = el$('div', 'kv');
+    const row = (k, node) => { kv.appendChild(lab(k)); const s = el$('span'); s.appendChild(node); kv.appendChild(s); };
+    row('Rank', document.createTextNode(r['Rank'] ? r['Rank'] + ' of ' + nScored(pool) : 'Not ranked yet'));
+    row('Decision', pill(r['Decision'], decHeat(r['Decision'])));
+    row('Why', document.createTextNode(basis(r, pool)));
+    if (r['Remarks']) row('Remarks', document.createTextNode(r['Remarks']));
+    host.appendChild(kv);
+    }
+
+    if (commentsApi && activeTab === 'backend') {
+      host.appendChild(sec('Comments'));
+      const cb = el$('div', 'blk cmt'); cb.id = 'cso-' + String(r['CSO code']).replace(/[^A-Za-z0-9_-]/g, '_');
+      const btn = el$('button', 'btn', 'Add a comment on this organisation'); btn.type = 'button';
+      const msg = el$('div', 'note', 'Comments are shared with everyone who can open this dashboard.');
+      btn.addEventListener('click', () => {
+        commentsApi.openComposer({ element: cb }).then((res) => { if (res && res.opened === false) msg.textContent = 'Click inside the page first, then try again.'; })
+          .catch(() => { msg.textContent = 'Commenting is not available for you on this dashboard.'; });
+      });
+      cb.appendChild(btn); cb.appendChild(msg); host.appendChild(cb);
+    }
+  });
+
+  // ---------- Tiles ----------
+  const tile = (name, fn) => D(name, (el) => { const a = rowsF(); el.textContent = a ? fn(a) : '—'; el.classList.remove('dash-skeleton'); });
+  const avg = (a, k) => { const v = a.map((r) => num(r[k])).filter((x) => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  tile('t_total', (a) => a.length);
+  tile('t_app', (a) => cnt(a, (r) => r['Application received'] === 'Yes'));
+  tile('t_na', (a) => cnt(a, (r) => r['CSO NA submitted'] === 'Yes'));
+  tile('t_rev', (a) => cnt(a, (r) => +r['Reviews completed (of 3)'] === 3));
+  tile('t_sel', (a) => cnt(a, (r) => r['Decision'] === 'Selected'));
+  tile('b_all', (a) => cnt(a, (r) => +r['Scores available (of 3)'] === 3));
+  tile('b_wait', (a) => cnt(a, (r) => +r['Scores available (of 3)'] < 3));
+  tile('b_top', (a) => { const v = a.map((r) => num(r['360 score'])).filter((x) => x != null); return v.length ? pct(Math.max(...v)) : '—'; });
+  tile('b_avg', (a) => { const v = avg(a, '360 score'); return v == null ? '—' : pct(v); });
+
+  // ---------- Master charts ----------
+  const bars = (name, build, colorFn, fmt) => D(name, (el) => { const a = rowsF(); if (!a) { el.replaceChildren(); return; } const r = build(a); hbar(el, r.rows, r.lab, r.val, colorFn, fmt); });
+  const grouped = (a, key, order) => {
+    const m = new Map(); a.forEach((r) => { const k = r[key] || 'Not set'; m.set(k, (m.get(k) || 0) + 1); });
+    let out = Array.from(m, ([L, C]) => ({ L, C }));
+    out = order ? out.sort((x, y) => (order.indexOf(x.L) + 99 * (order.indexOf(x.L) < 0)) - (order.indexOf(y.L) + 99 * (order.indexOf(y.L) < 0))) : out.sort((x, y) => y.C - x.C);
+    return out;
+  };
+  bars('ch_revdist', (a) => ({ rows: [0, 1, 2, 3].map((k) => ({ L: k + ' of 3', C: cnt(a, (r) => +r['Reviews completed (of 3)'] === k) })), lab: 'L', val: 'C' }));
+  bars('ch_revstream', (a) => ({ rows: ['Program', 'Finance', 'Comms'].map((s) => ({ L: s, C: cnt(a, (r) => r[s + ' rating'] && r[s + ' rating'] !== 'Not yet') })), lab: 'L', val: 'C' }));
+  bars('ch_dec', (a) => ({ rows: grouped(a, 'Decision', ['Selected', 'Pending scores', 'Not selected']), lab: 'L', val: 'C' }), (l, i) => BL[Math.min(i, 3)]);
+  bars('ch_stage', (a) => ({ rows: grouped(a, 'Overall stage'), lab: 'L', val: 'C' }));
+  bars('ch_state', (a) => ({ rows: grouped(a, 'State'), lab: 'L', val: 'C' }));
+
+  // merged ratings / recommendations
+  const RAT = ['Low concern', 'Medium concern', 'High concern', 'Not yet'];
+  const REC = ['Proceed', 'Proceed with conditions', 'Do not proceed', 'Not yet'];
+  let distMode = 'rating', distStream = '';
+  const cats = () => distMode === 'rating' ? RAT : REC;
+  const distRows = (a) => {
+    const c = cats(); const streams = distStream ? [distStream] : ['Program', 'Finance', 'Comms'];
+    const out = [];
+    streams.forEach((s) => { c.forEach((k) => { out.push({ Stream: s, Category: k, Count: cnt(a, (r) => { const v = r[s + (distMode === 'rating' ? ' rating' : ' recommendation')] || 'Not yet'; return (c.includes(v) ? v : 'Not yet') === k; }) }); }); });
+    return out;
+  };
+  D('ch_dist', (el) => {
+    const a = rowsF(); if (!a) { el.replaceChildren(); return; }
+    const rows = distRows(a);
+    if (distStream) hbar(el, rows.map((r) => ({ L: r.Category, C: r.Count })), 'L', 'C', (l, i) => BL[Math.min(i, 3)]);
+    else stacked(el, rows, 'Stream', 'Category', 'Count', cats());
+  });
+  D('leg_dist', (el) => swatches(el, cats().map((c, i) => [c, BL[Math.min(i, 3)]])));
+  document.querySelectorAll('#dist-mode button').forEach((b) => b.addEventListener('click', () => {
+    distMode = b.dataset.m;
+    document.querySelectorAll('#dist-mode button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    dash.draw('ch_dist'); dash.draw('leg_dist');
+  }));
+  document.getElementById('dist-stream').addEventListener('change', (e) => { distStream = e.target.value; dash.draw('ch_dist'); });
+
+  // ---------- Master tables ----------
+  let stateF = '', decF = '', stageF = '', mQ = '';
+  const fsel = (name, field, get, set, target) => D(name, (sel) => {
+    const rows = rowsF() || [];
+    const vals = Array.from(new Set(rows.map((r) => r[field]).filter(Boolean))).sort();
+    sel.replaceChildren(new Option('All', ''), ...vals.map((s) => new Option(s)));
+    sel.value = get(); sel.onchange = () => { set(sel.value); dash.draw(target || 'master_body'); };
+  });
+  fsel('f_state', 'State', () => stateF, (v) => { stateF = v; });
+  fsel('f_decision', 'Decision', () => decF, (v) => { decF = v; });
+  fsel('f_stage', 'Overall stage', () => stageF, (v) => { stageF = v; }, 'backend_body');
+  document.getElementById('m-search').addEventListener('input', (e) => { mQ = e.target.value.toLowerCase(); dash.draw('master_body'); });
+
+  D('master_body', (tb) => {
+    const rows = rowsF();
+    if (!rows) { tb.replaceChildren(); return; }
+    const f = rows.filter((r) => (!stateF || r['State'] === stateF) && (!decF || r['Decision'] === decF) &&
+      (!mQ || (r['CSO code'] + ' ' + r['Organisation'] + ' ' + r['Remarks']).toLowerCase().includes(mQ)));
+    tb.replaceChildren(...f.map((r) => {
+      const tr = mk(r);
+      td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']); td(tr, r['State']);
+      td(tr, r['Reviews completed (of 3)'], { heat: revHeat(+r['Reviews completed (of 3)']) });
+      td(tr, pct(r['360 score']), { heat: scoreHeat(r['360 score']) });
+      td(tr, r['Rank'], { heat: GREY });
+      td(tr, r['Decision'], { heat: decHeat(r['Decision']) });
+      td(tr, r['Remarks']);
+      return tr;
+    }));
+  });
+  const grp = (name, fn) => D(name, (tb) => {
+    const rows = rowsF();
+    if (!rows) { tb.replaceChildren(); return; }
+    tb.replaceChildren(...rows.map((r) => { const tr = mk(r); fn(tr, r, rows); return tr; }));
+  });
+  grp('g0_body', (tr, r, rows) => {
+    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+    td(tr, r['Reviews completed (of 3)'], { heat: revHeat(+r['Reviews completed (of 3)']) });
+    td(tr, pct(r['360 score']), { heat: scoreHeat(r['360 score']) }); td(tr, r['Rank'], { heat: GREY });
+    td(tr, r['Decision'], { heat: decHeat(r['Decision']) });
+    td(tr, basis(r, rows), { cls: 'why' });
+  });
+  grp('g2_body', (tr, r) => {
+    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+    ['Program', 'Finance', 'Comms'].forEach((p) => {
+      td(tr, r[p + ' rating'] || 'Not yet', { heat: ratingHeat(r[p + ' rating']) });
+      td(tr, r[p + ' recommendation'] || 'Not yet');
+    });
+    td(tr, r['Reviews completed (of 3)'], { heat: revHeat(+r['Reviews completed (of 3)']) });
+  });
+  grp('g3_body', (tr, r, rows) => {
+    td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+    ['CSO NA score', 'DD report score', 'GRI NA score', '360 score'].forEach((k) => td(tr, pct(r[k]), { heat: scoreHeat(r[k]), title: k.replace(' score', '') + ': ' + (pct(r[k]) || 'no score yet') }));
+    td(tr, r['Rank'], { heat: GREY }); td(tr, +r['Scores available (of 3)'] === 3 ? 'All three scores in; 360 = 30% CSO NA + 40% DD report + 30% GRI NA.' : 'Missing: ' + (r['Still waiting for'] || '—') + '.', { cls: 'why' });
+  });
+  document.querySelectorAll('#proc-seg button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#proc-seg button').forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); document.getElementById(x.dataset.g).hidden = !on; });
+  }));
+
+  // ---------- Backend charts ----------
+  const STREAMS = [['CSO NA score', 'CSO NA', 'CSO NA submissions', 0.3], ['DD report score', 'DD report', 'DD report submissions', 0.4], ['GRI NA score', 'GRI NA', 'GRI NA submissions', 0.3]];
+  const SC = ['#1f4e8c', '#3b82d0', '#9cc3ee'];
+  D('ch_prog', (el) => { const a = rowsF(); if (!a) { el.replaceChildren(); return; }
+    hbar(el, STREAMS.map((s) => ({ L: s[1], C: cnt(a, (r) => +r[s[2]] > 0) })), 'L', 'C', null, (v) => v + ' of ' + a.length); });
+  bars('ch_comp', (a) => ({ rows: [0, 1, 2, 3].map((k) => ({ L: k + ' of 3', C: cnt(a, (r) => +r['Scores available (of 3)'] === k) })), lab: 'L', val: 'C' }));
+  D('ch_avg', (el) => { const a = rowsF(); if (!a) { el.replaceChildren(); return; }
+    const rows = STREAMS.map((s) => ({ L: s[1], V: avg(a, s[0]) })).concat([{ L: '360 (weighted)', V: avg(a, '360 score') }]).filter((x) => x.V != null);
+    hbar(el, rows, 'L', 'V', null, (v) => (v * 100).toFixed(1) + '%'); });
+
+  // ranking: one column per organisation, stacked from its three weighted scores
+  D('leg_rank', (el) => swatches(el, STREAMS.map((s, i) => [s[1] + ' (' + Math.round(s[3] * 100) + '%)', SC[i]])));
+  D('rank_chart', (el) => {
+    const a = rowsF(); el.replaceChildren();
+    if (!a) return;
+    const rows = a.filter((r) => num(r['360 score']) != null).sort((x, y) => num(y['360 score']) - num(x['360 score']));
+    if (!rows.length) { empty(el, 'No organisation has all three scores yet.'); return; }
+    const showCodes = rows.length <= 24;
+    const w = Math.max(280, el.clientWidth), H = 300, ml = 40, mr = 8, mt = 22, mb = showCodes ? 84 : 34;
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', H + mb).attr('role', 'img')
+      .attr('aria-label', 'Ranked columns of weighted 360 scores: ' + rows.map((r, i) => '#' + (i + 1) + ' ' + r['CSO code'] + ' ' + pct(r['360 score'])).join(', '));
+    const top = Math.min(1, Math.ceil(Math.max(...rows.map((r) => num(r['360 score']))) * 10) / 10 + 0.1);
+    const y = d3.scaleLinear().domain([0, top]).range([H, mt]);
+    const step = (w - ml - mr) / rows.length, bw = Math.min(54, step * 0.7);
+    const tip = tipFor(el);
+    y.ticks(5).forEach((t) => {
+      svg.append('line').attr('x1', ml).attr('x2', w - mr).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+      TXT(svg.append('text').attr('x', ml - 6).attr('y', y(t) + 4).attr('text-anchor', 'end')).text(Math.round(t * 100) + '%');
+    });
+    const sel = rows.filter((r) => r['Decision'] === 'Selected').length;
+    rows.forEach((r, i) => {
+      const cx = ml + step * i + step / 2; let acc = 0;
+      STREAMS.forEach((s, j) => {
+        const v = num(r[s[0]]) || 0, part = v * s[3];
+        svg.append('rect').attr('x', cx - bw / 2).attr('width', bw).attr('y', y(acc + part)).attr('height', Math.max(0, y(acc) - y(acc + part) - 1)).style('fill', SC[j]).style('cursor', 'pointer')
+          .on('mousemove', (ev) => tip.show(ev, '#' + (i + 1) + ' ' + r['CSO code'] + ' · ' + s[1] + ' ' + pct(v) + ' × ' + Math.round(s[3] * 100) + '% = ' + (part * 100).toFixed(1) + ' pts · 360: ' + pct(r['360 score'])))
+          .on('mouseleave', tip.hide).on('click', () => openCso(r['CSO code']));
+        acc += part;
+      });
+      if (step >= 30) TXT(svg.append('text').attr('x', cx).attr('y', y(num(r['360 score'])) - 5).attr('text-anchor', 'middle')).text((num(r['360 score']) * 100).toFixed(0));
+      svg.append('text').attr('x', cx).attr('y', H + 16).attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('font-weight', 600).text('#' + (i + 1));
+      if (showCodes) TXT(svg.append('text').attr('transform', 'translate(' + cx + ',' + (H + 28) + ') rotate(-45)').attr('text-anchor', 'end')).text(r['CSO code']);
+    });
+    if (sel > 0 && sel < rows.length) {
+      const xc = ml + step * sel;
+      svg.append('line').attr('x1', xc).attr('x2', xc).attr('y1', mt - 14).attr('y2', H).style('stroke', 'var(--b1, #1f4e8c)').style('stroke-width', 1.5).style('stroke-dasharray', '5 4');
+      TXT(svg.append('text').attr('x', xc - 6).attr('y', mt - 6).attr('text-anchor', 'end')).text('Selected (top ' + sel + ')');
+      TXT(svg.append('text').attr('x', xc + 6).attr('y', mt - 6)).text('Not selected');
+    }
+  });
+
+  D('leg_cmp', (el) => swatches(el, STREAMS.map((s, i) => [s[1], SC[i]])));
+  D('cmp_chart', (el) => {
+    const data = rowsF(); el.replaceChildren();
+    if (!data) return;
+    const rows = data.slice().sort((a, b) => String(a['CSO code']).localeCompare(String(b['CSO code'])));
+    if (!rows.length) { empty(el, 'Nothing to show yet.'); return; }
+    const w = Math.max(280, el.clientWidth), rowH = 24, mb = 22;
+    const svg = d3.select(el).append('svg').attr('width', w).attr('role', 'img').attr('aria-label', 'Dot plot of CSO NA, DD report and GRI NA scores per organisation');
+    const ml = measure(svg, rows.map((r) => String(r['CSO code']))) + 12, mr = 12;
+    svg.attr('height', rows.length * rowH + mb + 4);
+    const x = d3.scaleLinear().domain([0, 1]).range([ml, w - mr]);
+    const tip = tipFor(el);
+    [0, 0.25, 0.5, 0.75, 1].forEach((t) => svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 0).attr('y2', rows.length * rowH + 2).style('stroke', 'var(--cds-chart-grid)'));
+    rows.forEach((r, i) => {
+      const yy = 2 + i * rowH + rowH / 2;
+      TXT(svg.append('text').attr('x', ml - 8).attr('y', yy + 4).attr('text-anchor', 'end')).text(r['CSO code']);
+      STREAMS.forEach((k, j) => { const v = num(r[k[0]]); if (v == null) return;
+        svg.append('circle').attr('cx', x(v)).attr('cy', yy).attr('r', 6).style('fill', SC[j]).style('stroke', 'var(--color-panel)').style('stroke-width', 2).style('cursor', 'pointer')
+          .on('mousemove', (ev) => tip.show(ev, r['CSO code'] + ' · ' + k[1] + ': ' + pct(v))).on('mouseleave', tip.hide).on('click', () => openCso(r['CSO code'])); });
+    });
+    const ax = d3.axisBottom(x).tickValues([0, 0.25, 0.5, 0.75, 1]).tickFormat((d) => Math.round(d * 100) + '%');
+    svg.append('g').attr('transform', 'translate(0,' + (rows.length * rowH + 4) + ')').call(ax).selectAll('text').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)');
+  });
+
+  // Backend: internal review heatmap (status only; no ratings)
+  D('rev_heat', (tb) => {
+    const rows = rowsF();
+    if (!rows) { tb.replaceChildren(); return; }
+    const done = (r, p) => !!r[p + ' rating'] && r[p + ' rating'] !== 'Not yet';
+    const sorted = rows.slice().sort((a, b) => (+a['Reviews completed (of 3)'] || 0) - (+b['Reviews completed (of 3)'] || 0));
+    tb.replaceChildren(...sorted.map((r) => {
+      const tr = mk(r); const rv = +r['Reviews completed (of 3)'] || 0;
+      td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+      ['Program', 'Finance', 'Comms'].forEach((p) => td(tr, done(r, p) ? 'Done' : 'Pending', { heat: done(r, p) ? mix('--color-ok', 35) : GREY }));
+      td(tr, rv + ' of 3', { heat: revHeat(rv) });
+      return tr;
+    }));
+    const ft = document.getElementById('rev-heat-foot');
+    if (ft) {
+      const c = (p) => rows.filter((r) => done(r, p)).length;
+      const cell = (t) => { const x = document.createElement('td'); x.textContent = t; x.style.fontWeight = '600'; return x; };
+      ft.replaceChildren(cell('Total'), cell(''), cell(c('Program') + ' of ' + rows.length), cell(c('Finance') + ' of ' + rows.length), cell(c('Comms') + ' of ' + rows.length), cell(''));
+    }
+  });
+
+  // Backend: process tracker (steps only, no scores)
+  const stepHeat = (done, started) => done ? mix('--color-ok', 35) : (started ? mix('--color-warn', 35) : GREY);
+  let bQ = '', bF = '';
+  D('backend_body', (tb) => {
+    const rows = rowsF();
+    if (!rows) { tb.replaceChildren(); return; }
+    const f = rows.filter((r) => (!bQ || (r['CSO code'] + ' ' + r['Organisation']).toLowerCase().includes(bQ)) &&
+      (!bF || (bF === 'done' ? +r['Scores available (of 3)'] === 3 : +r['Scores available (of 3)'] < 3)) &&
+      (!stageF || r['Overall stage'] === stageF));
+    tb.replaceChildren(...f.map((r) => {
+      const tr = mk(r); const subm = (k) => +r[k] > 0; const rv = +r['Reviews completed (of 3)'] || 0;
+      td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
+      td(tr, r['Application received'] === 'Yes' ? 'Received' : 'Not yet', { heat: stepHeat(r['Application received'] === 'Yes') });
+      td(tr, r['CSO NA submitted'] === 'Yes' ? 'Submitted' : 'Not yet', { heat: stepHeat(r['CSO NA submitted'] === 'Yes') });
+      td(tr, rv + ' of 3', { heat: stepHeat(rv === 3, rv > 0), title: ['Program', 'Finance', 'Comms'].map((p) => p + ': ' + (r[p + ' rating'] && r[p + ' rating'] !== 'Not yet' ? 'done' : 'pending')).join(' · ') });
+      td(tr, subm('DD report submissions') ? 'In' : 'Not yet', { heat: stepHeat(subm('DD report submissions')) });
+      td(tr, subm('GRI NA submissions') ? 'In' : 'Not yet', { heat: stepHeat(subm('GRI NA submissions')) });
+      td(tr, r['Overall stage']); td(tr, r['Still waiting for']);
+      return tr;
+    }));
+  });
+  document.getElementById('b-search').addEventListener('input', (e) => { bQ = e.target.value.toLowerCase(); dash.draw('backend_body'); });
+  document.querySelectorAll('.c6-chip').forEach((b) => b.addEventListener('click', () => {
+    bF = b.dataset.b;
+    document.querySelectorAll('.c6-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('backend_body');
+  }));
+
+  // ---------- Tabs ----------
+  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'] };
+  const show = (k) => {
+    for (const key in tabs) { const on = key === k; document.getElementById(tabs[key][0]).setAttribute('aria-selected', String(on)); document.getElementById(tabs[key][1]).hidden = !on; }
+    activeTab = k; closeCso();
+    dash.setLink(k);
+    refresh();
+  };
+  document.getElementById('tab-master').addEventListener('click', () => show('master'));
+  document.getElementById('tab-backend').addEventListener('click', () => show('backend'));
+  dash.onData(() => { if (location.hash === '#backend' && document.getElementById('sec-backend').hidden) show('backend'); });
+})();
+</script>
+
+<script>
+(function(){
+var b64=function(s){var x=atob(s),a=new Uint8Array(x.length);for(var i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return a};
+document.getElementById('gf').addEventListener('submit',async function(e){
+  e.preventDefault();var err=document.getElementById('gerr'),btn=document.getElementById('gb');err.textContent='';btn.disabled=true;btn.textContent='Checking…';
+  try{
+    var d=await (await fetch('data.enc.json?'+Date.now(),{cache:'no-store'})).json();
+    var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('pw').value),'PBKDF2',false,['deriveKey']);
+    var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d.salt),iterations:d.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},k,b64(d.ct));
+    var j=JSON.parse(new TextDecoder().decode(pt));
+    document.getElementById('gate').hidden=true;document.getElementById('app').hidden=false;
+    document.getElementById('asof').textContent=j.updated;
+    if(location.hash==='#backend')document.getElementById('tab-backend').click();
+    dash.start(j.rows);
+  }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
+});
+})();
+</script>
+</body></html>
