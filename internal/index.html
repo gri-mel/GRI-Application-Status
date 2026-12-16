@@ -109,6 +109,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
   <div class="c6-tabs" role="tablist">
     <button class="c6-tab" role="tab" id="tab-master" aria-selected="true">Master dashboard</button>
     <button class="c6-tab" role="tab" id="tab-backend" aria-selected="false">Backend 360 dashboard</button>
+    <button class="c6-tab" role="tab" id="tab-visits" aria-selected="false" hidden>Field visits</button>
   </div>
 
 
@@ -309,6 +310,105 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       </div>
     </div>
   </section>
+  <section id="sec-visits" class="c6-stack" hidden>
+    <div class="c6-card">
+      <h2>General field visits by the GRI team</h2>
+      <p class="c6-note">From the GRI team’s observation form. These visits are made by the GRI team outside the selection window and cover CSOs from earlier cohorts and the current one. Each visit is linked to a CSO through the CSO code answer in the form.</p>
+      <div class="c6-ctl" style="margin-top:8px">
+        <label for="f-vcohort">Cohort</label><select class="dash-select" id="f-vcohort" data-draw="f_vcohort" aria-label="Filter visits by cohort"></select>
+        <label for="f-vteam">GRI team member</label><select class="dash-select" id="f-vteam" data-draw="f_vteam" aria-label="Filter visits by team member"></select>
+      </div>
+    </div>
+    <div class="c6-tiles">
+      <div class="c6-tile"><span class="n" data-draw="v_total">—</span><span class="l">Visits logged</span></div>
+      <div class="c6-tile"><span class="n" data-draw="v_cso">—</span><span class="l">CSOs visited</span></div>
+      <div class="c6-tile"><span class="n" data-draw="v_team">—</span><span class="l">GRI team members who visited</span></div>
+      <div class="c6-tile"><span class="n" data-draw="v_flag">—</span><span class="l">Visits with a concern to follow up</span></div>
+      <div class="c6-tile"><span class="n" data-draw="v_unl">—</span><span class="l">Not linked to a CSO</span></div>
+    </div>
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Visits over time</h2>
+        <p class="c6-note">Number of visits per month. Hover or tap a bar to see which CSOs were visited.</p>
+        <div class="c6-chart sm" data-draw="ch_v_month"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Visits by GRI team member</h2>
+        <p class="c6-note">Number of visits made by each team member.</p>
+        <div class="c6-chart sm" data-draw="ch_v_team"></div>
+      </div>
+    </div>
+    <div class="c6-card">
+      <h2>Who visited whom, and when</h2>
+      <p class="c6-note">One row per visit, newest first. Click a row to open the CSO and read the full visit notes.</p>
+      <div class="c6-ctl"><input class="c6-search" id="v-search" type="search" placeholder="Search CSO, code or team member" aria-label="Search visits"></div>
+      <div class="c6-legend">
+        <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-bad) 35%, transparent)"></i>Concern to follow up</span>
+        <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>No concern</span>
+        <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-warn) 35%, transparent)"></i>No CSO code or code not found</span>
+      </div>
+      <div class="c6-scroll">
+        <table id="visits-table">
+          <thead><tr><th>Date</th><th>GRI team member</th><th>CSO</th><th>Organisation</th><th>Cohort</th><th>State</th><th>Where</th><th>Who was met</th><th>Concern</th></tr></thead>
+          <tbody data-draw="v_log"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Founder’s orientation to organisational development</h2>
+        <p class="c6-note">Visits by what the GRI team observed.</p>
+        <div class="c6-chart sm" data-draw="ch_v_orient"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Openness of leadership to change</h2>
+        <p class="c6-note">Visits by what the GRI team observed.</p>
+        <div class="c6-chart sm" data-draw="ch_v_open"></div>
+      </div>
+    </div>
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Relationship with the community</h2>
+        <p class="c6-note">Visits by what the GRI team observed.</p>
+        <div class="c6-chart sm" data-draw="ch_v_comm"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Reach to all groups in the community</h2>
+        <p class="c6-note">Visits by what the GRI team observed.</p>
+        <div class="c6-chart sm" data-draw="ch_v_reach"></div>
+      </div>
+    </div>
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Records of community activity</h2>
+        <p class="c6-note">Visits by what the GRI team saw.</p>
+        <div class="c6-chart sm" data-draw="ch_v_records"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Where the visit took place</h2>
+        <p class="c6-note">Visits by place. A visit can be at more than one place.</p>
+        <div class="c6-chart sm" data-draw="ch_v_place"></div>
+      </div>
+    </div>
+    <div class="c6-grid">
+      <div class="c6-card">
+        <h2>Top support needs seen</h2>
+        <p class="c6-note">Each visit lists the top 3 needs seen. Counts are visits.</p>
+        <div class="c6-chart sm" data-draw="ch_v_needs"></div>
+      </div>
+      <div class="c6-card">
+        <h2>Concerns that need follow-up</h2>
+        <p class="c6-note">A visit can have more than one concern. Visits with no concern are not shown.</p>
+        <div class="c6-chart sm" data-draw="ch_v_conc"></div>
+      </div>
+    </div>
+    <div class="c6-card">
+      <h2>Who was met at the visit</h2>
+      <p class="c6-note">A visit can include more than one person.</p>
+      <div class="c6-chart sm" data-draw="ch_v_met"></div>
+    </div>
+  </section>
+
   <p class="c6-note">Snapshot of the Dashboard data tab of the Cohort Master workbook, updated daily. Last update: <span id="asof">—</span>. Rows marked “(dummy)” are test entries.</p>
 </div>
 
@@ -317,12 +417,12 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script>
-window.dash=(function(){var draws={},cbs=[],rows=null;
+window.dash=(function(){var draws={},cbs=[],rows=null,vis=[];
 function run(n){var el=document.querySelector('[data-draw="'+n+'"]');if(el&&draws[n])draws[n](el)}
 return{loader:function(){},draw:function(n,fn){if(fn){draws[n]=fn;if(rows)run(n)}else run(n)},
 data:function(){return rows?{status:'ok',data:rows}:{status:'loading'}},
-onData:function(cb){cbs.push(cb)},setLink:function(k){try{history.replaceState(null,'','#'+k)}catch(e){}},
-start:function(r){rows=r;Object.keys(draws).forEach(run);cbs.forEach(function(c){c()})}}})();
+onData:function(cb){cbs.push(cb)},visits:function(){return vis},setLink:function(k){try{history.replaceState(null,'','#'+k)}catch(e){}},
+start:function(r,v){rows=r;vis=v||[];Object.keys(draws).forEach(run);cbs.forEach(function(c){c()})}}})();
 </script>
 <script>(function(){
 var W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -577,8 +677,8 @@ window.__griReport=function(m){
       g.rows.forEach((r) => {
         const bt = document.createElement('button'); bt.type = 'button';
         bt.style.cssText = 'font:inherit;text-align:left;background:none;border:0;padding:3px 4px;border-radius:5px;cursor:pointer;color:var(--color-fg)';
-        bt.title = 'Open ' + r['CSO code'];
-        const cd = document.createElement('b'); cd.textContent = r['CSO code']; cd.style.color = 'var(--b2)';
+        bt.title = 'Open ' + (r._label || r['CSO code']);
+        const cd = document.createElement('b'); cd.textContent = r._label || r['CSO code']; cd.style.color = 'var(--b2)';
         bt.append(cd, document.createTextNode(' ' + (r['Organisation'] || '')));
         const nt = g.note ? g.note(r) : ''; if (nt) { const m = document.createElement('span'); m.style.color = 'var(--color-fg-muted)'; m.textContent = ' · ' + nt; bt.appendChild(m); }
         bt.addEventListener('mouseenter', () => { bt.style.background = 'var(--b5)'; });
@@ -619,23 +719,26 @@ window.__griReport=function(m){
     const w = Math.max(240, el.clientWidth), rowH = 26;
     const svg = d3.select(el).append('svg').attr('width', w).attr('role', 'img').attr('aria-label', 'Bar chart: ' + rows.map((r) => r[lab] + ' ' + (fmt ? fmt(r[val]) : r[val])).join(', '));
     const ml = Math.min(w * 0.45, measure(svg, rows.map((r) => String(r[lab]))) + 12), mr = 54;
-    svg.attr('height', rowH * rows.length + 4);
+    const maxCh = Math.max(8, Math.floor((ml - 12) / 6.6));
+    const wrapL = (t) => { const o = []; let c = ''; String(t).split(' ').forEach((wd) => { if (c && (c + ' ' + wd).length > maxCh) { o.push(c); c = wd; } else c = (c + ' ' + wd).trim(); }); if (c) o.push(c); return o; };
+    const lines = rows.map((r) => wrapL(r[lab])); const hs = lines.map((l) => rowH + 13 * (l.length - 1)); const ys = []; let acc = 2; hs.forEach((h) => { ys.push(acc); acc += h; });
+    svg.attr('height', acc + 2);
     const mx = d3.max(rows, (r) => +r[val]) || 1;
     const x = d3.scaleLinear().domain([0, mx]).range([ml, w - mr]);
     const tip = tipFor(el); const dp = drill ? drillFor(el) : null;
     rows.forEach((r, i) => {
-      const y = 2 + i * rowH; const v = +r[val];
-      TXT(svg.append('text').attr('x', ml - 8).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'end')).text(r[lab]);
-      const bar = svg.append('rect').attr('x', ml).attr('y', y + 3).attr('height', rowH - 6).attr('width', Math.max(2, x(v) - ml)).attr('rx', 3)
+      const y = ys[i]; const rowH2 = hs[i]; const v = +r[val];
+      lines[i].forEach((ln, k) => TXT(svg.append('text').attr('x', ml - 8).attr('y', y + rowH2 / 2 + 4 + 13 * (k - (lines[i].length - 1) / 2)).attr('text-anchor', 'end')).text(ln));
+      const bar = svg.append('rect').attr('x', ml).attr('y', y + 3).attr('height', rowH2 - 6).attr('width', Math.max(2, x(v) - ml)).attr('rx', 3)
         .style('fill', colorFn ? colorFn(r[lab], i) : BASE);
       if (dp) {
         (el._lists = el._lists || []).push(drill(r, i));
-        svg.append('rect').attr('x', 0).attr('y', y).attr('width', w).attr('height', rowH).style('fill', 'transparent').style('cursor', 'pointer')
+        svg.append('rect').attr('x', 0).attr('y', y).attr('width', w).attr('height', rowH2).style('fill', 'transparent').style('cursor', 'pointer')
           .on('mouseenter', (ev) => { bar.style('opacity', 0.82); dp.show(ev, drill(r, i)); }).on('mouseleave', () => { bar.style('opacity', 1); dp.hideSoon(); }).on('click', () => dp.toggle());
       } else {
         bar.on('mousemove', (ev) => tip.show(ev, r[lab] + ': ' + (fmt ? fmt(v) : v))).on('mouseleave', tip.hide);
       }
-      svg.append('text').attr('x', x(v) + 6).attr('y', y + rowH / 2 + 4).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text(fmt ? fmt(v) : v);
+      svg.append('text').attr('x', x(v) + 6).attr('y', y + rowH2 / 2 + 4).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text(fmt ? fmt(v) : v);
     });
   };
   // stacked bars per group; cats in fixed order, blue shades by position
@@ -770,7 +873,10 @@ window.__griReport=function(m){
   D('cso_panel', (host) => {
     host.replaceChildren();
     const a = allRows(); if (!a || !cur) return;
-    const r = a.find((x) => x['CSO code'] === cur); if (!r) return;
+    let r = a.find((x) => x['CSO code'] === cur);
+    const vs = vAll().filter((v) => v['CSO code'] === cur);
+    const inProcess = !!r;
+    if (!r) { const v0 = vs[0]; if (!v0) return; r = { 'CSO code': v0.code || '', 'Organisation': v0['Organisation'], 'State': v0._state, 'Cohort': v0._cohort }; }
     const pool = a.filter((x) => x['Cohort'] === r['Cohort']);
 
     const hd = el$('div', 'hdb'); const left = el$('div');
@@ -780,7 +886,7 @@ window.__griReport=function(m){
     hd.appendChild(left);
     const x = el$('button', 'x', 'Close'); x.type = 'button'; x.addEventListener('click', closeCso);
     const acts = el$('div'); acts.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end';
-    if (typeof window.__griReport === 'function') {
+    if (inProcess && typeof window.__griReport === 'function') {
       const dl = el$('button', 'x', 'Download report (Word)'); dl.type = 'button';
       dl.addEventListener('click', () => { try { window.__griReport(profileModel(r, pool)); } catch (e) { dl.textContent = 'Report not available'; } });
       acts.appendChild(dl);
@@ -788,6 +894,10 @@ window.__griReport=function(m){
     acts.appendChild(x); hd.appendChild(acts);
     host.appendChild(hd);
 
+    if (!inProcess) {
+      const nt = el$('div', 'sum'); nt.appendChild(el$('div', null, '' + (r['CSO code'] && r['Organisation'] !== 'Not linked to a CSO' ? 'This organisation is not in the Cohort 6 selection process. It appears here because of the GRI team’s field visit.' : 'This visit is not linked to a CSO: the CSO code is missing or not in the code lists. Correct the code in the form file and it will link at the next update.') + '')); host.appendChild(nt);
+      visitSection(host, vs); return;
+    }
     const sum = el$('div', 'sum'); sum.appendChild(el$('div', 'lab', 'Where this organisation stands')); sum.appendChild(el$('div', null, standing(r, pool))); host.appendChild(sum);
 
     const isB = activeTab === 'backend';
@@ -837,6 +947,8 @@ window.__griReport=function(m){
     if (r['Remarks']) row('Remarks', document.createTextNode(r['Remarks']));
     host.appendChild(kv);
     }
+
+    visitSection(host, vs);
 
     if (commentsApi && activeTab === 'backend') {
       host.appendChild(sec('Comments'));
@@ -911,8 +1023,8 @@ window.__griReport=function(m){
       rows.forEach((r) => {
         const bt = document.createElement('button'); bt.type = 'button';
         bt.style.cssText = 'font:inherit;text-align:left;background:none;border:0;padding:3px 4px;border-radius:5px;cursor:pointer;color:var(--color-fg)';
-        bt.title = 'Open ' + r['CSO code'];
-        const cd = document.createElement('b'); cd.textContent = r['CSO code']; cd.style.color = 'var(--b2)';
+        bt.title = 'Open ' + (r._label || r['CSO code']);
+        const cd = document.createElement('b'); cd.textContent = r._label || r['CSO code']; cd.style.color = 'var(--b2)';
         bt.append(cd, document.createTextNode(' ' + (r['Organisation'] || '')));
         bt.addEventListener('mouseenter', () => { bt.style.background = 'var(--b5)'; });
         bt.addEventListener('mouseleave', () => { bt.style.background = 'none'; });
@@ -1166,17 +1278,114 @@ window.__griReport=function(m){
     dash.draw('backend_body');
   }));
 
+
+  // ---------- Field visits (internal copy only) ----------
+  const hasV = typeof dash.visits === 'function';
+  const mkD = (iso) => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? (iso || 'No date') : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
+  const vAll = () => {
+    if (!hasV) return [];
+    const m = new Map((allRows() || []).map((r) => [String(r['CSO code']).toUpperCase(), r]));
+    return (dash.visits() || []).map((v) => {
+      const mr = v.code ? m.get(v.code) : null;
+      const code = mr ? mr['CSO code'] : (v.code || ('visit:' + v.id));
+      const org = (mr && mr['Organisation']) || v.org || '';
+      return Object.assign({}, v, { 'CSO code': code, 'Organisation': org || 'Not linked to a CSO', _label: v.code ? code : 'No code',
+        _linked: !!(v.code && (mr || v.org)), _cohort: (mr && mr['Cohort']) || v.cohort || 'Not linked', _state: (mr && mr['State']) || v.state || '', _date: mkD(v.date) });
+    });
+  };
+  const hasConcern = (v) => v.concerns.some((c) => !/^none$/i.test(c));
+  let vCohort = '', vTeam = '', vQ = '';
+  const vF = () => { if (!hasV || !allRows()) return null; return vAll().filter((v) => (!vCohort || v._cohort === vCohort) && (!vTeam || v.observer === vTeam)); };
+  D('f_vcohort', (sel) => {
+    const vals = Array.from(new Set(vAll().map((v) => v._cohort))).sort();
+    sel.replaceChildren(new Option('All cohorts', ''), ...vals.map((x) => new Option(x))); sel.value = vCohort;
+    sel.onchange = () => { vCohort = sel.value; refresh(); };
+  });
+  D('f_vteam', (sel) => {
+    const vals = Array.from(new Set(vAll().map((v) => v.observer).filter(Boolean))).sort();
+    sel.replaceChildren(new Option('All team members', ''), ...vals.map((x) => new Option(x))); sel.value = vTeam;
+    sel.onchange = () => { vTeam = sel.value; refresh(); };
+  });
+  const vtile = (name, fn) => D(name, (el) => { const a = vF(); el.textContent = a ? fn(a) : '—'; el.classList.remove('dash-skeleton'); });
+  vtile('v_total', (a) => a.length);
+  vtile('v_cso', (a) => new Set(a.filter((v) => v._linked).map((v) => v['CSO code'])).size);
+  vtile('v_team', (a) => new Set(a.map((v) => v.observer).filter(Boolean)).size);
+  vtile('v_flag', (a) => cnt(a, hasConcern));
+  vtile('v_unl', (a) => cnt(a, (v) => !v._linked));
+  const vNote = (v) => v._date + (v.observer ? ' · ' + v.observer : '');
+  const vbars = (name, keyFn, order, noteFn, skip) => D(name, (el) => {
+    const a = vF(); if (!a) { el.replaceChildren(); return; }
+    const m = new Map();
+    a.forEach((v) => { const ks = keyFn(v); (ks.length ? ks : (skip ? [] : ['Not recorded'])).forEach((k) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); }); });
+    let rows = Array.from(m, ([L, vs]) => ({ L, C: vs.length, vs }));
+    rows = order ? rows.sort((x, y) => (order.indexOf(x.L) + 99 * (order.indexOf(x.L) < 0)) - (order.indexOf(y.L) + 99 * (order.indexOf(y.L) < 0)) || y.C - x.C) : rows.sort((x, y) => y.C - x.C);
+    hbar(el, rows, 'L', 'C', null, null, (row) => ({ title: row.L + ': ' + row.C + (row.C === 1 ? ' visit' : ' visits'), groups: [{ label: row.L, color: BASE, rows: row.vs, note: noteFn || vNote }] }));
+  });
+  const one = (k) => (v) => v[k] ? [v[k]] : [];
+  const MON = (iso) => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? 'No date' : d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); };
+  D('ch_v_month', (el) => {
+    const a = vF(); if (!a) { el.replaceChildren(); return; }
+    const m = new Map();
+    a.slice().sort((x, y) => x.date.localeCompare(y.date)).forEach((v) => { const k = MON(v.date); if (!m.has(k)) m.set(k, []); m.get(k).push(v); });
+    hbar(el, Array.from(m, ([L, vs]) => ({ L, C: vs.length, vs })), 'L', 'C', null, null, (row) => ({ title: row.L + ': ' + row.C + (row.C === 1 ? ' visit' : ' visits'), groups: [{ label: row.L, color: BASE, rows: row.vs, note: vNote }] }));
+  });
+  vbars('ch_v_team', one('observer'), null, (v) => v._date);
+  vbars('ch_v_orient', one('orient'));
+  vbars('ch_v_open', one('open'));
+  vbars('ch_v_comm', one('comm'));
+  vbars('ch_v_reach', one('reach'));
+  vbars('ch_v_records', one('records'));
+  vbars('ch_v_place', (v) => v.place);
+  vbars('ch_v_needs', (v) => v.needs);
+  vbars('ch_v_conc', (v) => v.concerns.filter((c) => !/^none$/i.test(c)), null, null, true);
+  vbars('ch_v_met', (v) => v.met);
+  D('v_log', (tb) => {
+    const a = vF(); if (!a) { tb.replaceChildren(); return; }
+    const f = a.filter((v) => !vQ || (v['Organisation'] + ' ' + v.code + ' ' + v.observer).toLowerCase().includes(vQ));
+    tb.replaceChildren(...f.map((v) => {
+      const tr = mk(v);
+      td(tr, v._date, { cls: 'cell' }); td(tr, v.observer); td(tr, v.code || '—', { cls: 'cell code' }); td(tr, v['Organisation']);
+      td(tr, v._cohort); td(tr, v._state || '—'); td(tr, v.place.join(', ')); td(tr, v.met.join(', '));
+      td(tr, !v._linked ? (v.code ? 'Code not found' : 'No CSO code') : hasConcern(v) ? 'Follow up' : 'None', { heat: !v._linked ? mix('--color-warn', 35) : hasConcern(v) ? mix('--color-bad', 35) : mix('--color-ok', 35), title: v.concerns.join(', ') });
+      return tr;
+    }));
+  });
+  const vs_ = document.getElementById('v-search'); if (vs_) vs_.addEventListener('input', (e) => { vQ = e.target.value.toLowerCase(); dash.draw('v_log'); });
+  // Visit notes inside a CSO profile (the only place the long text and the representative are shown)
+  const visitSection = (host, vs) => {
+    if (!vs || !vs.length) return;
+    host.appendChild(sec('Field visits (' + vs.length + ')'));
+    vs.forEach((v) => {
+      const bx = el$('div', 'blk'); bx.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px';
+      const hd = el$('div'); hd.style.fontWeight = '600'; hd.textContent = v._date + (v.observer ? ' · ' + v.observer : ''); bx.appendChild(hd);
+      const kv = el$('div', 'kv'); kv.style.gridTemplateColumns = '170px 1fr';
+      const row = (k, t) => { if (!t) return; kv.appendChild(lab(k)); kv.appendChild(el$('span', null, t)); };
+      row('Where', v.place.join(', ')); row('Who was met', v.met.join(', '));
+      row('CSO representative', [v.repname, v.repdes].filter(Boolean).join(', '));
+      row('Findings shared with CSO', v.shared);
+      row('Founder’s orientation', v.orient); row('Leadership openness', v.open); row('Community relationship', v.comm);
+      row('Reach', v.reach); row('Records kept', v.records);
+      row('Top needs seen', v.needs.join(', ')); row('Concerns to follow up', v.concerns.join(', '));
+      bx.appendChild(kv);
+      const txt = (k, t) => { if (!t) return; const w = el$('div'); w.appendChild(lab(k)); const p = el$('div', null, t); p.style.cssText = 'white-space:pre-wrap;margin-top:6px;line-height:1.45'; w.appendChild(p); bx.appendChild(w); };
+      txt('Recommendation', v.rec); txt('If no recommendation: what would need to change, and by when', v.change); txt('Overall summary of the visit', v.summary);
+      host.appendChild(bx);
+    });
+  };
+
   // ---------- Tabs ----------
-  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'] };
+  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'] };
   const show = (k) => {
     for (const key in tabs) { const on = key === k; document.getElementById(tabs[key][0]).setAttribute('aria-selected', String(on)); document.getElementById(tabs[key][1]).hidden = !on; }
     activeTab = k; closeCso();
+    const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits');
     dash.setLink(k);
     refresh();
   };
   document.getElementById('tab-master').addEventListener('click', () => show('master'));
   document.getElementById('tab-backend').addEventListener('click', () => show('backend'));
-  dash.onData(() => { if (location.hash === '#backend' && document.getElementById('sec-backend').hidden) show('backend'); });
+  if (hasV) { const tv = document.getElementById('tab-visits'); tv.hidden = false; tv.addEventListener('click', () => show('visits')); }
+  dash.onData(() => { const k = location.hash.slice(1); if (tabs[k] && (k !== 'visits' || hasV) && document.getElementById(tabs[k][1]).hidden) show(k); });
 })();
 </script>
 
@@ -1193,8 +1402,8 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     var j=JSON.parse(new TextDecoder().decode(pt));
     document.getElementById('gate').hidden=true;document.getElementById('app').hidden=false;
     document.getElementById('asof').textContent=j.updated;
-    if(location.hash==='#backend')document.getElementById('tab-backend').click();
-    dash.start(j.rows);
+    var hk=document.getElementById('tab-'+location.hash.slice(1));if(hk)hk.click();
+    dash.start(j.rows,j.visits||[]);
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
@@ -1238,7 +1447,7 @@ function findLegend(chart){
   while(e&&n<4){if(e.querySelector&&e.querySelector('.c6-sw')&&!e.matches('.c6-ctl'))return e;e=e.previousElementSibling;n++;}
   return null;
 }
-function flat(chart){var out=[];(chart._lists||[]).forEach(function(sp){sp.groups.forEach(function(g){g.rows.forEach(function(r){out.push({bar:sp.title,group:sp.groups.length>1?g.label:'',code:r['CSO code'],org:r['Organisation']||'',note:g.note?g.note(r):''});});});});return out;}
+function flat(chart){var out=[];(chart._lists||[]).forEach(function(sp){sp.groups.forEach(function(g){g.rows.forEach(function(r){out.push({bar:sp.title,group:sp.groups.length>1?g.label:'',code:(r._label||r['CSO code']),org:r['Organisation']||'',note:g.note?g.note(r):''});});});});return out;}
 function toCsv(chart,title,fname){
   var q=function(t){t=String(t==null?'':t);return /^[=+@]|^-[A-Za-z]/.test(t)?"'"+t:t};var e=function(t){return '"'+q(t).replace(/"/g,'""')+'"'};
   var rows=[['Bar','Group','CSO','Organisation','Note'].map(e).join(',')];
@@ -1272,7 +1481,7 @@ function toPng(chart,title,fname,withLists,cb){
         sp.groups.forEach(function(g){
           if(sp.groups.length>1){ops.push({k:'ghead',y:ly+12,t:g.label+' ('+g.rows.length+')',c:g.color});ly+=20;}
           if(!g.rows.length){ops.push({k:'none',y:ly+12});ly+=LH;}
-          else{var per=Math.ceil(g.rows.length/cols);g.rows.forEach(function(r,i){var ci=Math.floor(i/per),ri=i%per;var nt=g.note?g.note(r):'';ops.push({k:'item',x:P+ci*colW,y:ly+12+ri*LH,w:colW-12,code:r['CSO code'],t:(r['Organisation']||'')+(nt?' · '+nt:'')});});ly+=per*LH;}
+          else{var per=Math.ceil(g.rows.length/cols);g.rows.forEach(function(r,i){var ci=Math.floor(i/per),ri=i%per;var nt=g.note?g.note(r):'';ops.push({k:'item',x:P+ci*colW,y:ly+12+ri*LH,w:colW-12,code:(r._label||r['CSO code']),t:(r['Organisation']||'')+(nt?' · '+nt:'')});});ly+=per*LH;}
           ly+=4;
         });
         ly+=8;
@@ -1307,7 +1516,7 @@ document.querySelectorAll('#app .c6-chart').forEach(function(ch){
   var bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 4px';
   var bt=document.createElement('button');bt.type='button';bt.className='c6-chip';bt.setAttribute('aria-pressed','false');bt.textContent='Download chart (PNG)';
   bt.addEventListener('click',function(){toPng(ch,title,base);});
-  if(/^(ch_dec|ch_state|ch_dist|ch_avg|ch_prog|ch_comp|ch_revdist|ch_stage|ch_revstream)$/.test(ch.getAttribute('data-draw')||'')){
+  if(/^(ch_dec|ch_state|ch_dist|ch_avg|ch_prog|ch_comp|ch_revdist|ch_stage|ch_revstream|ch_v_[a-z]+)$/.test(ch.getAttribute('data-draw')||'')){
     var bl=document.createElement('button');bl.type='button';bl.className='c6-chip';bl.setAttribute('aria-pressed','false');bl.textContent='Download CSO list (CSV)';
     bl.addEventListener('click',function(){toCsv(ch,title,base);});bar.appendChild(bl);
   }
