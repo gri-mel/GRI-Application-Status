@@ -88,6 +88,32 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-pn .btn { font: inherit; border: 0; background: var(--b1); color: #fff; font-weight: 600; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
 .c6-pn .btn:hover { background: var(--b2); }
 .c6-pn .cmt .note { color: var(--color-fg-muted); }
+
+.c6-forms summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.c6-forms summary::-webkit-details-marker{display:none}
+.c6-fh{font-size:var(--cds-font-size-h2,1.15rem);font-weight:600;color:var(--b1)}
+.c6-fchev{width:9px;height:9px;border-right:2px solid var(--b1);border-bottom:2px solid var(--b1);transform:rotate(45deg);transition:transform .15s;margin:0 6px 4px 0}
+.c6-forms[open] .c6-fchev{transform:rotate(-135deg);margin-bottom:-2px}
+.c6-forms summary:focus-visible{outline:2px solid var(--b1);outline-offset:3px;border-radius:4px}
+.c6-fi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--color-border-line);margin-top:10px}
+.c6-fic{width:40px;height:40px;border-radius:50%;background:rgba(58,125,214,.12);color:var(--b1);display:flex;align-items:center;justify-content:center;flex:none}
+.c6-fit{flex:1;min-width:0;display:flex;flex-direction:column}.c6-fit b{font-weight:600}
+.c6-fbtn{border:1px solid var(--b3);border-radius:var(--cds-radius);padding:5px 14px;font-size:13px;font-weight:600;color:var(--b1);text-decoration:none;background:var(--color-panel);white-space:nowrap}
+.c6-fbtn:hover,.c6-fbtn:focus-visible{background:var(--b1);color:#fff}
+
+@media (min-width: 900px) {
+  #sec-backend:not([hidden]), #sec-visits:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 270px; grid-template-rows: repeat(40, auto); column-gap: var(--cds-gap-lg); row-gap: 0; align-items: start; }
+  #sec-backend > *, #sec-visits > * { grid-column: 1; min-width: 0; margin-bottom: var(--cds-gap-lg); }
+  #sec-backend > .c6-forms, #sec-visits > .c6-forms { grid-column: 2; grid-row: 1 / 41; position: sticky; top: 12px; margin-bottom: 0; }
+  #sec-backend.forms-collapsed:not([hidden]), #sec-visits.forms-collapsed:not([hidden]) { grid-template-columns: minmax(0, 1fr) 46px; }
+  .c6-forms .c6-fi { flex-wrap: wrap; gap: 8px 10px; }
+  .c6-forms .c6-fic { width: 32px; height: 32px; }
+  .c6-forms .c6-fic svg { width: 18px; height: 18px; }
+  .c6-forms .c6-fbtn { flex-basis: 100%; text-align: center; }
+  .forms-collapsed > .c6-forms { padding: 12px 6px; }
+  .forms-collapsed > .c6-forms summary { flex-direction: column-reverse; gap: 12px; }
+  .forms-collapsed > .c6-forms .c6-fh { writing-mode: vertical-rl; white-space: nowrap; font-size: 0.95rem; }
+}
 </style>
 
 </head><body>
@@ -221,7 +247,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
   </section>
 
   <section id="sec-backend" class="c6-stack" hidden>
-    <div class="c6-card c6-forms"><h2>Forms and templates</h2><p class="c6-note">Open a form to fill it in, or download the report template. Each opens in a new tab.</p><div class="c6-ctl" style="margin-top:8px;flex-wrap:wrap"><a class="c6-chip" href="https://forms.cloud.microsoft/r/jiyWSVfMqL" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Internal review form (MS Form)</a> <a class="c6-chip" href="https://forms.cloud.microsoft/r/G1Bu6ePnrC" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">CSO needs assessment form (MS Form)</a> <a class="c6-chip" href="https://soulscale.sharepoint.com/:w:/s/GRI/cQpHkduVw5nmRJPddlK9G6GKEgUD8ZcHIYXGOHy4WXQL8-MXTA" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Download DD visit report form (Word)</a> </div></div>
+    <details class="c6-card c6-forms" open><summary><span class="c6-fh">Forms and templates</span><span class="c6-fchev" aria-hidden="true"></span></summary><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>Internal review form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/jiyWSVfMqL" target="_blank" rel="noopener noreferrer" aria-label="Open Internal review form">Open</a></div><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>CSO needs assessment form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/G1Bu6ePnrC" target="_blank" rel="noopener noreferrer" aria-label="Open CSO needs assessment form">Open</a></div><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span><span class="c6-fit"><b>DD visit report form</b><span class="c6-note">Word template · download and fill in</span></span><a class="c6-fbtn" href="https://soulscale.sharepoint.com/:w:/s/GRI/cQpHkduVw5nmRJPddlK9G6GKEgUD8ZcHIYXGOHy4WXQL8-MXTA" target="_blank" rel="noopener noreferrer" aria-label="Download DD visit report form">Download</a></div></details>
     <div class="c6-tiles">
       <div class="c6-tile"><span class="n" data-draw="t_app">—</span><span class="l">Applications received</span></div>
       <div class="c6-tile"><span class="n" data-draw="t_na">—</span><span class="l">CSO NA submitted</span></div>
@@ -312,7 +338,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     </div>
   </section>
   <section id="sec-visits" class="c6-stack" hidden>
-    <div class="c6-card c6-forms"><h2>Field visit report form</h2><p class="c6-note">Open the form to log a new GRI team field visit. It opens in a new tab.</p><div class="c6-ctl" style="margin-top:8px;flex-wrap:wrap"><a class="c6-chip" href="https://forms.cloud.microsoft/r/PuKMx5Xeut" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Field visit report form (MS Form)</a> </div></div>
+    <details class="c6-card c6-forms" open><summary><span class="c6-fh">Field visit report form</span><span class="c6-fchev" aria-hidden="true"></span></summary><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>GRI team’s observation form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/PuKMx5Xeut" target="_blank" rel="noopener noreferrer" aria-label="Open GRI team’s observation form">Open</a></div></details>
     <div class="c6-card">
       <h2>General field visits by the GRI team</h2>
       <p class="c6-note">From the GRI team’s observation form. These visits are made by the GRI team outside the selection window and cover CSOs from earlier cohorts and the current one. Each visit is linked to a CSO through the CSO code answer in the form.</p>
@@ -1387,6 +1413,22 @@ window.__griReport=function(m){
   document.getElementById('tab-master').addEventListener('click', () => show('master'));
   document.getElementById('tab-backend').addEventListener('click', () => show('backend'));
   if (hasV) { const tv = document.getElementById('tab-visits'); tv.hidden = false; tv.addEventListener('click', () => show('visits')); }
+
+  // Forms block: shared open/closed state, remembered in this browser
+  (function () {
+    const ds = Array.prototype.slice.call(document.querySelectorAll('details.c6-forms'));
+    if (!ds.length) return;
+    const KEY = 'gri-forms-open';
+    let open = true;
+    try { if (localStorage.getItem(KEY) === '0') open = false; } catch (e) {}
+    const apply = (o) => ds.forEach((d) => { d.open = o; d.parentElement.classList.toggle('forms-collapsed', !o); });
+    apply(open);
+    ds.forEach((d) => d.addEventListener('toggle', () => {
+      if (d.open === open) return;
+      open = d.open; apply(open);
+      try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) {}
+    }));
+  })();
   dash.onData(() => { const k = location.hash.slice(1); if (tabs[k] && (k !== 'visits' || hasV) && document.getElementById(tabs[k][1]).hidden) show(k); });
 })();
 </script>
