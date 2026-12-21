@@ -116,6 +116,12 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 }
 .c6-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .c6-chips span { background: rgba(58, 125, 214, 0.1); color: var(--color-fg); border-radius: 999px; padding: 3px 12px; font-size: var(--cds-font-size-caption); line-height: 1.4; }
+.c6-i { position: relative; display: inline-block; margin-left: 10px; vertical-align: middle; }
+.c6-ib { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid var(--b1); background: var(--color-panel); color: var(--b1); font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.c6-ib:hover, .c6-ib:focus-visible { background: var(--b1); color: #fff; outline: none; }
+.c6-pop { display: none; position: absolute; left: 0; top: 32px; width: min(400px, 80vw); z-index: 30; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 12px 16px; font-size: var(--cds-font-size-caption); font-weight: 400; line-height: 1.5; text-align: left; }
+.c6-pop ul { margin: 6px 0 0; padding-left: 18px; }
+.c6-i:hover .c6-pop, .c6-i.open .c6-pop { display: block; }
 </style>
 
 </head><body>
@@ -228,14 +234,12 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     </div>
 
     <div class="c6-card">
-      <h2>Average assessment scores</h2>
-      <div class="c6-chips"><span>Average of the scores submitted so far</span><span>Per stream</span><span>Plus the weighted 360 score</span></div>
+      <h2>Average assessment scores<span class="c6-i"><button type="button" class="c6-ib" aria-label="About this card" aria-expanded="false">i</button><span class="c6-pop" role="note"><b>About this card</b><ul><li>Average of the scores submitted so far</li><li>Per stream</li><li>Plus the weighted 360 score</li></ul></span></span></h2>
       <div class="c6-chart sm" data-draw="ch_avg"></div>
     </div>
 
     <div class="c6-card">
-      <h2>Weighted 360 scores and ranking</h2>
-      <div class="c6-chips"><span>Ranked left to right</span><span>Each column is built from its three weighted scores</span><span>Only organisations with all three scores are ranked</span><span>Weights are set in the workbook’s Settings tab</span><span>Click a column for details</span></div>
+      <h2>Weighted 360 scores and ranking<span class="c6-i"><button type="button" class="c6-ib" aria-label="About this card" aria-expanded="false">i</button><span class="c6-pop" role="note"><b>About this card</b><ul><li>Ranked left to right</li><li>Each column is built from its three weighted scores</li><li>Only organisations with all three scores are ranked</li><li>Weights are set in the workbook’s Settings tab</li><li>Click a column for details</li></ul></span></span></h2>
       <div class="c6-leg" data-draw="leg_rank"></div>
       <div class="c6-chart" data-draw="rank_chart"></div>
     </div>
@@ -342,8 +346,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
   <section id="sec-visits" class="c6-stack" hidden>
     <details class="c6-card c6-forms" open><summary><span class="c6-fh">Field visit report form</span><span class="c6-fchev" aria-hidden="true"></span></summary><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>GRI team’s observation form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/PuKMx5Xeut" target="_blank" rel="noopener noreferrer" aria-label="Open GRI team’s observation form">Open</a></div></details>
     <div class="c6-card">
-      <h2>General field visits by the GRI team</h2>
-      <div class="c6-chips"><span>From the GRI team’s observation form</span><span>Visits are made by the GRI team outside the selection window</span><span>Covers CSOs from earlier cohorts and the current one</span><span>Each visit is linked to a CSO through the CSO code answer in the form</span></div>
+      <h2>General field visits by the GRI team<span class="c6-i"><button type="button" class="c6-ib" aria-label="About this card" aria-expanded="false">i</button><span class="c6-pop" role="note"><b>About this card</b><ul><li>From the GRI team’s observation form</li><li>Visits are made by the GRI team outside the selection window</li><li>Covers CSOs from earlier cohorts and the current one</li><li>Each visit is linked to a CSO through the CSO code answer in the form</li></ul></span></span></h2>
       <div class="c6-ctl" style="margin-top:8px">
         <label for="f-vcohort">Cohort</label><select class="dash-select" id="f-vcohort" data-draw="f_vcohort" aria-label="Filter visits by cohort"></select>
         <label for="f-vteam">GRI team member</label><select class="dash-select" id="f-vteam" data-draw="f_vteam" aria-label="Filter visits by team member"></select>
@@ -1430,6 +1433,18 @@ window.__griReport=function(m){
       open = d.open; apply(open);
       try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) {}
     }));
+  })();
+
+  // Info icons: click to open or close the details pop-up
+  (function () {
+    const closeAll = (except) => document.querySelectorAll('.c6-i.open').forEach((e) => { if (e !== except) { e.classList.remove('open'); const b = e.querySelector('.c6-ib'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('click', (ev) => {
+      const b = ev.target.closest && ev.target.closest('.c6-ib');
+      if (!b) { closeAll(null); return; }
+      const w = b.parentElement, o = !w.classList.contains('open');
+      closeAll(w); w.classList.toggle('open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false');
+    });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeAll(null); });
   })();
   dash.onData(() => { const k = location.hash.slice(1); if (tabs[k] && (k !== 'visits' || hasV) && document.getElementById(tabs[k][1]).hidden) show(k); });
 })();
