@@ -3,6 +3,7 @@ import openpyxl
 sys.path.insert(0, os.path.dirname(__file__))
 from build_internal import enc_obj, dec
 FOLDER = 'https://soulscale.sharepoint.com/sites/GRI/Shared%20Documents/Grassroots%20Resilience%20Institute/GRI/MEL/04%20Cohort%20Need%20Assessment/Cohort-6%20Need%20Assessment/Application%20process/CSO%20Application%20process%20-%20C6'
+NA_URL = 'https://soulscale.sharepoint.com/:x:/s/GRI/cQq8a-mz0Tw9QIphDf6gFGwSEgUDp440H92hY-8htPIDh8xzMw?nav=MTVfezAwMDAwMDAwLTAwMDEtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMH0'
 NA_FILE = 'संस्था की आवश्यकताओं का आकलन कोहॉर्ट-6 _ Organizational Needs Assessment Cohort-6.xlsx'
 def code(v): return re.sub(r'[\s\-]+', '_', str(v or '').strip().upper())
 def ts(v):
@@ -31,7 +32,7 @@ def build(path, since):
         out.append({'code': c, 'app': a, 'na': b,
                     'newApp': bool(a and since and a['received'] > since),
                     'newNa': bool(b and since and b['received'] > since)})
-    return {'items': out, 'naUrl': FOLDER + '/' + urllib.parse.quote(NA_FILE), 'since': since,
+    return {'items': out, 'naUrl': NA_URL, 'since': since,
             'updated': datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
