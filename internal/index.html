@@ -114,6 +114,8 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
   .forms-collapsed > .c6-forms summary { flex-direction: column-reverse; gap: 12px; }
   .forms-collapsed > .c6-forms .c6-fh { writing-mode: vertical-rl; white-space: nowrap; font-size: 0.95rem; }
 }
+.c6-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.c6-chips span { background: rgba(58, 125, 214, 0.1); color: var(--color-fg); border-radius: 999px; padding: 3px 12px; font-size: var(--cds-font-size-caption); line-height: 1.4; }
 </style>
 
 </head><body>
@@ -150,7 +152,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     <div class="c6-grid">
       <div class="c6-card">
         <h2>Decision tracker</h2>
-        <p class="c6-note">Organisations by decision.</p>
+        <div class="c6-chips"><span>Organisations by decision</span></div>
         <div class="c6-chart sm" data-draw="ch_dec"></div>
       </div>
       <div class="c6-card">
@@ -169,7 +171,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       <div class="c6-ctl">
         <label for="f-state">State</label><select class="dash-select" id="f-state" data-draw="f_state" aria-label="Filter by state"></select>
       </div>
-      <p class="c6-note" style="margin-top: var(--cds-gap-sm)">Click any row for the full picture of that organisation.</p>
+      <div class="c6-chips" style="margin-top: var(--cds-gap-sm)"><span>Click any row for the full picture of that organisation</span></div>
 
       <div id="g0">
         <div class="c6-legend">
@@ -227,20 +229,20 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 
     <div class="c6-card">
       <h2>Average assessment scores</h2>
-      <p class="c6-note">Average of the scores submitted so far, per stream, and the weighted 360 score.</p>
+      <div class="c6-chips"><span>Average of the scores submitted so far</span><span>Per stream</span><span>Plus the weighted 360 score</span></div>
       <div class="c6-chart sm" data-draw="ch_avg"></div>
     </div>
 
     <div class="c6-card">
       <h2>Weighted 360 scores and ranking</h2>
-      <p class="c6-note">Each column is one organisation, ranked left to right. The column is built from its three weighted scores, so you see both the total and what it is made of. Only organisations with all three scores are ranked. Weights: <b>30%</b> CSO NA, <b>40%</b> DD report, <b>30%</b> GRI NA (as set in the workbook’s Settings tab). Click a column for details.</p>
+      <div class="c6-chips"><span>Ranked left to right</span><span>Each column is built from its three weighted scores</span><span>Only organisations with all three scores are ranked</span><span>Weights are set in the workbook’s Settings tab</span><span>Click a column for details</span></div>
       <div class="c6-leg" data-draw="leg_rank"></div>
       <div class="c6-chart" data-draw="rank_chart"></div>
     </div>
 
     <div class="c6-card">
       <h2>Comparative assessment performance</h2>
-      <p class="c6-note">Each row is an organisation with its three scores. Click a dot for details.</p>
+      <div class="c6-chips"><span>Each row is an organisation with its three scores</span><span>Click a dot for details</span></div>
       <div class="c6-leg" data-draw="leg_cmp"></div>
       <div class="c6-chart" data-draw="cmp_chart"></div>
     </div>
@@ -259,12 +261,12 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     <div class="c6-grid">
       <div class="c6-card">
         <h2>Submission progress</h2>
-        <p class="c6-note">Organisations with at least one submission, per assessment stream.</p>
+        <div class="c6-chips"><span>Organisations with at least one submission</span><span>Per assessment stream</span></div>
         <div class="c6-chart sm" data-draw="ch_prog"></div>
       </div>
       <div class="c6-card">
         <h2>Completion status</h2>
-        <p class="c6-note">Organisations by assessments in (of 3).</p>
+        <div class="c6-chips"><span>Organisations by assessments in (of 3)</span></div>
         <div class="c6-chart sm" data-draw="ch_comp"></div>
       </div>
     </div>
@@ -272,25 +274,25 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     <div class="c6-grid">
       <div class="c6-card">
         <h2>Review completion status</h2>
-        <p class="c6-note">Organisations by number of reviews completed (of 3).</p>
+        <div class="c6-chips"><span>Organisations by number of reviews completed (of 3)</span></div>
         <div class="c6-chart sm" data-draw="ch_revdist"></div>
       </div>
       <div class="c6-card">
         <h2>Overall stage</h2>
-        <p class="c6-note">Organisations by overall stage.</p>
+        <div class="c6-chips"><span>Organisations by overall stage</span></div>
         <div class="c6-chart sm" data-draw="ch_stage"></div>
       </div>
     </div>
 
     <div class="c6-card">
       <h2>Review progress by stream</h2>
-      <p class="c6-note">Share of organisations with a review done. Hover or tap a ring to see which organisations are done and which are pending.</p>
+      <div class="c6-chips"><span>Share of organisations with a review done</span><span>Hover or tap a ring to see which organisations are done and which are pending</span></div>
       <div class="c6-chart" style="min-height:230px" data-draw="ch_revstream"></div>
     </div>
 
     <div class="c6-card">
       <h2>Internal review progress heatmap</h2>
-      <p class="c6-note">Program, Finance and Comms review status for each organisation. Click a row for its process steps.</p>
+      <div class="c6-chips"><span>Program, Finance and Comms review status for each organisation</span><span>Click a row for its process steps</span></div>
       <div class="c6-legend">
         <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>Review done</span>
         <span><i class="c6-sw" style="background: var(--color-border-line)"></i>Pending</span>
@@ -341,7 +343,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     <details class="c6-card c6-forms" open><summary><span class="c6-fh">Field visit report form</span><span class="c6-fchev" aria-hidden="true"></span></summary><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>GRI team’s observation form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/PuKMx5Xeut" target="_blank" rel="noopener noreferrer" aria-label="Open GRI team’s observation form">Open</a></div></details>
     <div class="c6-card">
       <h2>General field visits by the GRI team</h2>
-      <p class="c6-note">From the GRI team’s observation form. These visits are made by the GRI team outside the selection window and cover CSOs from earlier cohorts and the current one. Each visit is linked to a CSO through the CSO code answer in the form.</p>
+      <div class="c6-chips"><span>From the GRI team’s observation form</span><span>Visits are made by the GRI team outside the selection window</span><span>Covers CSOs from earlier cohorts and the current one</span><span>Each visit is linked to a CSO through the CSO code answer in the form</span></div>
       <div class="c6-ctl" style="margin-top:8px">
         <label for="f-vcohort">Cohort</label><select class="dash-select" id="f-vcohort" data-draw="f_vcohort" aria-label="Filter visits by cohort"></select>
         <label for="f-vteam">GRI team member</label><select class="dash-select" id="f-vteam" data-draw="f_vteam" aria-label="Filter visits by team member"></select>
@@ -357,18 +359,18 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     <div class="c6-grid">
       <div class="c6-card">
         <h2>Visits over time</h2>
-        <p class="c6-note">Number of visits per month. Hover or tap a bar to see which CSOs were visited.</p>
+        <div class="c6-chips"><span>Number of visits per month</span><span>Hover or tap a bar to see which CSOs were visited</span></div>
         <div class="c6-chart sm" data-draw="ch_v_month"></div>
       </div>
       <div class="c6-card">
         <h2>Visits by GRI team member</h2>
-        <p class="c6-note">Number of visits made by each team member.</p>
+        <div class="c6-chips"><span>Number of visits made by each team member</span></div>
         <div class="c6-chart sm" data-draw="ch_v_team"></div>
       </div>
     </div>
     <div class="c6-card">
       <h2>Who visited whom, and when</h2>
-      <p class="c6-note">One row per visit, newest first. Click a row to open the CSO and read the full visit notes.</p>
+      <div class="c6-chips"><span>One row per visit, newest first</span><span>Click a row to open the CSO and read the full visit notes</span></div>
       <div class="c6-ctl"><input class="c6-search" id="v-search" type="search" placeholder="Search CSO, code or team member" aria-label="Search visits"></div>
       <div class="c6-legend">
         <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-bad) 35%, transparent)"></i>Concern to follow up</span>
@@ -384,25 +386,25 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     </div>
     <div class="c6-card">
       <h2>Where the visits took place</h2>
-      <p class="c6-note">Visits by State of the CSO visited. Hover or tap a State to see which CSOs and visits are behind it.</p>
+      <div class="c6-chips"><span>Visits by State of the CSO visited</span><span>Hover or tap a State to see which CSOs and visits are behind it</span></div>
       <div class="c6-chart" style="min-height:300px" data-draw="ch_v_map"></div>
       <p class="c6-note" id="v-map-note"></p>
     </div>
     <div class="c6-grid">
       <div class="c6-card">
         <h2>Top support needs seen</h2>
-        <p class="c6-note">Each visit lists the top 3 needs seen. Counts are visits.</p>
+        <div class="c6-chips"><span>Each visit lists the top 3 needs seen</span><span>Counts are visits</span></div>
         <div class="c6-chart sm" data-draw="ch_v_needs"></div>
       </div>
       <div class="c6-card">
         <h2>Concerns that need follow-up</h2>
-        <p class="c6-note">A visit can have more than one concern. Visits with no concern are not shown.</p>
+        <div class="c6-chips"><span>A visit can have more than one concern</span><span>Visits with no concern are not shown</span></div>
         <div class="c6-chart sm" data-draw="ch_v_conc"></div>
       </div>
     </div>
     <div class="c6-card">
       <h2>Who was met at the visit</h2>
-      <p class="c6-note">A visit can include more than one person.</p>
+      <div class="c6-chips"><span>A visit can include more than one person</span></div>
       <div class="c6-chart sm" data-draw="ch_v_met"></div>
     </div>
   </section>
