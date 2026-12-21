@@ -539,51 +539,58 @@ window.__griDashReport=async function(btn){
   var D=window.__griDash&&window.__griDash();if(!D)return;
   var old=btn.textContent;btn.disabled=true;btn.textContent='Preparing report…';
   try{
-    var startBackend=document.getElementById('tab-backend').getAttribute('aria-selected')==='true';
-    var plan=[['tab-master',[['[data-draw="ch_dec"]','Decision tracker'],['[data-draw="rank_chart"]','Weighted 360 scores and ranking'],['[data-draw="ch_avg"]','Average assessment scores']]],
-              ['tab-backend',[['[data-draw="ch_stage"]','Overall stage'],['[data-draw="ch_revstream"]','Review progress by stream']]]];
+    var back=document.getElementById('tab-backend').getAttribute('aria-selected')==='true';
+    var VIEW=back?'Backend 360 view':'Master view',SECT=back?'#sec-backend':'#sec-master';
+    var plan=back?[['[data-draw="ch_stage"]','Overall stage'],['[data-draw="ch_revstream"]','Review progress by stream']]
+                 :[['[data-draw="ch_dec"]','Decision tracker'],['[data-draw="rank_chart"]','Weighted 360 scores and ranking'],['[data-draw="ch_avg"]','Average assessment scores']];
     var imgs=[];
-    for(var p=0;p<plan.length;p++){
-      document.getElementById(plan[p][0]).click();await sleep(1900);
-      for(var c=0;c<plan[p][1].length;c++){
-        var el=document.querySelector(plan[p][1][c][0]);if(!el||!el.querySelector('svg'))continue;
-        var im=await window.__chartRender(el,plan[p][1][c][1]);if(im)imgs.push(im);
-      }
+    for(var c=0;c<plan.length;c++){
+      var el=document.querySelector(plan[c][0]);if(!el||!el.querySelector('svg'))continue;
+      var im=await window.__chartRender(el,plan[c][1]);if(im)imgs.push(im);
     }
-    document.getElementById(startBackend?'tab-backend':'tab-master').click();
     var today=new Date().toISOString().slice(0,10),asof=document.getElementById('asof'),as=asof&&asof.textContent&&asof.textContent.trim()!=='—'?asof.textContent.trim():'';
     var b='';
     b+=para('Internal and confidential – for GRI team use only',{color:'7A8AA0',sz:18,after:60});
-    b+=para('GRI selection dashboard report',{style:'Title'});
+    b+=para('GRI selection dashboard report · '+VIEW,{style:'Title'});
     b+=para(D.cohort+' · '+D.total+' organisation'+(D.total===1?'':'s'),{color:'4B5F78',sz:24,after:60});
     b+=para('Created '+today+(as?' · dashboard data last updated '+as:''),{color:'4B5F78',sz:20,after:200});
+    var pick=function(names){return D.headline.filter(function(r){return names.indexOf(r[0])>=0;});};
+    var hl=back?pick(['Organisations','Applications received','CSO NA submitted','All 3 assessments in','All 3 reviews completed','Still waiting for an assessment'])
+               :pick(['Organisations','Selected','Highest 360 score','Average 360 score']);
     b+=para('Headline numbers',{style:'Heading1'});
-    b+=table({head:['Measure','Value'],widths:[6000,2400],rows:D.headline.map(function(r){return [r[0],String(r[1])];})});
+    b+=table({head:['Measure','Value'],widths:[6000,2400],rows:hl.map(function(r){return [r[0],String(r[1])];})});
     b+=para('',{after:80});
-    b+=table({head:['Decision','Organisations'],widths:[6000,2400],rows:D.decisions.map(function(r){return [r[0],String(r[1])];}),decCol:0});
-    b+=para('',{after:60});
-    b+=para('Key charts',{style:'Heading1'});
-    var EMU=9525,MAX=8600000;
-    imgs.forEach(function(im,i){var cx=Math.min(MAX,Math.round(im.cssW*EMU)),cy=Math.round(cx*im.h/im.w);b+=picture(i+1,cx,cy,im.title);});
-    b+=para('Ranking by 360 score',{style:'Heading1'});
-    b+=D.ranking.rows.length?table({head:D.ranking.head,widths:[900,1700,3600,1500,1500,1500,1500,2370],rows:D.ranking.rows,sz:18,decCol:7}):para('No organisation has all three scores yet.');
-    b+=para('',{after:60});
-    b+=para('Organisation register',{style:'Heading1'});
-    b+=table({head:D.register.head,widths:[1500,2600,1600,1000,1000,700,1500,3600,1070],rows:D.register.rows.map(function(r){return r.map(String);}),sz:18,decCol:6});
-    b+=para('',{after:60});
-    var legend=para('Green = done or submitted · Amber = partly done · Grey = not yet. Organisations furthest behind are listed first.',{color:'4B5F78',sz:18,after:80});
-    var hm=function(ttl,sec){return para(ttl,{b:1,color:'1F4E8C',sz:24,before:200,after:60,keep:1})+table(sec)+para('',{after:40});};
-    var S=D.status;
-    b+=para('Process status heatmaps',{style:'Heading1'})+legend;
-    b+=hm('Submission progress',{head:S.prog.head,widths:[1700,4200,2900,2900,2870],rows:S.prog.rows,sz:18,heatCols:[2,3,4]});
-    b+=hm('Completion status',{head:S.comp.head,widths:[1700,4200,3000,5670],rows:S.comp.rows,sz:18,heatCols:[2]});
-    b+=hm('Review completion status',{head:S.rev.head,widths:[1700,3800,2200,2200,2200,2470],rows:S.rev.rows,sz:18,heatCols:[2,3,4,5]});
-    // CSO lists behind each chart (charts shown as heatmaps or graphs above are left out here)
+    if(!back){
+      b+=table({head:['Decision','Organisations'],widths:[6000,2400],rows:D.decisions.map(function(r){return [r[0],String(r[1])];}),decCol:0});
+      b+=para('',{after:60});
+    }
+    if(imgs.length){
+      b+=para('Key charts',{style:'Heading1'});
+      var EMU=9525,MAX=8600000;
+      imgs.forEach(function(im,i){var cx=Math.min(MAX,Math.round(im.cssW*EMU)),cy=Math.round(cx*im.h/im.w);b+=picture(i+1,cx,cy,im.title);});
+    }
+    if(!back){
+      b+=para('Ranking by 360 score',{style:'Heading1'});
+      b+=D.ranking.rows.length?table({head:D.ranking.head,widths:[900,1700,3600,1500,1500,1500,1500,2370],rows:D.ranking.rows,sz:18,decCol:7}):para('No organisation has all three scores yet.');
+      b+=para('',{after:60});
+      b+=para('Assessment and decision tracker by organisation',{style:'Heading1'});
+      b+=table({head:D.register.head,widths:[1500,2600,1600,1000,1000,700,1500,3600,1070],rows:D.register.rows.map(function(r){return r.map(String);}),sz:18,decCol:6});
+      b+=para('',{after:60});
+    }else{
+      var legend=para('Green = done or submitted · Amber = partly done · Grey = not yet. Organisations furthest behind are listed first.',{color:'4B5F78',sz:18,after:80});
+      var hm=function(ttl,sec){return para(ttl,{b:1,color:'1F4E8C',sz:24,before:200,after:60,keep:1})+table(sec)+para('',{after:40});};
+      var S=D.status;
+      b+=para('Process status heatmaps',{style:'Heading1'})+legend;
+      b+=hm('Submission progress',{head:S.prog.head,widths:[1700,4200,2900,2900,2870],rows:S.prog.rows,sz:18,heatCols:[2,3,4]});
+      b+=hm('Completion status',{head:S.comp.head,widths:[1700,4200,3000,5670],rows:S.comp.rows,sz:18,heatCols:[2]});
+      b+=hm('Review completion status',{head:S.rev.head,widths:[1700,3800,2200,2200,2200,2470],rows:S.rev.rows,sz:18,heatCols:[2,3,4,5]});
+    }
+    // CSO lists behind the charts of this view only (heatmaps and graphs shown above are left out)
     var SKIP=/^(ch_dist|ch_avg|ch_prog|ch_comp|ch_revdist)$/;
-    var cards=document.querySelectorAll('#app [data-draw^="ch_"]'),any=false,lists='';
+    var cards=document.querySelectorAll(SECT+' [data-draw^="ch_"]'),any=false,lists='';
     cards.forEach(function(ch){
       if(SKIP.test(ch.getAttribute('data-draw')||'')||!ch._lists||!ch._lists.length)return;
-      var h=ch.closest('.c6-card'),hh=h&&h.querySelector('h2'),ttl=hh?hh.textContent.trim():'Chart';
+      var h=ch.closest('.c6-card'),hh=h&&h.querySelector('h2'),ttl=hh?hh.childNodes[0].textContent.trim():'Chart';
       var rows=[];
       ch._lists.forEach(function(sp){sp.groups.forEach(function(g){
         var names=g.rows.map(function(r){var nt=g.note?g.note(r):'';return r['CSO code']+' '+(r['Organisation']||'')+(nt?' ('+nt+')':'');}).join('; ')||'None';
@@ -594,12 +601,12 @@ window.__griDashReport=async function(btn){
     });
     if(any)b+=para('Organisations behind each chart',{style:'Heading1'})+lists;
     b+=para('Figures are a snapshot of the dashboard data and may have changed since.',{color:'7A8AA0',sz:18,before:240});
-    save(pack(b,imgs,true),'GRI_dashboard_report_'+(D.cohort==='All cohorts'?'all_cohorts':D.cohort.replace(/[^A-Za-z0-9_-]+/g,'_'))+'_'+today+'.docx');
+    save(pack(b,imgs,true),'GRI_dashboard_report_'+(back?'backend_360':'master')+'_'+(D.cohort==='All cohorts'?'all_cohorts':D.cohort.replace(/[^A-Za-z0-9_-]+/g,'_'))+'_'+today+'.docx');
   }catch(e){btn.textContent='Report not available';await sleep(2500);}
   btn.disabled=false;btn.textContent=old;
 };
 // button next to the cohort filter
-(function(){var host=document.querySelector('.c6-cohort');if(!host)return;var bt=document.createElement('button');bt.type='button';bt.className='c6-chip';bt.setAttribute('aria-pressed','false');bt.textContent='Download dashboard report (Word)';bt.style.marginLeft='12px';bt.addEventListener('click',function(){window.__griDashReport(bt);});host.appendChild(bt);})();
+(function(){var host=document.querySelector('.c6-cohort');if(!host)return;var bt=document.createElement('button');bt.type='button';bt.className='c6-chip';bt.setAttribute('aria-pressed','false');bt.textContent='Download this view’s report (Word)';bt.style.marginLeft='12px';bt.addEventListener('click',function(){window.__griDashReport(bt);});host.appendChild(bt);})();
 window.__griReport=function(m){
   var today=new Date().toISOString().slice(0,10),asof=document.getElementById('asof'),as=asof&&asof.textContent&&asof.textContent.trim()!=='—'?asof.textContent.trim():'';
   var b='';
