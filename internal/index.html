@@ -153,6 +153,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-dd1 > summary:focus-visible, .c6-dd2 > summary:focus-visible { outline: 2px solid var(--b2); outline-offset: 2px; }
 .c6-dd2 > .c6-dg { margin: 8px 0 4px; }
 </style>
+<style>#trk-card[hidden]{display:none}#trk-card a{color:var(--color-link,inherit);text-decoration:underline}</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -345,6 +346,17 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       </div>
     </div>
 
+    <div class="c6-card" id="trk-card" hidden>
+      <h2>Application tracker<span class="c6-i"><button type="button" class="c6-ib" aria-label="About this card" aria-expanded="false">i</button><span class="c6-pop" role="note"><b>About this card</b><ul><li>Lists every CSO whose application form or CSO needs assessment has arrived in the master sheet</li><li>New means received since the last tracker update</li><li>Open the CSO's own application Word file, or the response sheet at the row shown</li></ul></span></span></h2>
+      <div class="c6-ctl">
+        <input class="c6-search" id="trk-q" type="search" placeholder="Search code or organisation" aria-label="Search the application tracker">
+        <button class="c6-chip" data-t="" aria-pressed="true">All</button>
+        <button class="c6-chip" data-t="new" aria-pressed="false">New only</button>
+        <button class="c6-chip" data-t="open" aria-pressed="false">Something missing</button>
+        <span id="trk-note" class="c6-legend"></span>
+      </div>
+      <div class="c6-scroll"><table id="trk-table"><thead><tr><th>CSO</th><th>Organisation</th><th>Application received</th><th>Application form</th><th>NA received</th><th>NA response sheet</th></tr></thead><tbody id="trk-body"></tbody></table></div>
+    </div>
     <div class="c6-card">
       <h2>Process tracker by organisation</h2>
       <div class="c6-ctl">
@@ -1367,6 +1379,38 @@ window.__griVisitReport=function(m){
   }));
 
 
+  // ---------- Application tracker (Backend 360) ----------
+  let TRK = null, trkQ = '', trkF = '';
+  const lastT = (i) => String((i.app && i.app.received) || (i.na && i.na.received) || '');
+  const trkRender = () => {
+    if (!TRK) return;
+    const orgs = {}; (allRows() || []).forEach((r) => { orgs[r['CSO code']] = r['Organisation']; });
+    const tb = document.getElementById('trk-body'); tb.replaceChildren();
+    const f = TRK.items.filter((i) => (!trkQ || (i.code + ' ' + (orgs[i.code] || '')).toLowerCase().includes(trkQ)) &&
+      (!trkF || (trkF === 'new' ? (i.newApp || i.newNa) : (!i.app || !i.na))));
+    f.sort((a, b) => ((b.newApp || b.newNa) - (a.newApp || a.newNa)) || lastT(b).localeCompare(lastT(a)));
+    f.forEach((i) => {
+      const tr = document.createElement('tr');
+      const c = (t, cls) => { const x = document.createElement('td'); if (cls) x.className = cls; x.textContent = t; tr.appendChild(x); return x; };
+      const tag = (x) => { const s = document.createElement('span'); s.textContent = ' New'; s.style.cssText = 'font-weight:600;color:var(--color-ok)'; x.appendChild(s); };
+      const link = (x, t, u) => { const a = document.createElement('a'); a.textContent = t; a.href = u; a.target = '_blank'; a.rel = 'noopener'; x.appendChild(a); };
+      c(i.code, 'cell code'); c(orgs[i.code] || '');
+      const a1 = c(i.app ? i.app.received : 'Not yet'); if (i.newApp) tag(a1);
+      const a2 = c(''); if (i.app) link(a2, 'Open application (Word)', i.app.url); else a2.textContent = '—';
+      const n1 = c(i.na ? i.na.received : 'Not yet'); if (i.newNa) tag(n1);
+      const n2 = c(''); if (i.na) { link(n2, 'Open response sheet', TRK.naUrl); n2.appendChild(document.createTextNode(' · Row ' + i.na.row)); } else n2.textContent = '—';
+      tb.appendChild(tr);
+    });
+    const nn = TRK.items.filter((i) => i.newApp || i.newNa).length;
+    document.getElementById('trk-note').textContent = f.length + ' shown · ' + nn + ' new since ' + (TRK.since || 'the first update') + ' · updated ' + TRK.updated;
+  };
+  document.getElementById('trk-q').addEventListener('input', (e) => { trkQ = e.target.value.toLowerCase(); trkRender(); });
+  document.querySelectorAll('#trk-card .c6-chip').forEach((b) => b.addEventListener('click', () => {
+    trkF = b.dataset.t; document.querySelectorAll('#trk-card .c6-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); trkRender();
+  }));
+  window.__griTrkInit = (t) => { TRK = t; document.getElementById('trk-card').hidden = false; trkRender(); };
+
+
   // ---------- Field visits (internal copy only) ----------
   const hasV = typeof dash.visits === 'function';
   const mkD = (iso) => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? (iso || 'No date') : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
@@ -1679,6 +1723,7 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     var hk=document.getElementById('tab-'+location.hash.slice(1));if(hk)hk.click();
     dash.start(j.rows,j.visits||[]);
     try{var r2=await fetch('directory.enc.json?'+Date.now(),{cache:'no-store'});if(r2.ok){var d2=await r2.json();var k2=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d2.salt),iterations:d2.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p2=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d2.iv)},k2,b64(d2.ct));var J2=JSON.parse(new TextDecoder().decode(p2));if(window.__griDirInit)window.__griDirInit(J2.cso)}}catch(x2){}
+    try{var r3=await fetch('tracker.enc.json?'+Date.now(),{cache:'no-store'});if(r3.ok){var d3=await r3.json();var k3=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d3.salt),iterations:d3.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p3=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d3.iv)},k3,b64(d3.ct));if(window.__griTrkInit)window.__griTrkInit(JSON.parse(new TextDecoder().decode(p3)))}}catch(x3){console.error("TRK",x3.message)}
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
