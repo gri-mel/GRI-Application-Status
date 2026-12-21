@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from build_internal import enc_obj, dec
 FOLDER = 'https://soulscale.sharepoint.com/sites/GRI/Shared%20Documents/Grassroots%20Resilience%20Institute/GRI/MEL/04%20Cohort%20Need%20Assessment/Cohort-6%20Need%20Assessment/Application%20process/CSO%20Application%20process%20-%20C6'
 NA_URL = 'https://soulscale.sharepoint.com/:x:/s/GRI/cQq8a-mz0Tw9QIphDf6gFGwSEgUDp440H92hY-8htPIDh8xzMw?nav=MTVfezAwMDAwMDAwLTAwMDEtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMH0'
+C5_APP_URL = 'https://soulscale.sharepoint.com/sites/GRI/Shared%20Documents/Grassroots%20Resilience%20Institute/GRI/GRI%20New%20Version/Partner%20Organizations/Cohort%20Partners/Cohort%205/Onboarding%20Process%20Documents/C-5%20Application%20Data.xlsx'
 NA_FILE = 'संस्था की आवश्यकताओं का आकलन कोहॉर्ट-6 _ Organizational Needs Assessment Cohort-6.xlsx'
 def code(v): return re.sub(r'[\s\-]+', '_', str(v or '').strip().upper())
 def ts(v):
@@ -17,7 +18,8 @@ def build(path, since):
         c = code(r[0])
         if not c: continue
         f = str(r[1] or '')
-        apps[c] = {'received': ts(r[2]), 'file': f, 'url': FOLDER + '/' + urllib.parse.quote(f)}
+        carried = '.xlsx' in f.lower()   # application carried over from the Cohort 5 application sheet
+        apps[c] = {'received': ts(r[2]), 'file': f, 'url': C5_APP_URL if carried else FOLDER + '/' + urllib.parse.quote(f), 'carried': carried}
     ws = wb['src CSO NA']
     head = [str(c.value or '') for c in ws[1]]
     ci = next(i for i, h in enumerate(head) if h.startswith('CSO code (added by MEL)'))

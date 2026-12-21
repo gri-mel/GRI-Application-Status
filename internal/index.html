@@ -1400,8 +1400,8 @@ window.__griVisitReport=function(m){
       const tag = (x) => { const s = document.createElement('span'); s.textContent = ' New'; s.style.cssText = 'font-weight:600;color:var(--color-ok)'; x.appendChild(s); };
       const link = (x, t, u) => { const a = document.createElement('a'); a.textContent = t; a.href = u; a.target = '_blank'; a.rel = 'noopener'; x.appendChild(a); };
       c(i.code, 'cell code'); c(orgs[i.code] || '');
-      const a1 = c(i.app ? i.app.received : 'Not yet'); if (i.newApp) tag(a1);
-      const a2 = c(''); if (i.app) link(a2, 'Open application (Word)', i.app.url); else a2.textContent = '—';
+      const a1 = c(i.app ? (i.app.received || 'Carried over from C5') : 'Not yet'); if (i.newApp) tag(a1);
+      const a2 = c(''); if (i.app) link(a2, i.app.carried ? 'Open C5 application sheet' : 'Open application (Word)', i.app.url); else a2.textContent = '—';
       const n1 = c(i.na ? i.na.received : 'Not yet'); if (i.newNa) tag(n1);
       const n2 = c(''); if (i.na) { link(n2, 'Open response sheet', TRK.naUrl); n2.appendChild(document.createTextNode(' · Row ' + i.na.row)); } else n2.textContent = '—';
       tb.appendChild(tr);
