@@ -154,6 +154,9 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-dd2 > .c6-dg { margin: 8px 0 4px; }
 </style>
 <style>#trk-card[hidden]{display:none}#trk-card a{color:var(--color-link,inherit);text-decoration:underline}</style>
+<style>#trk-tile.on{cursor:pointer;outline:2px solid var(--b2,#3b82d0);outline-offset:-2px}#trk-tile .trk-h{display:block;font-size:12px;color:var(--b1,#1f4e8c);margin-top:4px}#trk-tile .trk-h[hidden]{display:none}
+.trk-ov{position:fixed;inset:0;z-index:60;background:rgba(8,24,48,.5);display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto}.trk-ov[hidden]{display:none}
+.trk-pn{position:relative;background:var(--color-surface,#fff);border-radius:14px;max-width:1000px;width:100%;padding:16px}.trk-x{position:absolute;top:14px;right:16px}#trk-card{box-shadow:none;border:0;padding:0}</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -287,7 +290,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
   <section id="sec-backend" class="c6-stack" hidden>
     <details class="c6-card c6-forms" open><summary><span class="c6-fh">Forms and templates</span><span class="c6-fchev" aria-hidden="true"></span></summary><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>Internal review form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/jiyWSVfMqL" target="_blank" rel="noopener noreferrer" aria-label="Open Internal review form">Open</a></div><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>GRI’s CSO needs assessment form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/G1Bu6ePnrC" target="_blank" rel="noopener noreferrer" aria-label="Open CSO needs assessment form">Open</a></div><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span><span class="c6-fit"><b>DD visit report form</b><span class="c6-note">Word template · download and fill in</span></span><a class="c6-fbtn" href="https://soulscale.sharepoint.com/:w:/s/GRI/cQpHkduVw5nmRJPddlK9G6GKEgUD8ZcHIYXGOHy4WXQL8-MXTA" target="_blank" rel="noopener noreferrer" aria-label="Download DD visit report form">Download</a></div></details>
     <div class="c6-tiles">
-      <div class="c6-tile"><span class="n" data-draw="t_app">—</span><span class="l">Applications received</span></div>
+      <div class="c6-tile" id="trk-tile"><span class="n" data-draw="t_app">—</span><span class="l">Applications received</span><span class="trk-h" hidden>Open application tracker</span></div>
       <div class="c6-tile"><span class="n" data-draw="t_na">—</span><span class="l">CSO NA submitted</span></div>
       <div class="c6-tile"><span class="n" data-draw="b_all">—</span><span class="l">All 3 assessments in</span></div>
       <div class="c6-tile"><span class="n" data-draw="t_rev">—</span><span class="l">All 3 reviews completed</span></div>
@@ -346,17 +349,6 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       </div>
     </div>
 
-    <div class="c6-card" id="trk-card" hidden>
-      <h2>Application tracker<span class="c6-i"><button type="button" class="c6-ib" aria-label="About this card" aria-expanded="false">i</button><span class="c6-pop" role="note"><b>About this card</b><ul><li>Lists every CSO whose application form or CSO needs assessment has arrived in the master sheet</li><li>New means received since the last tracker update</li><li>Open the CSO's own application Word file, or the response sheet at the row shown</li></ul></span></span></h2>
-      <div class="c6-ctl">
-        <input class="c6-search" id="trk-q" type="search" placeholder="Search code or organisation" aria-label="Search the application tracker">
-        <button class="c6-chip" data-t="" aria-pressed="true">All</button>
-        <button class="c6-chip" data-t="new" aria-pressed="false">New only</button>
-        <button class="c6-chip" data-t="open" aria-pressed="false">Something missing</button>
-        <span id="trk-note" class="c6-legend"></span>
-      </div>
-      <div class="c6-scroll"><table id="trk-table"><thead><tr><th>CSO</th><th>Organisation</th><th>Application received</th><th>Application form</th><th>NA received</th><th>NA response sheet</th></tr></thead><tbody id="trk-body"></tbody></table></div>
-    </div>
     <div class="c6-card">
       <h2>Process tracker by organisation</h2>
       <div class="c6-ctl">
@@ -385,6 +377,19 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
         </table>
       </div>
     </div>
+<div class="trk-ov" id="trk-ov" hidden><div class="trk-pn" role="dialog" aria-modal="true" aria-label="Application tracker"><button type="button" class="c6-chip trk-x" id="trk-x">Close</button>
+    <div class="c6-card" id="trk-card" style="margin:0">
+      <h2>Application tracker<span class="c6-i"><button type="button" class="c6-ib" aria-label="About this card" aria-expanded="false">i</button><span class="c6-pop" role="note"><b>About this card</b><ul><li>Lists every CSO whose application form or CSO needs assessment has arrived in the master sheet</li><li>New means received since the last tracker update</li><li>Open the CSO's own application Word file, or the response sheet at the row shown</li></ul></span></span></h2>
+      <div class="c6-ctl">
+        <input class="c6-search" id="trk-q" type="search" placeholder="Search code or organisation" aria-label="Search the application tracker">
+        <button class="c6-chip" data-t="" aria-pressed="true">All</button>
+        <button class="c6-chip" data-t="new" aria-pressed="false">New only</button>
+        <button class="c6-chip" data-t="open" aria-pressed="false">Something missing</button>
+        <span id="trk-note" class="c6-legend"></span>
+      </div>
+      <div class="c6-scroll"><table id="trk-table"><thead><tr><th>CSO</th><th>Organisation</th><th>Application received</th><th>Application form</th><th>NA received</th><th>NA response sheet</th></tr></thead><tbody id="trk-body"></tbody></table></div>
+    </div>
+</div></div>
   </section>
   <section id="sec-directory" class="c6-stack" hidden>
     <div class="c6-card">
@@ -1408,7 +1413,15 @@ window.__griVisitReport=function(m){
   document.querySelectorAll('#trk-card .c6-chip').forEach((b) => b.addEventListener('click', () => {
     trkF = b.dataset.t; document.querySelectorAll('#trk-card .c6-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); trkRender();
   }));
-  window.__griTrkInit = (t) => { TRK = t; document.getElementById('trk-card').hidden = false; trkRender(); };
+  const trkOv = document.getElementById('trk-ov'), trkTile = document.getElementById('trk-tile');
+  const trkOpen = () => { if (!TRK) return; trkRender(); trkOv.hidden = false; document.getElementById('trk-x').focus(); };
+  const trkClose = () => { trkOv.hidden = true; trkTile.focus(); };
+  document.getElementById('trk-x').addEventListener('click', trkClose);
+  trkOv.addEventListener('click', (e) => { if (e.target === trkOv) trkClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !trkOv.hidden) trkClose(); });
+  trkTile.addEventListener('click', trkOpen);
+  trkTile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trkOpen(); } });
+  window.__griTrkInit = (t) => { TRK = t; trkTile.classList.add('on'); trkTile.setAttribute('role', 'button'); trkTile.tabIndex = 0; trkTile.querySelector('.trk-h').hidden = false; trkRender(); };
 
 
   // ---------- Field visits (internal copy only) ----------
