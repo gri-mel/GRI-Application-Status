@@ -117,6 +117,13 @@ def enc(rows, pw, visits=None):
     b = lambda x: base64.b64encode(x).decode()
     return {'v': 1, 'iter': ITER, 'salt': b(salt), 'iv': b(iv), 'ct': b(ct)}
 
+def enc_obj(obj, pw):
+    salt, iv = os.urandom(16), os.urandom(12)
+    pt = json.dumps(obj, separators=(',', ':'), ensure_ascii=False).encode('utf8')
+    ct = AESGCM(key(pw, salt)).encrypt(iv, pt, None)
+    b = lambda x: base64.b64encode(x).decode()
+    return {'v': 1, 'iter': ITER, 'salt': b(salt), 'iv': b(iv), 'ct': b(ct)}
+
 def dec(doc, pw):
     b = base64.b64decode
     pt = AESGCM(key(pw, b(doc['salt']))).decrypt(b(doc['iv']), b(doc['ct']), None)
