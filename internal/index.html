@@ -136,6 +136,22 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-dh3 { margin: 12px 0 8px; padding-left: 10px; border-left: 4px solid var(--b2); display: flex; gap: 10px; align-items: baseline; }
 .c6-dh3 h3 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--color-fg); }
 .c6-dh3 span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.c6-dd1, .c6-dd2 { margin: 0; }
+.c6-dd1 { margin-top: 12px; }
+.c6-dd1 > summary, .c6-dd2 > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; user-select: none; }
+.c6-dd1 > summary::-webkit-details-marker, .c6-dd2 > summary::-webkit-details-marker { display: none; }
+.c6-dd1 > summary { padding: 10px 14px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.c6-dd1 > summary .dt { font-size: 1.15rem; font-weight: 600; color: var(--b1); }
+.c6-dd2 { margin: 10px 0 0 6px; }
+.c6-dd2 > summary { padding: 4px 0 4px 10px; border-left: 4px solid var(--b2); }
+.c6-dd2 > summary .dt { font-size: 1rem; font-weight: 600; }
+.c6-dd1 .dn, .c6-dd2 .dn { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.c6-dd1 .dch, .c6-dd2 .dch { margin-left: auto; color: var(--b2); font-size: 14px; line-height: 1; transition: transform .15s; }
+.c6-dd1 .dch::before, .c6-dd2 .dch::before { content: "\25BE"; }
+.c6-dd1[open] > summary .dch, .c6-dd2[open] > summary .dch { transform: rotate(180deg); }
+.c6-dd2 > summary .dch { margin-left: 8px; }
+.c6-dd1 > summary:focus-visible, .c6-dd2 > summary:focus-visible { outline: 2px solid var(--b2); outline-offset: 2px; }
+.c6-dd2 > .c6-dg { margin: 8px 0 4px; }
 </style>
 
 </head><body>
@@ -369,6 +385,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
         <label for="dir-g">Group by</label><select class="dash-select" id="dir-g"><option value="e">Engagement type, then cohort</option><option value="c">Cohort, then engagement type</option></select>
       </div>
       <div class="c6-chips"><span id="dir-count">—</span><span>Click a card to open the full basic profile</span></div>
+      <div class="c6-ctl" style="margin:6px 0 0"><button type="button" class="c6-chip" id="dir-exp" aria-pressed="false">Expand all</button><button type="button" class="c6-chip" id="dir-col" aria-pressed="false">Collapse all</button></div>
     </div>
     <div id="dir-out"></div>
   </section>
@@ -1507,6 +1524,7 @@ window.__griVisitReport=function(m){
   // ---------- CSO directory (internal copy only) ----------
   const dirTab = document.getElementById('tab-directory');
   let DIR = null;
+  const dirClosed = new Set();
   const dq = document.getElementById('dir-q'), dc = document.getElementById('dir-c'), ds = document.getElementById('dir-s'), de = document.getElementById('dir-e'), dg = document.getElementById('dir-g');
   const dov = document.getElementById('dir-ov'), dpanel = document.getElementById('dir-panel');
   const ENG = ['Cohort', 'Need based', 'Individual', 'Dropped from cohort'];
@@ -1535,17 +1553,28 @@ window.__griVisitReport=function(m){
     if (!f.length) { out.appendChild(el$('div', 'c6-card', 'No CSO matches these filters.')); return; }
     const byE = dg.value === 'e';
     const top = Array.from(new Set(f.map((d) => byE ? d.eng : d.cohort))).sort((a, b) => byE ? engRank(a) - engRank(b) || a.localeCompare(b) : cohNo(a) - cohNo(b) || a.localeCompare(b));
+    const dirQ = dq.value.trim() !== '';
+    const mkD = (key, cls, title, count) => {
+      const d = el$('details', cls); d.dataset.k = key; d.open = dirQ ? true : !dirClosed.has(key);
+      const sm = el$('summary'); sm.appendChild(el$('span', 'dt', title)); sm.appendChild(el$('span', 'dn', count + (count === 1 ? ' CSO' : ' CSOs'))); sm.appendChild(el$('span', 'dch')); d.appendChild(sm);
+      sm.addEventListener('click', () => setTimeout(() => { if (d.open) dirClosed.delete(key); else dirClosed.add(key); }, 0));
+      return d;
+    };
     top.forEach((t) => {
       const a = f.filter((d) => (byE ? d.eng : d.cohort) === t);
-      const h = el$('div', 'c6-dh2'); h.appendChild(el$('h2', null, t)); h.appendChild(el$('span', null, a.length + (a.length === 1 ? ' CSO' : ' CSOs'))); out.appendChild(h);
+      const D1 = mkD(t, 'c6-dd1', t, a.length);
       const sub = Array.from(new Set(a.map((d) => byE ? d.cohort : d.eng))).sort((x, y) => byE ? cohNo(x) - cohNo(y) || x.localeCompare(y) : engRank(x) - engRank(y) || x.localeCompare(y));
       sub.forEach((u) => {
         const c = a.filter((d) => (byE ? d.cohort : d.eng) === u).sort((x, y) => x.code.localeCompare(y.code));
-        const h3 = el$('div', 'c6-dh3'); h3.appendChild(el$('h3', null, u)); h3.appendChild(el$('span', null, c.length + (c.length === 1 ? ' CSO' : ' CSOs'))); out.appendChild(h3);
-        const g = el$('div', 'c6-dg'); c.forEach((d) => g.appendChild(dirCard(d))); out.appendChild(g);
+        const D2 = mkD(t + '|' + u, 'c6-dd2', u, c.length);
+        const g = el$('div', 'c6-dg'); c.forEach((d) => g.appendChild(dirCard(d))); D2.appendChild(g); D1.appendChild(D2);
       });
+      out.appendChild(D1);
     });
   };
+  const dirAll = (open) => { dirClosed.clear(); document.querySelectorAll('#dir-out details').forEach((d) => { d.open = open; }); if (!open) document.querySelectorAll('#dir-out details').forEach((d) => dirClosed.add(d.dataset.k)); };
+  document.getElementById('dir-exp').addEventListener('click', () => dirAll(true));
+  document.getElementById('dir-col').addEventListener('click', () => dirAll(false));
   const dirClose = () => { dov.hidden = true; };
   const dirOpen = (code) => {
     const d = DIR.find((x) => x.code === code); if (!d) return;
