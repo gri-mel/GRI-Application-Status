@@ -122,6 +122,20 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-pop { display: none; position: absolute; left: 0; top: 32px; width: min(400px, 80vw); z-index: 30; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 12px 16px; font-size: var(--cds-font-size-caption); font-weight: 400; line-height: 1.5; text-align: left; }
 .c6-pop ul { margin: 6px 0 0; padding-left: 18px; }
 .c6-i:hover .c6-pop, .c6-i.open .c6-pop { display: block; }
+.c6-dg { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.c6-dc { font: inherit; text-align: left; color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.c6-dc:hover, .c6-dc:focus-visible { border-color: var(--b2); box-shadow: 0 4px 14px rgba(31, 78, 140, .16); outline: none; }
+.c6-dc .cc { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.c6-dc .cn { font-weight: 600; color: var(--b1); line-height: 1.3; overflow-wrap: anywhere; }
+.c6-dc .cl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.c6-dc .cp { display: flex; gap: 6px; flex-wrap: wrap; }
+.c6-dc .cp span { font-size: 12px; border-radius: 999px; padding: 2px 10px; background: var(--b5); color: #0b2545; }
+.c6-dh2 { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; }
+.c6-dh2 h2 { margin: 0; font-size: 1.15rem; color: var(--b1); }
+.c6-dh2 span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.c6-dh3 { margin: 12px 0 8px; padding-left: 10px; border-left: 4px solid var(--b2); display: flex; gap: 10px; align-items: baseline; }
+.c6-dh3 h3 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--color-fg); }
+.c6-dh3 span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
 </style>
 
 </head><body>
@@ -144,6 +158,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     <button class="c6-tab" role="tab" id="tab-master" aria-selected="true">Master dashboard</button>
     <button class="c6-tab" role="tab" id="tab-backend" aria-selected="false">Backend 360 dashboard</button>
     <button class="c6-tab" role="tab" id="tab-visits" aria-selected="false" hidden>Field visits</button>
+    <button class="c6-tab" role="tab" id="tab-directory" aria-selected="false" hidden>CSO directory</button>
   </div>
 
 
@@ -343,6 +358,20 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       </div>
     </div>
   </section>
+  <section id="sec-directory" class="c6-stack" hidden>
+    <div class="c6-card">
+      <h2>CSO directory<span class="c6-i"><button type="button" class="c6-ib" aria-label="About this card" aria-expanded="false">i</button><span class="c6-pop" role="note"><b>About this card</b><ul><li>Basic details of every CSO in the CSO profile master sheet</li><li>Grouped by engagement type, then cohort number</li><li>Click a card for the full basic profile</li><li>No scores, applications, founder names, phone numbers or tax IDs are shown</li></ul></span></span></h2>
+      <div class="c6-ctl" style="margin-top:8px">
+        <input class="dash-select" id="dir-q" type="search" placeholder="Search name, CSO code, State or district" aria-label="Search the CSO directory" style="min-width:260px">
+        <label for="dir-c">Cohort</label><select class="dash-select" id="dir-c"></select>
+        <label for="dir-s">State</label><select class="dash-select" id="dir-s"></select>
+        <label for="dir-e">Engagement</label><select class="dash-select" id="dir-e"></select>
+        <label for="dir-g">Group by</label><select class="dash-select" id="dir-g"><option value="e">Engagement type, then cohort</option><option value="c">Cohort, then engagement type</option></select>
+      </div>
+      <div class="c6-chips"><span id="dir-count">—</span><span>Click a card to open the full basic profile</span></div>
+    </div>
+    <div id="dir-out"></div>
+  </section>
   <section id="sec-visits" class="c6-stack" hidden>
     <details class="c6-card c6-forms" open><summary><span class="c6-fh">Field visit report form</span><span class="c6-fchev" aria-hidden="true"></span></summary><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>GRI team’s observation form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/PuKMx5Xeut" target="_blank" rel="noopener noreferrer" aria-label="Open GRI team’s observation form">Open</a></div></details>
     <div class="c6-card">
@@ -415,6 +444,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
   <p class="c6-note">Snapshot of the Dashboard data tab of the Cohort Master workbook, updated daily. Last update: <span id="asof">—</span>. Rows marked “(dummy)” are test entries.</p>
 </div>
 
+<div class="c6-ov" id="dir-ov" hidden><div class="c6-pn" id="dir-pn" role="dialog" aria-modal="true" aria-label="CSO profile"><div id="dir-panel" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
 <div class="c6-ov" id="cso-ov" hidden><div class="c6-pn" id="cso-pn" role="dialog" aria-modal="true" aria-label="Organisation details"><div data-draw="cso_panel"></div></div></div>
 
 </div>
@@ -1473,17 +1503,97 @@ window.__griVisitReport=function(m){
     });
   };
 
+
+  // ---------- CSO directory (internal copy only) ----------
+  const dirTab = document.getElementById('tab-directory');
+  let DIR = null;
+  const dq = document.getElementById('dir-q'), dc = document.getElementById('dir-c'), ds = document.getElementById('dir-s'), de = document.getElementById('dir-e'), dg = document.getElementById('dir-g');
+  const dov = document.getElementById('dir-ov'), dpanel = document.getElementById('dir-panel');
+  const ENG = ['Cohort', 'Need based', 'Individual', 'Dropped from cohort'];
+  const engRank = (e) => { const i = ENG.indexOf(e); return i < 0 ? 99 : i; };
+  const cohNo = (c) => { const m = /(\d+)/.exec(c); return m ? +m[1] : 999; };
+  const dirFiltered = () => {
+    const q = dq.value.trim().toLowerCase();
+    return DIR.filter((d) => (!dc.value || d.cohort === dc.value) && (!ds.value || d.state === ds.value) && (!de.value || d.eng === de.value) &&
+      (!q || (d.name + ' ' + d.code + ' ' + d.state + ' ' + d.district).toLowerCase().includes(q)));
+  };
+  const dirCard = (d) => {
+    const b = el$('button', 'c6-dc'); b.type = 'button'; b.dataset.code = d.code;
+    b.appendChild(el$('span', 'cc', d.code + ' · ' + d.cohort));
+    b.appendChild(el$('span', 'cn', d.name));
+    b.appendChild(el$('span', 'cl', [d.district, d.state].filter(Boolean).join(', ') || 'Location not recorded'));
+    const p = el$('div', 'cp');
+    [d.regtype, d.ru, d.year ? 'Registered ' + d.year : ''].filter(Boolean).forEach((t) => p.appendChild(el$('span', null, t)));
+    b.appendChild(p);
+    return b;
+  };
+  const dirDraw = () => {
+    const out = document.getElementById('dir-out'); out.replaceChildren();
+    if (!DIR) return;
+    const f = dirFiltered();
+    document.getElementById('dir-count').textContent = f.length + (f.length === 1 ? ' CSO shown' : ' CSOs shown') + ' of ' + DIR.length;
+    if (!f.length) { out.appendChild(el$('div', 'c6-card', 'No CSO matches these filters.')); return; }
+    const byE = dg.value === 'e';
+    const top = Array.from(new Set(f.map((d) => byE ? d.eng : d.cohort))).sort((a, b) => byE ? engRank(a) - engRank(b) || a.localeCompare(b) : cohNo(a) - cohNo(b) || a.localeCompare(b));
+    top.forEach((t) => {
+      const a = f.filter((d) => (byE ? d.eng : d.cohort) === t);
+      const h = el$('div', 'c6-dh2'); h.appendChild(el$('h2', null, t)); h.appendChild(el$('span', null, a.length + (a.length === 1 ? ' CSO' : ' CSOs'))); out.appendChild(h);
+      const sub = Array.from(new Set(a.map((d) => byE ? d.cohort : d.eng))).sort((x, y) => byE ? cohNo(x) - cohNo(y) || x.localeCompare(y) : engRank(x) - engRank(y) || x.localeCompare(y));
+      sub.forEach((u) => {
+        const c = a.filter((d) => (byE ? d.cohort : d.eng) === u).sort((x, y) => x.code.localeCompare(y.code));
+        const h3 = el$('div', 'c6-dh3'); h3.appendChild(el$('h3', null, u)); h3.appendChild(el$('span', null, c.length + (c.length === 1 ? ' CSO' : ' CSOs'))); out.appendChild(h3);
+        const g = el$('div', 'c6-dg'); c.forEach((d) => g.appendChild(dirCard(d))); out.appendChild(g);
+      });
+    });
+  };
+  const dirClose = () => { dov.hidden = true; };
+  const dirOpen = (code) => {
+    const d = DIR.find((x) => x.code === code); if (!d) return;
+    dpanel.replaceChildren();
+    const hd = el$('div', 'hdb'); const l = el$('div'); l.appendChild(el$('div', 'ttl', d.name));
+    l.appendChild(el$('div', 'sub', [d.code, d.state, d.cohort, d.eng].filter(Boolean).join(' · '))); hd.appendChild(l);
+    const x = el$('button', 'x', 'Close'); x.type = 'button'; x.addEventListener('click', dirClose); hd.appendChild(x); dpanel.appendChild(hd);
+    const kvBlock = (title, rows) => {
+      const r = rows.filter((q) => q[1]); if (!r.length) return;
+      dpanel.appendChild(sec(title));
+      const b = el$('div', 'blk'); const kv = el$('div', 'kv'); kv.style.cssText = 'width:100%;align-items:start';
+      r.forEach((q) => { kv.appendChild(lab(q[0])); kv.appendChild(el$('span', null, q[1])); }); b.appendChild(kv); dpanel.appendChild(b);
+    };
+    const st = (a) => a[0] ? a[0] + (a[1] ? ' · valid till ' + a[1] : '') : (a[1] ? 'Valid till ' + a[1] : '');
+    kvBlock('Profile', [['Engagement type', d.eng], ['Cohort', d.cohort], ['Individual or organisation', d.kind], ['District', d.district], ['State', d.state], ['Rural or urban', d.ru], ['Tier of city', d.tier], ['Year of registration', d.year], ['Led by', d.led]]);
+    if (d.comm.length) { dpanel.appendChild(sec('Communities served')); const b = el$('div', 'blk'); d.comm.forEach((c) => b.appendChild(pill(c, 'var(--b4)'))); dpanel.appendChild(b); }
+    if (d.themes.length) { dpanel.appendChild(sec('Thematic areas')); const b = el$('div', 'blk'); d.themes.forEach((c) => b.appendChild(pill(c, 'var(--b5)'))); dpanel.appendChild(b); }
+    kvBlock('Registrations', [['Type of registration', d.regtype], ['FCRA', st(d.fcra)], ['12-A', st(d.a12)], ['80-G', st(d.g80)], ['CSR registration', d.csr ? 'Registered' : ''], ['PWAC or MRC', d.pwac]]);
+    kvBlock('Contact', [['Email', d.email]]);
+    dov.hidden = false;
+  };
+  dov.addEventListener('click', (e) => { if (e.target === dov) dirClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dov.hidden) dirClose(); });
+  document.getElementById('dir-out').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.c6-dc'); if (b) dirOpen(b.dataset.code); });
+  [dq, dc, ds, de, dg].forEach((c) => c.addEventListener('input', dirDraw));
+  window.__griDirInit = (list) => {
+    if (!Array.isArray(list) || !list.length) return;
+    DIR = list;
+    const opts = (sel, all, vals) => { sel.replaceChildren(new Option(all, ''), ...vals.map((v) => new Option(v))); };
+    opts(dc, 'All cohorts', Array.from(new Set(DIR.map((d) => d.cohort))).sort((a, b) => cohNo(a) - cohNo(b)));
+    opts(ds, 'All States', Array.from(new Set(DIR.map((d) => d.state).filter(Boolean))).sort());
+    opts(de, 'All engagement types', Array.from(new Set(DIR.map((d) => d.eng))).sort((a, b) => engRank(a) - engRank(b)));
+    dirTab.hidden = false;
+    dirDraw();
+  };
+
   // ---------- Tabs ----------
-  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'] };
+  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], directory: ['tab-directory', 'sec-directory'] };
   const show = (k) => {
     for (const key in tabs) { const on = key === k; document.getElementById(tabs[key][0]).setAttribute('aria-selected', String(on)); document.getElementById(tabs[key][1]).hidden = !on; }
     activeTab = k; closeCso();
-    const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits');
+    const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits' || k === 'directory');
     dash.setLink(k);
     refresh();
   };
   document.getElementById('tab-master').addEventListener('click', () => show('master'));
   document.getElementById('tab-backend').addEventListener('click', () => show('backend'));
+  dirTab.addEventListener('click', () => show('directory'));
   if (hasV) { const tv = document.getElementById('tab-visits'); tv.hidden = false; tv.addEventListener('click', () => show('visits')); }
 
   // Forms block: shared open/closed state, remembered in this browser
@@ -1532,6 +1642,7 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     document.getElementById('asof').textContent=j.updated;
     var hk=document.getElementById('tab-'+location.hash.slice(1));if(hk)hk.click();
     dash.start(j.rows,j.visits||[]);
+    try{var r2=await fetch('directory.enc.json?'+Date.now(),{cache:'no-store'});if(r2.ok){var d2=await r2.json();var k2=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d2.salt),iterations:d2.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p2=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d2.iv)},k2,b64(d2.ct));var J2=JSON.parse(new TextDecoder().decode(p2));if(window.__griDirInit)window.__griDirInit(J2.cso)}}catch(x2){}
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
