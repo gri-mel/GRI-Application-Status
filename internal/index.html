@@ -199,22 +199,42 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .lm-pick button:focus-visible{outline:3px solid var(--b3);outline-offset:2px}
 .lm-pick b{display:block;font-family:var(--font-anthropic-serif);font-size:1.15rem;margin-bottom:2px}
 .lm-pick span{font-size:.82rem;color:var(--color-fg-muted)}
-.lm-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;margin:2px 0 8px}
-.lm-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.lm-row{display:grid;grid-template-columns:minmax(110px,240px) 1fr;gap:8px;align-items:center;margin:5px 0;font-size:.82rem}
-.lm-row .nm{overflow-wrap:anywhere}
-.lm-bars{display:flex;flex-direction:column;gap:2px;min-width:0}
-.lm-b{display:flex;align-items:center;gap:6px;min-width:0}
-.lm-b .t{height:11px;border-radius:3px;min-width:2px;flex:none}
-.lm-b .v{font-variant-numeric:tabular-nums;font-size:.78rem;white-space:nowrap}
-.lm-stk{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px;background:var(--cds-chart-grid,#dbe6f3)}
-.lm-stk i{display:block;height:100%}
 .lm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
-.lm-sub{font-size:.78rem;color:var(--color-fg-muted)}
-.lm-svg{width:100%;height:auto;display:block}
-.lm-svg text{font-size:11px;fill:var(--color-fg-muted)}
 .lm-map{display:grid;grid-template-columns:minmax(240px,420px) 1fr;gap:16px;align-items:start}
 @media(max-width:700px){.lm-map{grid-template-columns:1fr}}
+
+.lm-leg{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px;margin:4px 0 12px;border-bottom:1px solid var(--color-border-line)}
+.lm-chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-border-line);border-radius:99px;padding:3px 12px;font-size:.78rem;background:var(--color-panel)}
+.lm-chip i{display:inline-block;width:10px;height:10px;border-radius:3px}.lm-chip.off{opacity:.4;text-decoration:line-through}.lm-chip.on{background:var(--b1);color:#fff;border-color:var(--b1)}
+.lm-chip:focus-visible,.lm-bar:focus-visible,.lm-b:focus-visible,.lm-st:focus-visible,.lm-tilebtn:focus-visible{outline:3px solid var(--b3);outline-offset:2px}
+.lm-panel{border:1px solid var(--color-border-line);border-radius:10px;padding:14px;margin-top:10px;background:var(--color-panel)}.lm-two .lm-panel{margin-top:0}
+.lm-ph{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--b2);margin:0 0 4px}
+.lm-col{display:flex;align-items:flex-end;gap:10px;padding:18px 4px 0;border-bottom:1px solid var(--color-border-line);overflow-x:auto}
+.lm-cg{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lm-bars{display:flex;align-items:flex-end;gap:4px;height:170px}.lm-bars.stk{flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:2px}
+.lm-bar{all:unset;box-sizing:border-box;cursor:pointer;width:26px;border-radius:4px 4px 0 0;position:relative;min-height:0}.lm-bars.stk .lm-bar{width:46px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff}
+.lm-bar:hover,.lm-b:hover .t,.lm-stk button:hover{filter:brightness(1.12)}
+.lm-bar b{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:600;color:var(--color-fg)}.lm-bars.stk .lm-bar b{position:static;transform:none;color:#fff}
+.lm-cl{font-size:.72rem;color:var(--color-fg-muted);text-align:center;min-height:2.2em}
+.lm-row{display:grid;grid-template-columns:minmax(110px,240px) 1fr;gap:8px;align-items:center;margin:5px 0;font-size:.82rem}.lm-row .nm{overflow-wrap:anywhere}
+.lm-bars-h{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lm-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:0;width:100%}.lm-b .t{height:11px;border-radius:3px;flex:none}.lm-b .v{font-variant-numeric:tabular-nums;font-size:.78rem;white-space:nowrap}
+.lm-stk{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px;background:var(--cds-chart-grid,#dbe6f3)}.lm-stk button{all:unset;display:block;height:100%;cursor:pointer}
+.lm-sub{font-size:.78rem;color:var(--color-fg-muted);margin:2px 0}
+.lm-fun{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.lm-fc{border:1px solid var(--color-border-line);border-radius:10px;padding:12px;background:var(--color-panel)}.lm-fc h4{margin:0 0 8px;font-size:.9rem}
+.lm-st{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:86px 1fr 52px;gap:6px;align-items:center;font-size:.75rem;margin:4px 0;width:100%}
+.lm-st .t{background:var(--cds-chart-grid,#dbe6f3);height:12px;border-radius:4px;overflow:hidden}.lm-st .t i{display:block;height:100%;border-radius:4px}.lm-st .v{font-variant-numeric:tabular-nums}.lm-st em{font-style:normal;color:var(--color-fg-muted);font-size:.7rem}.lm-st:hover .t i{filter:brightness(1.15)}
+.lm-dr{border:1px solid var(--b2);border-radius:10px;background:rgba(58,125,214,.06);padding:14px;margin-top:12px}
+.lm-drh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.lm-drh h4{margin:0 0 4px;font-size:1rem}
+.lm-x{all:unset;cursor:pointer;border:1px solid var(--color-border-line);border-radius:8px;padding:3px 12px;font-size:.78rem;background:var(--color-panel)}
+.lm-kpis{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.lm-kpis div{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:6px 12px;font-size:.75rem}.lm-kpis b{display:block;font-size:1.1rem;color:var(--b1)}
+.lm-cats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.lm-crumb{font-size:.8rem;margin:6px 0}.lm-crumb a,.lm-more{color:var(--b2);cursor:pointer;text-decoration:underline;font-size:.8rem;display:inline-block;margin:4px 0}
+.lm-tip{position:fixed;z-index:99;background:#14233a;color:#fff;padding:6px 10px;border-radius:7px;font-size:.78rem;pointer-events:none;max-width:250px}
+.lm-tilebtn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--color-panel);border:1px solid var(--color-border-line);border-top:3px solid var(--b2);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}.lm-tilebtn .n{display:block;font-family:var(--font-anthropic-serif);font-size:32px;color:var(--b2)}.lm-tilebtn .l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lm-tilebtn:hover{border-color:var(--b2)}
+.lm-ul{margin:8px 0 0;padding-left:18px;font-size:.82rem;max-height:320px;overflow:auto}
+details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 </style>
 
 </head><body>
@@ -479,7 +499,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
   <section id="sec-lms" class="c6-stack" hidden>
     <div class="c6-card">
       <h2>LMS portal analytics</h2>
-      <p class="c6-note">Learner, organisation, course and live-session numbers from the LMS portal. Totals only: no learner names or contact details are shown or downloaded. The downloads cover the card you have open.</p>
+      <p class="c6-note">Learner, organisation, course and live-session numbers from the LMS portal. Learners are never named: only numbers and numbered, anonymous learner rows. CSOs are named. The downloads cover the card you have open.</p>
       <div id="lm-pick" class="lm-pick" role="group" aria-label="Choose a view"></div>
       <div class="c6-ctl" style="margin-top:8px"><span id="lm-dl" class="c6-seg"></span><span class="c6-note" id="lm-upd"></span></div>
     </div>
@@ -1830,6 +1850,7 @@ window.__griXlsx=function(sheets,fname){
     kvBlock('Contact', [['Email', d.email]]);
     engBlock(d.code);
     lrnBlock(d.code);
+    lmsBlock(d.code);
     dov.hidden = false;
   };
   dov.addEventListener('click', (e) => { if (e.target === dov) dirClose(); });
@@ -2090,100 +2111,188 @@ window.__griXlsx=function(sheets,fname){
   const LC = ['#3b82d0', '#e08a2c', '#2a9d8f', '#8e6bbf', '#c9506b', '#7f8c8d', '#b8a21a'];
   const lmNf = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN');
   const lmPc = (v, d) => v == null ? '—' : (v * 100).toFixed(d == null ? 0 : d) + '%';
+  const LM_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const lmTip = (() => { const t = el$('div', 'lm-tip'); t.hidden = true; document.body.appendChild(t); return { show: (e, x) => { t.hidden = false; t.textContent = x; t.style.left = Math.min(window.innerWidth - 260, e.clientX + 12) + 'px'; t.style.top = (e.clientY + 14) + 'px'; }, hide: () => { t.hidden = true; } }; })();
+  const lmTipOn = (n, txt) => { n.addEventListener('mousemove', (e) => lmTip.show(e, txt)); n.addEventListener('mouseleave', lmTip.hide); };
+  const lmNorm = (t) => String(t || '').toLowerCase().replace(/\b(the|foundation|trust|society|sansthan|sanstha|samiti|ngo|of|and|for)\b/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  const lmDirByName = () => { const m = new Map(); (DIR || []).forEach((d) => m.set(lmNorm(d.name), d.code)); return m; };
+  const lmCode = (o, dm) => o.code || (dm || lmDirByName()).get(lmNorm(o.n)) || null;
+  const lmCat = (o) => /^Cohort/.test(o.co) ? 'Cohort-based' : o.co === 'No Cohort (Internal)' ? 'Internal' : o.co;
+  const lE = (l) => l.k.length, lC = (l) => l.k.filter((x) => x[1] >= 0.8).length, lS = (l) => l.s.length;
+  const lmFirst = (o) => { const m = o.L.map((l) => l.m).filter((x) => x >= 0); return m.length ? Math.min.apply(null, m) : -1; };
+  const lmOrgSes = (o) => { const u = new Set(); o.L.forEach((l) => l.s.forEach((x) => u.add(x))); return u.size; };
   const lmCard = (title, note) => { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, title)); if (note) c.appendChild(el$('p', 'ln-note', note)); lmOut.appendChild(c); return c; };
-  const lmLeg = (box, names, cols) => { const l = el$('div', 'lm-leg'); names.forEach((n, i) => { const s = el$('span'); const k = el$('i'); k.style.background = cols[i]; s.appendChild(k); s.appendChild(document.createTextNode(n)); l.appendChild(s); }); box.appendChild(l); };
-  // grouped horizontal bars: rows [{n, v:[..]}]
-  const lmGrouped = (box, rows, names, cols, max) => {
-    const mx = max || Math.max(1, ...rows.flatMap((r) => r.v.map((x) => x || 0)));
-    if (names.length > 1) lmLeg(box, names, cols);
-    rows.forEach((r) => { const row = el$('div', 'lm-row'); row.appendChild(el$('span', 'nm', r.n)); const bs = el$('div', 'lm-bars');
-      r.v.forEach((x, i) => { const b = el$('div', 'lm-b'); const t = el$('span', 't'); t.style.width = 'calc(' + ((x || 0) / mx * 100) + '% * 0.82)'; t.style.background = cols[i]; b.appendChild(t); b.appendChild(el$('span', 'v', (r.f ? r.f[i] : lmNf(x)))); bs.appendChild(b); });
-      row.appendChild(bs); box.appendChild(row); });
+  const lmSesMonth = (s) => { const p = s.date.split('-'); return LM_MON[+p[1] - 1] + ' ' + p[0]; };
+  // ----- legend: its own row, with toggle buttons, separated from the chart -----
+  const lmLegend = (names, cols, on, redraw) => { const l = el$('div', 'lm-leg'); names.forEach((n, i) => { const b = el$('button', 'lm-chip' + (on[i] ? '' : ' off')); b.type = 'button'; b.setAttribute('aria-pressed', String(on[i])); const k = el$('i'); k.style.background = cols[i]; b.appendChild(k); b.appendChild(document.createTextNode(n)); b.addEventListener('click', () => { if (on.filter(Boolean).length === 1 && on[i]) return; on[i] = !on[i]; redraw(); }); l.appendChild(b); }); return l; };
+  // ----- drill-down drawer: chart click -> CSOs -> anonymous learners -----
+  const lmDrawer = (opts) => {
+    opts = opts || {}; const box = el$('div', 'lm-dr'); box.hidden = !opts.open; let st = null, catF = 'All', orgSel = null, showAll = false;
+    const render = () => {
+      box.replaceChildren(); if (!st) return; box.hidden = false;
+      const dm = lmDirByName(); const hd = el$('div', 'lm-drh'); hd.appendChild(el$('h4', null, st.title));
+      if (!opts.open) { const x = el$('button', 'lm-x', 'Close'); x.type = 'button'; x.addEventListener('click', () => { st = null; box.hidden = true; }); hd.appendChild(x); } box.appendChild(hd);
+      if (st.note) box.appendChild(el$('div', 'lm-sub', st.note));
+      const rows = []; LMS.orgs.forEach((o) => { const ls = o.L.filter((l) => st.pred(l, o)); if (ls.length || (st.orgPred && st.orgPred(o))) rows.push({ o, ls: st.orgPred && !ls.length ? o.L : ls, cat: lmCat({ co: (ls[0] || o.L[0]).co }) }); });
+      if (!opts.noChips) { const cats = {}; rows.forEach((r) => { const c = r.cat; cats[c] = (cats[c] || 0) + 1; }); const names = ['All'].concat(Object.keys(cats)); if (names.length > 2) { const cr = el$('div', 'lm-cats'); cr.appendChild(el$('span', 'lm-sub', 'Show CSOs by category: ')); names.forEach((n) => { const b = el$('button', 'lm-chip' + (n === catF ? ' on' : ''), n + (n === 'All' ? ' (' + rows.length + ')' : ' (' + cats[n] + ')')); b.type = 'button'; b.addEventListener('click', () => { catF = n; orgSel = null; render(); }); cr.appendChild(b); }); box.appendChild(cr); } }
+      const sh = rows.filter((r) => catF === 'All' || r.cat === catF).sort((a, b) => b.ls.length - a.ls.length);
+      const tl = sh.reduce((a, r) => a + r.ls.length, 0), te = sh.reduce((a, r) => a + r.ls.reduce((x, l) => x + lE(l), 0), 0), tc = sh.reduce((a, r) => a + r.ls.reduce((x, l) => x + lC(l), 0), 0), ts = sh.reduce((a, r) => a + r.ls.reduce((x, l) => x + lS(l), 0), 0);
+      const kp = el$('div', 'lm-kpis'); [[tl, 'Learners'], [sh.length, 'CSOs / organisations'], [te, 'Course enrolments'], [tc, 'Completed'], [ts, 'Live sessions attended']].forEach((x) => { const d = el$('div'); d.appendChild(el$('b', null, lmNf(x[0]))); d.appendChild(document.createTextNode(x[1])); kp.appendChild(d); }); box.appendChild(kp);
+      if (orgSel) {
+        const o = orgSel.o, ls = orgSel.all ? o.L : sh.filter((r) => r.o === o).map((r) => r.ls)[0] || o.L;
+        const cr = el$('div', 'lm-crumb'); const back = el$('a', null, 'All CSOs in this list'); back.tabIndex = 0; back.addEventListener('click', () => { orgSel = null; render(); }); cr.appendChild(back); cr.appendChild(document.createTextNode(' › ' + lmOrgNm(o, dm))); box.appendChild(cr);
+        box.appendChild(el$('div', 'lm-sub', (orgSel.cat || lmCat(o)) + ' \u00b7 ' + (o.st || 'State not recorded') + ' · ' + o.L.length + ' learner' + (o.L.length === 1 ? '' : 's') + ' on the portal'));
+        if (!orgSel.all && ls.length < o.L.length) { const m = el$('a', 'lm-more', 'Show all ' + o.L.length + ' learners of this CSO'); m.tabIndex = 0; m.addEventListener('click', () => { orgSel.all = true; render(); }); box.appendChild(m); }
+        lmTable(box, ['Learner (anonymous)', 'Courses (completion)', 'Live sessions attended', 'Joined from', 'Registered'], ls.map((l, i) => ['Learner ' + (o.L.indexOf(l) + 1), l.k.length ? l.k.map((x) => LMS.courseNames[x[0]] + ' ' + Math.round(x[1] * 100) + '%').join('; ') : 'Not enrolled', String(lS(l)), lmDevs(l), l.m >= 0 ? LMS.monthly[l.m].m : '—']), 99);
+        box.appendChild(el$('div', 'lm-sub', 'No names or emails are shown. Learners are numbered only.'));
+      } else {
+        const lim = showAll ? 9999 : 25;
+        lmTable(box, ['CSO / organisation', 'Category', 'State', 'Learners', 'Enrolments', 'Completed', 'Sessions attended'], sh.slice(0, lim).map((r) => [lmOrgNm(r.o, dm) + (lmCode(r.o, dm) ? '' : ''), r.cat + (r.cat === 'Cohort-based' ? ' (' + r.ls[0].co + ')' : ''), r.o.st || '—', r.ls.length, r.ls.reduce((x, l) => x + lE(l), 0), r.ls.reduce((x, l) => x + lC(l), 0), r.ls.reduce((x, l) => x + lS(l), 0)]), 3, (i) => { orgSel = { o: sh[i].o, all: false, cat: sh[i].cat }; render(); });
+        if (sh.length > lim) { const m = el$('a', 'lm-more', 'Show all ' + sh.length + ' CSOs'); m.tabIndex = 0; m.addEventListener('click', () => { showAll = true; render(); }); box.appendChild(m); }
+        if (sh.length) box.appendChild(el$('div', 'lm-sub', 'Click a CSO to see its learners.'));
+      }
+    };
+    return { el: box, open: (title, pred, note, orgPred) => { st = { title, pred, note, orgPred }; catF = 'All'; orgSel = null; showAll = false; render(); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, refresh: render };
   };
-  // stacked horizontal bars (parts shown as counts)
-  const lmStacked = (box, rows, names, cols, pct) => {
-    lmLeg(box, names, cols);
-    const mx = pct ? 1 : Math.max(1, ...rows.map((r) => r.v.reduce((a, b) => a + (b || 0), 0)));
-    rows.forEach((r) => { const tot = r.v.reduce((a, b) => a + (b || 0), 0); const row = el$('div', 'lm-row'); row.appendChild(el$('span', 'nm', r.n)); const w = el$('div', 'lm-bars');
-      const st = el$('div', 'lm-stk'); st.style.width = (pct ? 100 : tot / mx * 100) + '%'; st.title = r.n + ': ' + r.v.map((x, i) => names[i] + ' ' + lmNf(x)).join(', ');
-      r.v.forEach((x, i) => { if (!x) return; const s = el$('i'); s.style.background = cols[i]; s.style.width = (x / (tot || 1) * 100) + '%'; st.appendChild(s); });
-      w.appendChild(st); w.appendChild(el$('span', 'lm-sub', r.v.map((x, i) => names[i] + ' ' + lmNf(x)).join(' · ') + (pct && tot ? ' · mobile/other share shown in legend' : '')));
-      if (pct) w.lastChild.textContent = r.v.map((x, i) => names[i] + ' ' + lmNf(x)).join(' · '); else w.lastChild.textContent = 'Total ' + lmNf(tot) + ' (' + r.v.map((x, i) => names[i] + ' ' + lmNf(x)).join(' · ') + ')';
-      row.appendChild(w); box.appendChild(row); });
+  const lmOrgNm = (o, dm) => { const c = lmCode(o, dm); const d = c && DIR && DIR.find((x) => x.code === c); return d ? d.name : o.n; };
+  const lmDevs = (l) => { const n = ['Laptop/Desktop', 'Android', 'iOS']; const s = new Set(l.dv.map((x) => x[1])); return s.size ? Array.from(s).sort().map((i) => n[i]).join(', ') : '—'; };
+  const lmTable = (box, head, rows, numFrom, onRow) => { const wrap = el$('div', 'c6-scroll'); const t = el$('table', 'ln-tbl'); t.style.width = '100%'; const th = el$('tr'); head.forEach((h, i) => th.appendChild(el$('th', i >= numFrom ? 'n' : '', h))); t.appendChild(th);
+    rows.forEach((r, ri) => { const tr = el$('tr', onRow ? 'go' : ''); r.forEach((x, i) => tr.appendChild(el$('td', i >= numFrom ? 'n' : '', typeof x === 'number' ? lmNf(x) : x))); if (onRow) { tr.tabIndex = 0; tr.addEventListener('click', () => onRow(ri)); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') onRow(ri); }); } t.appendChild(tr); }); wrap.appendChild(t); box.appendChild(wrap); };
+  // ----- charts. click(rowIndex, seriesIndex) -----
+  // columns (grouped or stacked), one panel, own legend row
+  const lmCols = (box, title, sub, cats, series, click, stack) => {
+    const p = el$('div', 'lm-panel'); if (title) p.appendChild(el$('h3', 'lm-ph', title)); if (sub) p.appendChild(el$('div', 'lm-sub', sub)); const on = series.map(() => true); const lg = el$('div'); const body = el$('div'); p.appendChild(lg); p.appendChild(body); box.appendChild(p);
+    const draw = () => { lg.replaceChildren(lmLegend(series.map((s) => s.n), series.map((s, i) => s.c || LC[i]), on, draw)); body.replaceChildren();
+      const vis = series.map((s, i) => i).filter((i) => on[i]); const tots = cats.map((c, ci) => stack ? vis.reduce((a, i) => a + (series[i].v[ci] || 0), 0) : Math.max.apply(null, vis.map((i) => series[i].v[ci] || 0)));
+      const mx = Math.max(1, Math.max.apply(null, tots)); const col = el$('div', 'lm-col');
+      cats.forEach((c, ci) => { const g = el$('div', 'lm-cg'); const bars = el$('div', 'lm-bars' + (stack ? ' stk' : ''));
+        vis.forEach((i) => { const v = series[i].v[ci] || 0; const b = el$('button', 'lm-bar'); b.type = 'button'; b.style.height = Math.max(v ? 3 : 0, v / mx * 150) + 'px'; b.style.background = series[i].c || LC[i]; b.setAttribute('aria-label', c + ', ' + series[i].n + ': ' + v);
+          if (v && (!stack || v / mx * 150 > 14)) b.appendChild(el$('b', null, lmNf(v))); lmTipOn(b, c + ' · ' + series[i].n + ': ' + lmNf(v) + (click ? ' (click for the CSOs)' : '')); if (click) b.addEventListener('click', () => { lmTip.hide(); click(ci, i); }); if (v || !stack) bars.appendChild(b); });
+        g.appendChild(bars); g.appendChild(el$('div', 'lm-cl', c)); col.appendChild(g); }); body.appendChild(col); };
+    draw(); return p;
   };
-  // SVG column chart (grouped or stacked)
-  const lmCols = (box, cats, series, stack) => {
-    const W = 900, H = 250, L = 38, T = 14, B = 34, pw = W - L - 8, ph = H - T - B; const ns = 'http://www.w3.org/2000/svg';
-    const mk = (t, a, tx) => { const e = document.createElementNS(ns, t); Object.keys(a).forEach((k) => e.setAttribute(k, a[k])); if (tx != null) e.textContent = tx; return e; };
-    const tots = cats.map((c, i) => stack ? series.reduce((s, x) => s + (x.v[i] || 0), 0) : Math.max(...series.map((x) => x.v[i] || 0)));
-    const mx = Math.max(1, ...tots), nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(mx))); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((v) => v >= mx); })();
-    lmLeg(box, series.map((s) => s.n), series.map((s, i) => s.c || LC[i]));
-    const svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'lm-svg', role: 'img', 'aria-label': series.map((s) => s.n).join(', ') + ' by ' + cats.join(', ') });
-    [0, .5, 1].forEach((f) => { const y = T + ph - ph * f; svg.appendChild(mk('line', { x1: L, x2: W - 8, y1: y, y2: y, stroke: 'var(--color-border-line)' })); svg.appendChild(mk('text', { x: L - 6, y: y + 4, 'text-anchor': 'end' }, Math.round(nice * f * 10) / 10)); });
-    const gw = pw / cats.length;
-    cats.forEach((c, i) => { const gx = L + gw * i; const bw = stack ? Math.min(60, gw * .6) : Math.min(36, gw * .7 / series.length);
-      let acc = 0;
-      series.forEach((s, j) => { const v = s.v[i] || 0; const h = v / nice * ph; const x = stack ? gx + (gw - bw) / 2 : gx + (gw - bw * series.length) / 2 + bw * j; const y = stack ? T + ph - (acc + v) / nice * ph : T + ph - h; acc += v;
-        if (v > 0) { const r = mk('rect', { x, y, width: Math.max(1, bw - 2), height: Math.max(1, h - (stack ? 2 : 0)), rx: 3, fill: s.c || LC[j] }); r.appendChild(mk('title', {}, c + ' – ' + s.n + ': ' + lmNf(v))); svg.appendChild(r);
-          if (!stack || h > 16) svg.appendChild(mk('text', { x: x + (bw - 2) / 2, y: stack ? y + h / 2 + 3 : y - 3, 'text-anchor': 'middle', style: stack ? 'fill:#fff;font-weight:600' : '' }, lmNf(v))); } });
-      svg.appendChild(mk('text', { x: gx + gw / 2, y: H - 12, 'text-anchor': 'middle' }, c)); });
-    box.appendChild(svg);
+  // horizontal bars, one row per item (grouped series)
+  const lmHBars = (box, title, sub, rows, names, cols, click, max, fmt) => {
+    const p = el$('div', 'lm-panel'); if (title) p.appendChild(el$('h3', 'lm-ph', title)); if (sub) p.appendChild(el$('div', 'lm-sub', sub)); const on = names.map(() => true); const lg = el$('div'); const body = el$('div'); if (names.length > 1) p.appendChild(lg); p.appendChild(body); box.appendChild(p);
+    const draw = () => { if (names.length > 1) lg.replaceChildren(lmLegend(names, cols, on, draw)); body.replaceChildren(); const vis = names.map((n, i) => i).filter((i) => on[i]);
+      const mx = max || Math.max(1, Math.max.apply(null, rows.map((r) => Math.max.apply(null, vis.map((i) => r.v[i] || 0)))));
+      rows.forEach((r, ri) => { const row = el$('div', 'lm-row'); row.appendChild(el$('span', 'nm', r.n)); const bs = el$('div', 'lm-bars-h'); vis.forEach((i) => { const b = el$('button', 'lm-b'); b.type = 'button'; const t = el$('span', 't'); t.style.width = Math.max(r.v[i] ? 2 : 0, (r.v[i] || 0) / mx * 78) + '%'; t.style.background = cols[i]; b.appendChild(t); b.appendChild(el$('span', 'v', fmt ? fmt(r.v[i]) : lmNf(r.v[i]))); lmTipOn(b, r.n + (names.length > 1 ? ' · ' + names[i] : '') + ': ' + (fmt ? fmt(r.v[i]) : lmNf(r.v[i])) + (click ? ' (click for the CSOs)' : '')); b.setAttribute('aria-label', r.n + ' ' + names[i] + ' ' + r.v[i]); if (click) b.addEventListener('click', () => { lmTip.hide(); click(ri, i); }); bs.appendChild(b); }); row.appendChild(bs); body.appendChild(row); }); };
+    draw(); return p;
   };
-  const lmTable = (box, head, rows, numFrom) => { const wrap = el$('div', 'c6-scroll'); const t = el$('table', 'ln-tbl'); t.style.width = '100%'; const th = el$('tr'); head.forEach((h, i) => { const c = el$('th', i >= (numFrom == null ? 1 : numFrom) ? 'n' : '', h); th.appendChild(c); }); t.appendChild(th);
-    rows.forEach((r) => { const tr = el$('tr'); r.forEach((x, i) => tr.appendChild(el$('td', i >= (numFrom == null ? 1 : numFrom) ? 'n' : '', x))); t.appendChild(tr); }); wrap.appendChild(t); box.appendChild(wrap); };
-  const lmMap = (box, states) => {
-    const MAP = window.__griMap; const wrap = el$('div', 'lm-map'); const left = el$('div'); const right = el$('div'); wrap.appendChild(left); wrap.appendChild(right); box.appendChild(wrap);
-    const by = new Map(); states.forEach((s) => by.set(normSt(s.s), s)); const mx = Math.max(1, ...states.map((s) => s.n));
-    if (MAP && window.d3) {
-      const col = d3.scaleLinear().domain([1, mx]).range(['#c3d9f2', '#1f4e8c']).clamp(true);
-      const w = Math.min(420, Math.max(240, box.clientWidth * .45 || 360));
-      const svg = d3.select(left).append('svg').attr('viewBox', MAP.viewBox).style('display', 'block').attr('width', w).attr('height', w * 696 / 612).attr('role', 'img').attr('aria-label', 'Map of India: learners by State. ' + states.map((s) => s.s + ' ' + s.n).join(', '));
-      MAP.locations.forEach((l) => { const x = by.get(normSt(l.n)); const p = svg.append('path').attr('d', l.p).style('fill', x ? col(x.n) : 'var(--color-border-line)').style('stroke', 'var(--color-panel)').style('stroke-width', 0.8); p.append('title').text(x ? l.n + ': ' + x.n + ' learners' : l.n + ': none'); });
-      svg.selectAll('path').each(function (d, i) { const l = MAP.locations[i]; const x = by.get(normSt(l.n)); if (!x) return; const bb = this.getBBox(); if (bb.width < 14) return; svg.append('text').attr('x', bb.x + bb.width / 2).attr('y', bb.y + bb.height / 2 + 4).attr('text-anchor', 'middle').style('font-size', '12px').style('font-weight', 600).style('pointer-events', 'none').style('fill', x.n >= mx * .55 ? '#fff' : '#0b2545').text(x.n); });
-      left.appendChild(el$('p', 'ln-note', 'Darker = more learner accounts. Small UTs may be too small to see: see the list. Map: svg-maps/india, CC BY 4.0.'));
-    } else left.appendChild(el$('p', 'ln-note', 'Map not available.'));
-    lmGrouped(right, states.slice().sort((a, b) => b.n - a.n).map((s) => ({ n: s.s, v: [s.n] })), ['Learners'], [LC[0]]);
+  // stacked horizontal 100% / absolute bars
+  const lmStackH = (box, title, sub, rows, names, cols, click, pct) => {
+    const p = el$('div', 'lm-panel'); if (title) p.appendChild(el$('h3', 'lm-ph', title)); if (sub) p.appendChild(el$('div', 'lm-sub', sub)); p.appendChild(lmLegend(names, cols, names.map(() => true), () => {})); box.appendChild(p);
+    const mx = pct ? 1 : Math.max(1, Math.max.apply(null, rows.map((r) => r.v.reduce((a, b) => a + (b || 0), 0))));
+    rows.forEach((r, ri) => { const tot = r.v.reduce((a, b) => a + (b || 0), 0); const row = el$('div', 'lm-row'); row.appendChild(el$('span', 'nm', r.n)); const w = el$('div', 'lm-bars-h'); const st = el$('div', 'lm-stk'); st.style.width = (pct ? 100 : tot / mx * 100) + '%';
+      r.v.forEach((x, i) => { if (!x) return; const s = el$('button'); s.type = 'button'; s.style.background = cols[i]; s.style.width = (x / (tot || 1) * 100) + '%'; lmTipOn(s, r.n + ' · ' + names[i] + ': ' + lmNf(x) + ' (' + Math.round(x / (tot || 1) * 100) + '%)' + (click ? ' (click for the CSOs)' : '')); s.setAttribute('aria-label', r.n + ' ' + names[i] + ' ' + x); if (click) s.addEventListener('click', () => { lmTip.hide(); click(ri, i); }); st.appendChild(s); });
+      w.appendChild(st); w.appendChild(el$('span', 'lm-sub', (pct ? '' : 'Total ' + lmNf(tot) + ' · ') + r.v.map((x, i) => names[i] + ' ' + lmNf(x)).join(' · '))); row.appendChild(w); p.appendChild(row); });
+    return p;
+  };
+  const lmMapDraw = (box, click) => {
+    const MAP = window.__griMap; const p = el$('div', 'lm-panel'); p.appendChild(el$('h3', 'lm-ph', 'Learners and organisations by State / UT')); const ctl = el$('div', 'c6-ctl'); const seg = el$('span', 'c6-seg'); ctl.appendChild(seg); p.appendChild(ctl);
+    const wrap = el$('div', 'lm-map'); const left = el$('div'), right = el$('div'); wrap.appendChild(left); wrap.appendChild(right); p.appendChild(wrap); box.appendChild(p); let mk = 'l', selS = null;
+    const by = {}; LMS.orgs.forEach((o) => { const seen = {}; o.L.forEach((l) => { const k = normSt(l.st); if (!k || l.co === 'No Cohort (Internal)') return; const x = by[k] = by[k] || { n: l.st, orgs: 0, l: 0 }; x.l++; if (!seen[k]) { seen[k] = 1; x.orgs++; } }); });
+    const draw = () => {
+      seg.replaceChildren(); [['l', 'Learners'], ['o', 'Organisations']].forEach((m) => { const b = el$('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-selected', String(mk === m[0])); b.addEventListener('click', () => { mk = m[0]; draw(); }); seg.appendChild(b); });
+      left.replaceChildren(); right.replaceChildren(); const val = (x) => mk === 'l' ? x.l : x.orgs; const mx = Math.max(1, Math.max.apply(null, Object.keys(by).map((k) => val(by[k]))));
+      if (MAP && window.d3) { const col = d3.scaleLinear().domain([1, mx]).range(['#c3d9f2', '#1f4e8c']).clamp(true); const w = Math.min(430, Math.max(240, box.clientWidth * 0.42 || 360));
+        const svg = d3.select(left).append('svg').attr('viewBox', MAP.viewBox).style('display', 'block').attr('width', w).attr('height', w * 696 / 612).attr('role', 'img').attr('aria-label', 'Map of India: ' + (mk === 'l' ? 'learners' : 'organisations') + ' by State. Click a State to see its CSOs.');
+        MAP.locations.forEach((l) => { const x = by[normSt(l.n)]; const pth = svg.append('path').attr('d', l.p).style('fill', x ? col(val(x)) : 'var(--color-border-line)').style('stroke', normSt(l.n) === selS ? '#14233a' : 'var(--color-panel)').style('stroke-width', normSt(l.n) === selS ? 2 : 0.8);
+          const tx = x ? l.n + ': ' + x.l + ' learners · ' + x.orgs + ' organisations (click for the CSOs)' : l.n + ': none yet';
+          pth.on('mousemove', (ev) => lmTip.show(ev, tx)).on('mouseleave', lmTip.hide); if (x) pth.style('cursor', 'pointer').on('click', () => { lmTip.hide(); selS = normSt(l.n); click(x.n, 'map'); draw(); }); });
+        svg.selectAll('path').each(function (d, i) { const l = MAP.locations[i]; const x = by[normSt(l.n)]; if (!x) return; const bb = this.getBBox(); if (bb.width < 14) return; svg.append('text').attr('x', bb.x + bb.width / 2).attr('y', bb.y + bb.height / 2 + 4).attr('text-anchor', 'middle').style('font-size', '12px').style('font-weight', 600).style('pointer-events', 'none').style('fill', val(x) >= mx * 0.55 ? '#fff' : '#0b2545').text(val(x)); });
+        left.appendChild(el$('p', 'ln-note', 'Darker = more. Click a State. Excludes the internal team. Map: svg-maps/india, CC BY 4.0.')); } else left.appendChild(el$('p', 'ln-note', 'Map not available.'));
+      const list = Object.keys(by).map((k) => by[k]).sort((a, b) => val(b) - val(a)); const rows = list.map((x) => ({ n: x.n, v: [val(x)] }));
+      const mxl = Math.max(1, val(list[0] || { l: 1, orgs: 1 })); rows.forEach((r, ri) => { const row = el$('div', 'lm-row'); row.appendChild(el$('span', 'nm', r.n)); const bs = el$('div', 'lm-bars-h'); const b = el$('button', 'lm-b'); b.type = 'button'; const t = el$('span', 't'); t.style.width = Math.max(2, r.v[0] / mxl * 78) + '%'; t.style.background = LC[0]; b.appendChild(t); b.appendChild(el$('span', 'v', lmNf(r.v[0]))); b.addEventListener('click', () => { selS = normSt(r.n); click(r.n, 'list'); draw(); }); lmTipOn(b, r.n + ': ' + lmNf(r.v[0]) + ' (click for the CSOs)'); bs.appendChild(b); row.appendChild(bs); right.appendChild(row); });
+    };
+    draw();
   };
   const lmOverall = () => {
-    const d = LMS, g = lmCard('At a glance'); const tl = el$('div', 'c6-tiles'); d.glance.forEach((x) => { const t = el$('div', 'c6-tile'); t.appendChild(el$('span', 'n', lmNf(x.value))); t.appendChild(el$('span', 'l', x.label)); (x.note || []).forEach((n) => t.appendChild(el$('span', 'l', n)).style.display = 'block'); tl.appendChild(t); }); g.appendChild(tl);
-    let c = lmCard('Learners and organisations by category', 'Registered on the LMS portal. Cohort-based = Cohorts 1 to 5 together.');
-    const two = el$('div', 'lm-two'); c.appendChild(two); const a = el$('div'), b = el$('div'); two.appendChild(a); two.appendChild(b);
-    a.appendChild(el$('h3', 'ln-h3', 'By category')); lmGrouped(a, d.catSplit.map((r) => ({ n: r.n, v: [r.learners, r.orgs] })), ['Learners', 'Organisations'], [LC[0], LC[1]]);
-    b.appendChild(el$('h3', 'ln-h3', 'By cohort')); lmGrouped(b, d.cohortSplit.map((r) => ({ n: r.n, v: [r.learners, r.orgs] })), ['Learners', 'Organisations'], [LC[0], LC[1]]);
-    c = lmCard('Breakup by cohort and category', 'How many registered, enrolled in a course, completed a course and attended a live session.');
-    lmTable(c, ['Category', 'Orgs registered', 'Orgs enrolled', 'Orgs completed', 'Orgs attended', 'Learners registered', 'Learners enrolled', 'Learners completed', 'Learners attended'], d.cat.map((r) => [r.n].concat(r.o.map(lmNf), r.l.map(lmNf))));
-    c = lmCard('Monthly registrations', 'New learner accounts and the organisations they belong to (organisation counted in the month it first registered).');
-    lmCols(c, d.monthly.map((m) => m.m), [{ n: 'Learners registered', v: d.monthly.map((m) => m.learners) }, { n: 'Organisations registered', v: d.monthly.map((m) => m.orgs) }]);
-    c = lmCard('Learners by State / UT', 'Learner accounts by the State of their organisation.'); lmMap(c, d.states);
-    c = lmCard('Organisations by number of learners'); lmGrouped(c, d.orgSize.map((r) => ({ n: r.n, v: [r.orgs] })), ['Organisations'], [LC[0]]);
-    c = lmCard('Courses: enrolled and completed', 'Completed = 80% or more of the course.');
-    lmGrouped(c, d.courses.map((r) => ({ n: r.n, v: [r.enrolled, r.completed] })), ['Enrolled', 'Completed (80% or more)'], [LC[0], LC[2]]);
-    c = lmCard('Live sessions: learners and organisations who attended');
-    lmGrouped(c, d.sessions.map((r) => ({ n: r.service + ' · ' + r.n + ' (' + r.date.slice(8) + '/' + r.date.slice(5, 7) + ')', v: [r.learners, r.orgs] })), ['Learners', 'Organisations'], [LC[0], LC[1]]);
-    c = lmCard('Live sessions: average rating', 'Out of 5, from the feedback form of each session.');
-    lmGrouped(c, d.sessions.map((r) => ({ n: r.n, v: [r.rating], f: [r.rating == null ? '—' : r.rating.toFixed(2)] })), ['Average rating'], [LC[2]], 5);
-    c = lmCard('Live sessions by month and service'); const sv = d.svcMonth, ix = sv.services.map((s, i) => i).filter((i) => sv.services[i] !== 'Total Sessions' && sv.rows.some((r) => r.v[i]));
-    lmCols(c, sv.rows.map((r) => r.m), ix.map((i, k) => ({ n: sv.services[i], v: sv.rows.map((r) => r.v[i]), c: LC[k % LC.length] })), true);
-    c = lmCard('Repeat attendance', 'How many live sessions each learner (and organisation) has attended.');
-    lmGrouped(c, d.repeat.map((r) => ({ n: r.n, v: [r.learners, r.orgs] })), ['Learners', 'Organisations'], [LC[0], LC[1]]);
-    c = lmCard('How learners join live sessions', d.deviceNote);
-    lmGrouped(c, d.deviceTotal.map((r) => ({ n: r.n, v: [r.learners] })), ['Learners'], [LC[0]]);
-    c = lmCard('Device used, by service'); lmStacked(c, d.deviceService.filter((r) => r.desk + r.android + r.ios > 0).map((r) => ({ n: r.n, v: [r.desk, r.android, r.ios] })), ['Laptop/Desktop', 'Mobile – Android', 'Mobile – iOS'], [LC[0], LC[1], LC[2]], true);
-    c = lmCard('Device used, by session'); lmStacked(c, d.deviceSession.map((r) => ({ n: r.n, v: [r.desk, r.android, r.ios] })), ['Laptop/Desktop', 'Mobile – Android', 'Mobile – iOS'], [LC[0], LC[1], LC[2]], true);
+    const d = LMS, O = d.orgs, sesM = d.sessions.map(lmSesMonth);
+    let c = lmCard('At a glance'); const tl = el$('div', 'c6-tiles'); d.glance.forEach((x) => { const t = el$('div', 'c6-tile'); t.appendChild(el$('span', 'n', lmNf(x.value))); t.appendChild(el$('span', 'l', x.label)); (x.note || []).forEach((n) => t.appendChild(el$('span', 'l', n)).style.display = 'block'); tl.appendChild(t); }); c.appendChild(tl);
+    // category / cohort
+    { c = lmCard('Learners and organisations by category and cohort', 'Click any bar to see the CSOs behind it. Cohort-based = Cohorts 1 to 5 together.'); const dr = lmDrawer(); const two = el$('div', 'lm-two'); c.appendChild(two);
+    lmCols(two, 'By category', 'Registered on the LMS portal', d.catSplit.map((r) => r.n), [{ n: 'Learners', v: d.catSplit.map((r) => r.learners) }, { n: 'Organisations', v: d.catSplit.map((r) => r.orgs) }], (ci, si) => dr.open(d.catSplit[ci].n + ' · ' + (si ? 'organisations' : 'learners'), (l) => lmCat(l) === d.catSplit[ci].n));
+    lmCols(two, 'By cohort', 'Cohorts 1 to 5', d.cohortSplit.map((r) => r.n), [{ n: 'Learners', v: d.cohortSplit.map((r) => r.learners) }, { n: 'Organisations', v: d.cohortSplit.map((r) => r.orgs) }], (ci, si) => dr.open(d.cohortSplit[ci].n + ' · ' + (si ? 'organisations' : 'learners'), (l) => l.co === d.cohortSplit[ci].n)); c.appendChild(dr.el); }
+    // funnels
+    { c = lmCard('From registered to attended', 'One card per cohort or category. Each step shows how many reached it and the share of those registered. Click a step to see the CSOs.'); const dr = lmDrawer(); let fk = 'l'; const seg = el$('div', 'c6-seg'); seg.style.marginBottom = '10px'; c.appendChild(seg); const fun = el$('div', 'lm-fun'); c.appendChild(fun);
+    const steps = ['Registered', 'Enrolled in a course', 'Completed a course', 'Attended a session']; const sp = [() => true, (l) => lE(l) > 0, (l) => lC(l) > 0, (l) => lS(l) > 0];
+    const fDraw = () => { seg.replaceChildren(); [['l', 'Learners'], ['o', 'Organisations']].forEach((m) => { const b = el$('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-selected', String(fk === m[0])); b.addEventListener('click', () => { fk = m[0]; fDraw(); }); seg.appendChild(b); }); fun.replaceChildren();
+      d.cat.forEach((r) => { const v = fk === 'l' ? r.l : r.o, tot = v[0], card = el$('div', 'lm-fc'); card.appendChild(el$('h4', null, r.n + ' · ' + lmNf(tot) + (fk === 'l' ? ' learners' : ' organisations')));
+        v.forEach((x, i) => { const b = el$('button', 'lm-st'); b.type = 'button'; b.appendChild(el$('span', null, steps[i])); const t = el$('span', 't'); const f = el$('i'); f.style.width = (tot ? x / tot * 100 : 0) + '%'; f.style.background = i === 3 ? LC[2] : LC[0]; t.appendChild(f); b.appendChild(t); const n = el$('span', 'v', lmNf(x)); if (i) n.appendChild(el$('em', null, ' ' + Math.round(tot ? x / tot * 100 : 0) + '%')); b.appendChild(n);
+          lmTipOn(b, r.n + ' · ' + steps[i] + ': ' + lmNf(x) + (i && tot ? ' (' + Math.round(x / tot * 100) + '% of registered)' : '') + ' (click for the CSOs)');
+          b.addEventListener('click', () => { lmTip.hide(); const all = r.n === 'All', cs = r.n === 'No Cohort (Internal)' ? 'No Cohort (Internal)' : r.n; dr.open(r.n + ' · ' + steps[i], (l) => (all || l.co === cs) && sp[i](l)); }); card.appendChild(b); }); fun.appendChild(card); }); };
+    fDraw(); c.appendChild(dr.el); }
+    // monthly
+    { c = lmCard('Monthly registrations', 'New learner accounts, and organisations counted in the month they first registered. Click a bar.'); const dr = lmDrawer();
+    lmCols(c, null, null, d.monthly.map((m) => m.m), [{ n: 'Learners registered', v: d.monthly.map((m) => m.learners) }, { n: 'Organisations registered', v: d.monthly.map((m) => m.orgs) }], (ci, si) => si ? dr.open(d.monthly[ci].m + ' · organisations that first registered', () => false, 'All learners of each organisation are listed.', (o) => lmFirst(o) === ci) : dr.open(d.monthly[ci].m + ' · learners registered', (l) => l.m === ci)); c.appendChild(dr.el); }
+    // map
+    { c = lmCard('Geographic spread', 'Hover for the numbers. Click a State (map or list) to see its CSOs, then a CSO to see its learners.'); const dr = lmDrawer();
+    lmMapDraw(c, (name) => dr.open(name + ' · CSOs', (l) => l.co !== 'No Cohort (Internal)' && normSt(l.st) === normSt(name))); c.appendChild(dr.el); }
+    // org size
+    { c = lmCard('Organisations by number of learners'); const dr = lmDrawer(); const bk = [[1, 1], [2, 2], [3, 5], [6, 10], [11, 9999]];
+    lmHBars(c, null, null, d.orgSize.map((r) => ({ n: r.n, v: [r.orgs] })), ['Organisations'], [LC[0]], (ri) => dr.open(d.orgSize[ri].n, () => false, 'All learners of each organisation are listed.', (o) => o.L.length >= bk[ri][0] && o.L.length <= bk[ri][1])); c.appendChild(dr.el); }
+    // courses
+    { c = lmCard('Courses: enrolled and completed', 'Completed = 80% or more of the course. Click a bar.'); const dr = lmDrawer(); const ci2 = d.courses.map((r, i) => i).filter((i) => d.courses[i].enrolled);
+    lmHBars(c, null, null, ci2.map((i) => ({ n: d.courses[i].n, v: [d.courses[i].enrolled, d.courses[i].completed] })), ['Enrolled', 'Completed (80% or more)'], [LC[0], LC[2]], (ri, si) => { const i = ci2[ri]; dr.open(d.courses[i].n + ' · ' + (si ? 'completed' : 'enrolled'), (l) => l.k.some((x) => x[0] === i && (!si || x[1] >= 0.8))); }); c.appendChild(dr.el); }
+    // sessions
+    { c = lmCard('Live sessions: who attended', 'Learners and organisations per session. Click a bar to see the CSOs.'); const dr = lmDrawer();
+    lmHBars(c, null, null, d.sessions.map((r) => ({ n: r.service + ' · ' + r.n + ' (' + r.date.slice(8) + '/' + r.date.slice(5, 7) + ')', v: [r.learners, r.orgs] })), ['Learners', 'Organisations'], [LC[0], LC[1]], (ri, si) => dr.open(d.sessions[ri].n + ' · ' + (si ? 'organisations' : 'learners') + ' who attended', (l) => l.s.indexOf(ri) >= 0)); c.appendChild(dr.el); }
+    { c = lmCard('Live sessions: average rating', 'Out of 5, from each session\u2019s feedback form. Click a bar to see who attended.'); const dr = lmDrawer();
+    lmHBars(c, null, null, d.sessions.map((r) => ({ n: r.n, v: [r.rating] })), ['Average rating'], [LC[2]], (ri) => dr.open(d.sessions[ri].n + ' · attended', (l) => l.s.indexOf(ri) >= 0), 5, (v) => v == null ? '—' : v.toFixed(2)); c.appendChild(dr.el); }
+    { c = lmCard('Live sessions by month and service', 'Click a block to see who attended that service in that month.'); const dr = lmDrawer(); const sv = d.svcMonth, ix = sv.services.map((x, i) => i).filter((i) => sv.services[i] !== 'Total Sessions' && sv.rows.some((r) => r.v[i]));
+    lmCols(c, null, null, sv.rows.map((r) => r.m), ix.map((i, k) => ({ n: sv.services[i], v: sv.rows.map((r) => r.v[i]), c: LC[k % LC.length] })), (ci, si) => { const svn = sv.services[ix[si]], mo = sv.rows[ci].m; dr.open(svn + ' · ' + mo, (l) => l.s.some((x) => d.sessions[x].service === svn && sesM[x] === mo)); }, true); c.appendChild(dr.el); }
+    { c = lmCard('Repeat attendance', 'How many live sessions each learner (and organisation) has attended. Click a bar.'); const dr = lmDrawer();
+    lmHBars(c, null, null, d.repeat.map((r) => ({ n: r.n, v: [r.learners, r.orgs] })), ['Learners', 'Organisations'], [LC[0], LC[1]], (ri, si) => { const n = ri + 1; si ? dr.open(d.repeat[ri].n + ' · organisations', () => false, 'Organisations whose learners together attended ' + n + ' different session' + (n > 1 ? 's' : '') + '.', (o) => lmOrgSes(o) === n) : dr.open(d.repeat[ri].n + ' · learners', (l) => lS(l) === n); }); c.appendChild(dr.el); }
+    // devices
+    const dn = ['Laptop/Desktop', 'Mobile \u2013 Android', 'Mobile \u2013 iOS'], dc = [LC[0], LC[1], LC[2]];
+    { c = lmCard('How learners join live sessions', d.deviceNote + ' The chart counts attendances. Clicking lists the learners who joined this way at least once.'); const dr = lmDrawer();
+    lmHBars(c, null, null, d.deviceTotal.map((r) => ({ n: r.n, v: [r.learners] })), ['Attendances'], [LC[0]], (ri) => dr.open(d.deviceTotal[ri].n, (l) => l.dv.some((x) => x[1] === ri))); c.appendChild(dr.el); }
+    { c = lmCard('Device used, by service', 'Click a colour to see who joined that way.'); const dr = lmDrawer(); const dsv = d.deviceService.filter((r) => r.desk + r.android + r.ios > 0);
+    lmStackH(c, null, null, dsv.map((r) => ({ n: r.n, v: [r.desk, r.android, r.ios] })), dn, dc, (ri, si) => dr.open(dsv[ri].n + ' · ' + dn[si], (l) => l.dv.some((x) => d.sessions[x[0]].service === dsv[ri].n && x[1] === si)), true); c.appendChild(dr.el); }
+    { c = lmCard('Device used, by session', 'Click a colour to see who joined that way.'); const dr = lmDrawer();
+    lmStackH(c, null, null, d.deviceSession.map((r) => ({ n: r.n, v: [r.desk, r.android, r.ios] })), dn, dc, (ri, si) => { const k = d.sessions.findIndex((s) => s.n === d.deviceSession[ri].n); dr.open(d.deviceSession[ri].n + ' · ' + dn[si], (l) => l.dv.some((x) => x[0] === k && x[1] === si)); }, true); c.appendChild(dr.el); }
+    lmGroups(); lmMatchCard();
+  };
+  // Need Based and LMS only: separate list
+  const lmGroups = () => {
+    const c = lmCard('Need Based and LMS only organisations', 'These organisations are on the LMS portal but are listed under their own group in the workbook. Pick a group; click an organisation to see its learners.'); const seg = el$('div', 'c6-seg'); seg.style.marginBottom = '10px'; c.appendChild(seg); const dr = lmDrawer({ open: true, noChips: true }); c.appendChild(dr.el); let g = 'Need Based';
+    const draw = () => { seg.replaceChildren(); ['Need Based', 'LMS only'].forEach((n) => { const k = LMS.orgs.filter((o) => o.L.some((l) => l.co === n)); const b = el$('button', null, n + ' (' + k.length + ' organisations)'); b.type = 'button'; b.setAttribute('aria-selected', String(g === n)); b.addEventListener('click', () => { g = n; draw(); }); seg.appendChild(b); }); dr.open(g, (l) => l.co === g); const e = dr.el.querySelector('.lm-drh .lm-x'); if (e) e.remove(); const dm = lmDirByName(); const inDir = LMS.orgs.filter((o) => o.L.some((l) => l.co === g) && lmCode(o, dm)).length; if (inDir) dr.el.appendChild(el$('div', 'lm-sub', inDir + ' organisation' + (inDir > 1 ? 's' : '') + ' in this group also match a CSO in the directory.')); };
+    draw();
+  };
+  const lmMatchCard = () => {
+    if (!DIR) return; const c = lmCard('Match with the CSO directory', 'LMS organisations are linked to directory CSOs by name, plus the pairs confirmed by the team.'); const dm = lmDirByName(); const codes = new Set(); LMS.orgs.forEach((o) => { const x = lmCode(o, dm); if (x) codes.add(x); });
+    const nr = DIR.filter((x) => !codes.has(x.code)), un = LMS.orgs.filter((o) => /^Cohort/.test(o.co) && !lmCode(o, dm)); const kp = el$('div', 'lm-kpis'); [[codes.size, 'Directory CSOs found on the LMS (of ' + DIR.length + ')'], [nr.length, 'Directory CSOs not found on the LMS'], [un.length, 'Cohort 1\u20135 LMS organisations not matched (please check)']].forEach((x) => { const d = el$('div'); d.appendChild(el$('b', null, lmNf(x[0]))); d.appendChild(document.createTextNode(x[1])); kp.appendChild(d); }); c.appendChild(kp);
+    const two = el$('div', 'lm-two'); c.appendChild(two); const lst = (t, items) => { const p = el$('details', 'lm-panel'); p.appendChild(el$('summary', null, t + ' (' + items.length + ')')); const u = el$('ul', 'lm-ul'); items.forEach((x) => u.appendChild(el$('li', null, x))); p.appendChild(u); two.appendChild(p); };
+    const tok = (x) => new Set(lmNorm(x).split(' ').filter((w) => w.length > 2)); const sim = (a, b) => { let i = 0; a.forEach((w) => { if (b.has(w)) i++; }); return i / Math.max(1, a.size + b.size - i); };
+    lst('LMS organisations (Cohort 1\u20135) not matched to a directory CSO', un.map((o) => { const a = tok(o.n); let best = null, bs = 0; nr.forEach((x) => { const s = sim(a, tok(x.name)); if (s > bs) { bs = s; best = x; } }); return o.n + ' \u00b7 ' + o.co + (best && bs >= 0.3 ? '  \u2192 possible match: ' + best.name + ' (' + best.code + ')' : ''); })); lst('Directory CSOs with no LMS organisation matched', nr.map((x) => x.name + ' \u00b7 ' + (x.cohort || '')));
   };
   const lmEnrol = () => {
-    const d = LMS, h = lmCard('Headline metrics'); const tl = el$('div', 'c6-tiles');
-    d.enrHead.forEach((x) => { const t = el$('div', 'c6-tile'); const pct = /%/.test(x.k) && x.v != null && x.v <= 1; t.appendChild(el$('span', 'n', pct ? lmPc(x.v, 1) : (x.v != null && x.v % 1 ? x.v.toFixed(1) : lmNf(x.v)))); t.appendChild(el$('span', 'l', x.k)); tl.appendChild(t); }); h.appendChild(tl);
-    let c = lmCard('Learners by number of courses enrolled', 'Learners with 0 courses are registered on the portal but have not enrolled yet.');
-    const tot = d.enrByCount.reduce((s, r) => s + (r.learners || 0), 0);
-    lmGrouped(c, d.enrByCount.map((r) => ({ n: r.n === '1' ? '1 course' : r.n + ' courses', v: [r.learners], f: [lmNf(r.learners) + ' (' + lmPc(r.learners / (tot || 1), 1) + ')'] })), ['Learners'], [LC[0]]);
-    c = lmCard('Course-wise enrolment and completion', 'Completed = 80% or more. In progress = 1 to 79%.');
-    const H = d.enrCourseHdr; const rows = d.enrCourse;
-    const iv = (name) => H.findIndex((x) => x.indexOf(name) === 0) - 1;
-    const iC = iv('Completed'), iP = iv('In Progress'), iN = iv('Not Started');
-    lmStacked(c, rows.filter((r) => r.v[0]).map((r) => ({ n: r.n, v: [r.v[iC], r.v[iP], r.v[iN]] })), ['Completed', 'In progress', 'Not started'], [LC[2], LC[1], LC[5]], true);
-    c.appendChild(el$('h3', 'ln-h3', 'Course table'));
-    lmTable(c, H, rows.map((r) => [r.n].concat(r.v.map((x, i) => /^(Avg Completion|Completion Rate|% of)/.test(H[i + 1]) ? lmPc(x, 1) : lmNf(x)))));
+    const d = LMS, h = lmCard('Headline metrics', 'Click a tile with a pointer to see the CSOs behind it.'); const tl = el$('div', 'c6-tiles'); const dr1 = lmDrawer();
+    const tp = { 'Total unique learners (master)': () => true, 'Learners enrolled in \u22651 course': (l) => lE(l) > 0, 'Learners not enrolled in any course': (l) => lE(l) === 0, 'Learners who completed \u22651 course (\u226580%)': (l) => lC(l) > 0 };
+    d.enrHead.forEach((x) => { const pct = /%/.test(x.k) && x.v != null && x.v <= 1; const f = tp[x.k]; const t = el$(f ? 'button' : 'div', 'c6-tile' + (f ? ' lm-tilebtn' : '')); if (f) { t.type = 'button'; t.addEventListener('click', () => dr1.open(x.k, f)); } t.appendChild(el$('span', 'n', pct ? lmPc(x.v, 1) : (x.v != null && x.v % 1 ? x.v.toFixed(1) : lmNf(x.v)))); t.appendChild(el$('span', 'l', x.k)); tl.appendChild(t); }); h.appendChild(tl); h.appendChild(dr1.el);
+    let c = lmCard('Learners by number of courses enrolled', 'Learners with 0 courses are registered on the portal but have not enrolled yet. Click a bar.'); const dr2 = lmDrawer(); const tot = d.enrByCount.reduce((s, r) => s + (r.learners || 0), 0);
+    lmHBars(c, null, null, d.enrByCount.map((r) => ({ n: r.n === '1' ? '1 course' : r.n + ' courses', v: [r.learners] })), ['Learners'], [LC[0]], (ri) => dr2.open(d.enrByCount[ri].n + (d.enrByCount[ri].n === '1' ? ' course' : ' courses'), (l) => lE(l) === +d.enrByCount[ri].n), null, (v) => lmNf(v) + ' (' + lmPc(v / (tot || 1), 1) + ')'); c.appendChild(dr2.el);
+    c = lmCard('Course-wise enrolment and completion', 'Completed = 80% or more. In progress = 1 to 79%. Click a colour, or a course in the table.'); const dr = lmDrawer(); const H = d.enrCourseHdr, rows = d.enrCourse;
+    const iv = (nm) => H.findIndex((x) => x.indexOf(nm) === 0) - 1, iC = iv('Completed'), iP = iv('In Progress'), iN = iv('Not Started'); const ci = rows.map((r, i) => i).filter((i) => rows[i].v[0]);
+    const sp = [(p) => p >= 0.8, (p) => p > 0 && p < 0.8, (p) => p === 0]; const sn = ['completed', 'in progress', 'not started'];
+    lmStackH(c, null, null, ci.map((i) => ({ n: rows[i].n, v: [rows[i].v[iC], rows[i].v[iP], rows[i].v[iN]] })), ['Completed', 'In progress', 'Not started'], [LC[2], LC[1], LC[5]], (ri, si) => { const i = ci[ri]; dr.open(rows[i].n + ' \u00b7 ' + sn[si], (l) => l.k.some((x) => x[0] === i && sp[si](x[1]))); }, true);
+    c.appendChild(el$('h3', 'lm-ph', 'Course table'));
+    lmTable(c, H, rows.map((r) => [r.n].concat(r.v.map((x, i) => /^(Avg Completion|Completion Rate|% of)/.test(H[i + 1]) ? lmPc(x, 1) : lmNf(x)))), 1, (ri) => dr.open(rows[ri].n + ' \u00b7 enrolled', (l) => l.k.some((x) => x[0] === ri))); c.appendChild(dr.el);
+  };
+  // ----- LMS block in the CSO directory panel -----
+  const lmsBlock = (code) => {
+    if (!LMS) return; const dm = lmDirByName(); const mine = LMS.orgs.filter((o) => lmCode(o, dm) === code);
+    dpanel.appendChild(sec('LMS portal'));
+    if (!mine.length) { dpanel.appendChild(el$('div', 'eg-muted', 'Not registered on the LMS portal yet.')); return; }
+    const ls = mine.reduce((a, o) => a.concat(o.L), []); const att = ls.reduce((a, l) => a + lS(l), 0); const mob = ls.reduce((a, l) => a + l.dv.filter((x) => x[1] > 0).length, 0), dv = ls.reduce((a, l) => a + l.dv.length, 0);
+    const card = el$('div', 'eg-card'); const hd = el$('div'); hd.appendChild(el$('div', null, 'Learners on the LMS portal')).style.fontWeight = '600'; hd.appendChild(el$('div', 'eg-muted', 'Registered as ' + mine.map((o) => o.co).filter((x, i, a) => a.indexOf(x) === i).join(', ') + (LMS.updated ? ' \u00b7 data updated ' + LMS.updated : ''))); card.appendChild(hd);
+    const tl2 = el$('div', 'eg-tiles'); const tile = (v, l) => { const x = el$('div', 'eg-tile'); x.appendChild(el$('b', null, v)); x.appendChild(el$('span', null, l)); tl2.appendChild(x); };
+    tile(String(ls.length), 'Learners registered'); tile(String(ls.filter((l) => lE(l) > 0).length), 'Enrolled in a course'); tile(ls.reduce((a, l) => a + lE(l), 0) + ' / ' + ls.reduce((a, l) => a + lC(l), 0), 'Course enrolments / completed'); tile(String(att), 'Live session attendances'); tile(String(ls.filter((l) => lS(l) >= 2).length), 'Attended 2+ sessions'); tile(dv ? Math.round(100 * mob / dv) + '%' : '\u2014', 'Joined from mobile'); card.appendChild(tl2);
+    const cc = {}; ls.forEach((l) => l.k.forEach((x) => { const n = LMS.courseNames[x[0]]; cc[n] = cc[n] || [0, 0]; cc[n][0]++; if (x[1] >= 0.8) cc[n][1]++; }));
+    const keys = Object.keys(cc); if (keys.length) card.appendChild(el$('div', 'eg-muted', 'Courses: ' + keys.map((n) => n + ' (' + cc[n][0] + ' enrolled, ' + cc[n][1] + ' completed)').join('; ')));
+    const sn = {}; ls.forEach((l) => l.s.forEach((x) => { sn[x] = (sn[x] || 0) + 1; })); const sk = Object.keys(sn).sort((a, b) => a - b); if (sk.length) card.appendChild(el$('div', 'eg-muted', 'Live sessions: ' + sk.map((i) => LMS.sessions[i].n + ' (' + sn[i] + ')').join('; ')));
+    dpanel.appendChild(card);
   };
   // ----- LMS exports (Excel and Word) -----
   const lmSets = () => {
@@ -2204,6 +2313,8 @@ window.__griXlsx=function(sheets,fname){
         { name: 'Repeat attendance', h: 'Repeat attendance', head: ['Sessions attended', 'Learners', 'Organisations'], rows: d.repeat.map((r) => [r.n, r.learners, r.orgs]) },
         { name: 'Devices', h: 'How learners join live sessions', head: ['Device', 'Learners'], rows: d.deviceTotal.map((r) => [r.n, r.learners]), after: [d.deviceNote] },
         { name: 'Device by service', h: 'Device used, by service', head: ['Service', 'Laptop/Desktop', 'Mobile – Android', 'Mobile – iOS'], rows: d.deviceService.map((r) => [r.n, r.desk, r.android, r.ios]) },
+        { name: 'Need Based and LMS only', h: 'Need Based and LMS only organisations', head: ['Group', 'Organisation', 'State', 'Learners', 'Course enrolments', 'Completed', 'Live sessions attended'], rows: d.orgs.reduce((acc, o) => { ['Need Based', 'LMS only'].forEach((g) => { const ls = o.L.filter((l) => l.co === g); if (ls.length) acc.push([g, o.n, o.st || '', ls.length, ls.reduce((a, l) => a + lE(l), 0), ls.reduce((a, l) => a + lC(l), 0), ls.reduce((a, l) => a + lS(l), 0)]); }); return acc; }, []) },
+        { name: 'Organisations on the LMS', h: 'Organisations on the LMS portal', head: ['Organisation', 'Category', 'State', 'Learners', 'Course enrolments', 'Completed', 'Live sessions attended'], rows: d.orgs.map((o) => [o.n, o.co, o.st || '', o.L.length, o.L.reduce((a, l) => a + lE(l), 0), o.L.reduce((a, l) => a + lC(l), 0), o.L.reduce((a, l) => a + lS(l), 0)]) },
         { name: 'Device by session', h: 'Device used, by session', head: ['Session', 'Laptop/Desktop', 'Mobile – Android', 'Mobile – iOS'], rows: d.deviceSession.map((r) => [r.n, r.desk, r.android, r.ios]) }
       ];
     }
@@ -2232,7 +2343,7 @@ window.__griXlsx=function(sheets,fname){
     [['Download Excel', lmExcel], ['Download Word report', lmWord]].forEach((x) => { const b = el$('button', null, x[0]); b.type = 'button'; b.addEventListener('click', x[1]); dl.appendChild(b); });
     lmOut.replaceChildren(); if (lmView === 'overall') lmOverall(); else lmEnrol();
   };
-  window.__griLmsInit = (o) => { LMS = o; lmTab.hidden = false; lmDraw(); };
+  window.__griLmsInit = (o) => { LMS = o; lmTab.hidden = false; lmDraw(); if (typeof dirDraw === 'function') { try { dirDraw(); } catch (e) { /* directory not open */ } } };
 
   // ---------- Tabs ----------
   const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], directory: ['tab-directory', 'sec-directory'], learning: ['tab-learning', 'sec-learning'], lms: ['tab-lms', 'sec-lms'] };
