@@ -1799,76 +1799,127 @@ window.__griVisitReport=function(m){
     if (!S.length) { lnCard('No sessions yet').appendChild(el$('p', 'ln-note', 'No sessions have been recorded for this team.')); return; }
     if (lnView === 'agg') lnAgg(S); else lnOne(S.find((s) => s.id === lnSid));
   };
-  const lnAgg = (S) => {
-    const tn = LRN.teamNames[lnTeam] || lnTeam;
-    const tl = el$('div', 'c6-tiles');
-    const codes = new Set(); let tot = 0, regs = 0;
-    S.forEach((s) => { tot += s.att; Object.keys(LRN.cso).forEach((c) => { if (LRN.cso[c][s.id]) codes.add(c); }); });
-    const withE = S.filter((s) => s.engPct != null), withR = S.filter((s) => s.avgRating != null);
-    lnTile(tl, String(S.length), 'Sessions held');
-    lnTile(tl, String(tot), 'Total attendances');
-    lnTile(tl, fm(lnAvg(S.map((s) => s.att))), 'Average attendees per session');
-    lnTile(tl, withE.length ? fm(lnAvg(withE.map((s) => s.engPct))) + '%' : '—', 'Average engagement');
-    lnTile(tl, withR.length ? fm(lnW(withR, (s) => s.avgRating, (s) => s.evalN), 1) + ' / 5' : '—', 'Average feedback score');
-    lnTile(tl, String(codes.size), 'CSOs reached (directory matches)');
-    lnOut.appendChild(tl);
-    const c1 = lnCard(tn + ' · attendance and engagement by session');
-    const mx = Math.max.apply(null, S.map((s) => Math.max(s.att, s.reg || 0)));
-    S.forEach((s) => {
-      lnBar(c1, 'S' + s.no + ' · ' + s.dateLabel + ' · attended', 100 * s.att / mx, s.att + (s.reg != null ? ' of ' + s.reg + ' registered' : ''));
-      if (s.engPct != null) lnBar(c1, 'S' + s.no + ' · engagement', s.engPct, s.engPct + '%' + (s.engLvl ? ' · ' + s.engLvl : ''), true);
+  const tracked = (S) => S.filter((s) => !s.attOnly);
+  const tStats = (t) => {
+    const S = sesOf(t), T = tracked(S), codes = {};
+    S.forEach((s) => Object.keys(LRN.cso).forEach((c) => { if (LRN.cso[c][s.id]) codes[c] = (codes[c] || 0) + 1; }));
+    const ks = Object.keys(codes);
+    const R = T.filter((s) => s.reg && s.reg >= s.att);
+    const r = { S: S, T: T, n: S.length, codes: codes, reached: ks.length, repeat: ks.filter((c) => codes[c] >= 2).length,
+      attRate: R.length ? 100 * R.reduce((a, s) => a + s.att, 0) / R.reduce((a, s) => a + s.reg, 0) : null,
+      stay: lnW(T, (s) => s.avgMin, (s) => s.att),
+      eng: lnW(T.filter((s) => s.engPct != null), (s) => s.engPct, (s) => s.att),
+      score: lnW(T.filter((s) => s.avgRating != null), (s) => s.avgRating, (s) => s.evalN),
+      reply: (() => { const a = T.filter((s) => s.evalN); return a.length ? 100 * a.reduce((x, s) => x + s.evalN, 0) / a.reduce((x, s) => x + s.att, 0) : null; })(),
+      perAtt: (k) => { const a = T.filter((s) => s.engPct != null); const n = a.reduce((x, s) => x + s.att, 0); return n ? a.reduce((x, s) => x + s[k], 0) / n : null; } };
+    return r;
+  };
+  const sRate = (s) => (s.reg && s.reg >= s.att) ? 100 * s.att / s.reg : null;
+  const sStay = (s) => s.lenMin ? 100 * s.avgMin / s.lenMin : null;
+  const delta = (v, base, unit, d) => { if (v == null || base == null) return null; const x = v - base; if (Math.abs(x) < (d ? 0.05 : 0.5)) return '≈ team average'; return (x > 0 ? '▲ +' : '▼ −') + Math.abs(x).toFixed(d || 0) + (unit || '') + ' vs team average'; };
+  const lnTileD = (box, v, l, dl) => { const t = el$('div', 'c6-tile'); t.appendChild(el$('span', 'n', v)); t.appendChild(el$('span', 'l', l)); if (dl) t.appendChild(el$('span', 'l', dl)).style.display = 'block'; box.appendChild(t); };
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (n, a) => { const e = document.createElementNS(NS, n); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); return e; };
+  const lnTrend = (box, T) => {
+    const W = 900, H = 240, L = 36, R = 12, Tp = 12, B = 34;
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Trend across sessions' }); svg.style.maxWidth = W + 'px';
+    [0, 25, 50, 75, 100].forEach((g) => { const y = Tp + (H - Tp - B) * (1 - g / 100); svg.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: 'var(--cds-chart-grid,#dbe6f3)', 'stroke-width': 1 })); const t = svgEl('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--color-fg-muted)' }); t.textContent = g + '%'; svg.appendChild(t); });
+    const xs = (i) => T.length === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (T.length - 1), ys = (v) => Tp + (H - Tp - B) * (1 - v / 100);
+    T.forEach((s, i) => { const t = svgEl('text', { x: xs(i), y: H - 14, 'text-anchor': (T.length > 1 && i === T.length - 1) ? 'end' : (T.length > 1 && i === 0 ? 'start' : 'middle'), 'font-size': 10, fill: 'var(--color-fg-muted)' }); t.textContent = 'S' + s.no + ' · ' + s.dateLabel.replace(/ 2026$/, ''); svg.appendChild(t); });
+    [['Attendance rate', sRate, 'var(--b1)', ''], ['Engagement', (s) => s.engPct, '#e0a526', '']].forEach((se) => {
+      const pts = T.map((s, i) => [xs(i), se[1](s), s]).filter((p) => p[1] != null); if (!pts.length) return;
+      const pl = svgEl('polyline', { points: pts.map((p) => p[0] + ',' + ys(p[1])).join(' '), fill: 'none', stroke: se[2], 'stroke-width': 2.5, 'stroke-dasharray': se[3] }); svg.appendChild(pl);
+      pts.forEach((p) => { const c = svgEl('circle', { cx: p[0], cy: ys(p[1]), r: 4.5, fill: se[2], stroke: 'var(--color-panel)', 'stroke-width': 2 }); const tt = svgEl('title'); tt.textContent = se[0] + ' · S' + p[2].no + ': ' + Math.round(p[1]) + '%'; c.appendChild(tt); svg.appendChild(c); });
     });
-    c1.appendChild(el$('p', 'ln-note', 'Engagement is the platform’s own score for the session. It is not available for sessions that only have an attendance report.'));
-    const c2 = lnCard(tn + ' · all sessions side by side');
-    const sc = el$('div', 'c6-scroll'); const tb = el$('table', 'ln-tbl');
-    const hr = el$('tr'); ['Session', 'Date', 'Registered', 'Attended', 'Engagement', 'Feedback score', 'Responses', 'CSOs reached', 'Other attendees'].forEach((h, i) => hr.appendChild(el$('th', i > 1 ? 'n' : '', h)));
-    const th = el$('thead'); th.appendChild(hr); tb.appendChild(th);
-    const tbd = el$('tbody');
-    S.forEach((s) => { const r = el$('tr', 'go'); r.title = 'Open session detail';
-      [['S' + s.no + ' · ' + s.name, 0], [s.dateLabel, 0], [s.reg == null ? '—' : s.reg, 1], [s.att, 1], [s.engPct == null ? '—' : s.engPct + '%', 1], [s.avgRating == null ? '—' : s.avgRating.toFixed(1), 1], [s.evalN || '—', 1], [s.id === 'MEL-1' ? 'n/a' : s.csoN, 1], [s.unmatched, 1]].forEach((q) => r.appendChild(el$('td', q[1] ? 'n' : '', String(q[0]))));
-      r.addEventListener('click', () => { lnView = 'ses'; lnSid = s.id; lnDraw(); }); tbd.appendChild(r); });
-    tb.appendChild(tbd); sc.appendChild(tb); c2.appendChild(sc);
-    c2.appendChild(el$('p', 'ln-note', 'Click a row to open that session. “Other attendees” are people not matched to a directory CSO (for example GRI colleagues, applicants or partners); they are counted, not named.'));
-    const q = S.filter((s) => s.quirk); q.forEach((s) => c2.appendChild(el$('p', 'ln-note', 'S' + s.no + ': ' + s.quirk)));
+    box.appendChild(svg);
+    const lg = el$('div', 'ln-note'); lg.textContent = 'Dark blue: attendance rate (attended ÷ registered) · Amber: engagement (platform score, the share of the session people stayed online)'; box.appendChild(lg);
+    const fb = T.filter((s) => s.avgRating != null);
+    box.appendChild(el$('div', 'ln-note', 'Feedback score: ' + (fb.length ? T.map((s) => 'S' + s.no + ' ' + (s.avgRating == null ? '—' : s.avgRating.toFixed(1))).join(' · ') + ' (out of 5)' : 'no feedback responses yet')));
+  };
+  const lnAgg = (S) => {
+    const tn = LRN.teamNames[lnTeam] || lnTeam, A = tStats(lnTeam), T = A.T;
+    const tl = el$('div', 'c6-tiles');
+    lnTile(tl, String(A.reached), 'CSOs reached, of ' + LRN.dirTotal + ' in the directory (' + Math.round(100 * A.reached / LRN.dirTotal) + '%)');
+    lnTile(tl, A.repeat + ' of ' + A.reached, 'CSOs that came back (2+ sessions)');
+    lnTile(tl, A.attRate == null ? '—' : Math.round(A.attRate) + '%', 'Attendance rate (attended of registered)');
+    lnTile(tl, A.stay == null ? '—' : Math.round(A.stay) + ' min', 'Average time online per attendee');
+    lnTile(tl, A.eng == null ? '—' : Math.round(A.eng) + '%', 'Average engagement');
+    lnTile(tl, A.score == null ? '—' : A.score.toFixed(1) + ' / 5', 'Feedback score' + (A.reply != null ? ' · ' + Math.round(A.reply) + '% replied' : ''));
+    lnOut.appendChild(tl);
+    if (T.length < S.length) lnOut.appendChild(el$('p', 'ln-note', 'Averages leave out sessions that only have an attendance report (' + S.filter((s) => s.attOnly).map((s) => 'S' + s.no).join(', ') + '). Those sessions still count towards CSO reach.'));
+    const c1 = lnCard(tn + ' · trend across sessions'); lnTrend(c1, T);
+    const c2 = lnCard(tn + ' · how deeply did CSOs take part?');
+    const dep = {}; Object.keys(A.codes).forEach((c) => { dep[A.codes[c]] = (dep[A.codes[c]] || 0) + 1; });
+    const mxd = Math.max.apply(null, Object.values(dep).concat([1]));
+    for (let k = 1; k <= A.n; k++) lnBar(c2, k === A.n && A.n > 1 ? 'Attended all ' + A.n + ' sessions' : 'Attended ' + k + ' session' + (k === 1 ? '' : 's'), 100 * (dep[k] || 0) / mxd, (dep[k] || 0) + ' CSOs', k > 1);
+    const all = Object.keys(A.codes).filter((c) => A.codes[c] === A.n);
+    if (A.n > 1) { const dt = el$('details', 'eg-fb'); const sm = el$('summary'); sm.appendChild(el$('span', null, 'CSOs that attended every session (' + all.length + ')')); dt.appendChild(sm); const ul = el$('div', 'ln-note'); ul.textContent = all.map(csoName).sort().join(' · ') || 'None yet.'; dt.appendChild(ul); c2.appendChild(dt); }
+    const c3 = lnCard('Compare with other teams'); const sc = el$('div', 'c6-scroll'); const tb = el$('table', 'ln-tbl'); const hr = el$('tr');
+    ['Team', 'Sessions', 'CSOs reached', 'Came back', 'Attendance rate', 'Avg time online', 'Engagement', 'Feedback score'].forEach((h, i) => hr.appendChild(el$('th', i ? 'n' : '', h)));
+    const th = el$('thead'); th.appendChild(hr); tb.appendChild(th); const tbd = el$('tbody');
+    LRN.teams.forEach((t) => { const X = tStats(t), r = el$('tr', 'go'); if (t === lnTeam) r.style.fontWeight = '700'; r.title = 'Open ' + (LRN.teamNames[t] || t);
+      [[LRN.teamNames[t] || t, 0], [X.n, 1], [X.reached, 1], [X.repeat + ' (' + (X.reached ? Math.round(100 * X.repeat / X.reached) : 0) + '%)', 1], [X.attRate == null ? '—' : Math.round(X.attRate) + '%', 1], [X.stay == null ? '—' : Math.round(X.stay) + ' min', 1], [X.eng == null ? '—' : Math.round(X.eng) + '%', 1], [X.score == null ? '—' : X.score.toFixed(1), 1]].forEach((q) => r.appendChild(el$('td', q[1] ? 'n' : '', String(q[0]))));
+      r.addEventListener('click', () => { lnTeam = t; lnSid = null; lnDraw(); }); tbd.appendChild(r); });
+    tb.appendChild(tbd); sc.appendChild(tb); c3.appendChild(sc); c3.appendChild(el$('p', 'ln-note', 'Teams run different numbers of sessions, so compare rates rather than totals. Attendance rate leaves out sessions where the platform shows fewer registrants than attendees. “Came back” is the share of reached CSOs that attended two or more of the team’s sessions.'));
+    const c4 = lnCard(tn + ' · all sessions'); const sc2 = el$('div', 'c6-scroll'); const tb2 = el$('table', 'ln-tbl'); const h2 = el$('tr');
+    ['Session', 'Date', 'Attended', 'Attendance rate', 'Avg time online', 'Engagement', 'Feedback score', 'New CSOs', 'Returning CSOs', 'Other attendees'].forEach((h, i) => h2.appendChild(el$('th', i > 1 ? 'n' : '', h)));
+    const th2 = el$('thead'); th2.appendChild(h2); tb2.appendChild(th2); const tb2d = el$('tbody');
+    S.forEach((s) => { const nr = newRet(s), r = el$('tr', 'go'); r.title = 'Open session detail';
+      [['S' + s.no + ' · ' + s.name, 0], [s.dateLabel, 0], [s.att, 1], [sRate(s) == null ? '—' : Math.round(sRate(s)) + '%', 1], [s.avgMin + ' min', 1], [s.engPct == null ? '—' : s.engPct + '%', 1], [s.avgRating == null ? '—' : s.avgRating.toFixed(1), 1], [s.attOnly ? 'n/a' : nr.n, 1], [s.attOnly ? 'n/a' : nr.r, 1], [s.unmatched, 1]].forEach((q) => r.appendChild(el$('td', q[1] ? 'n' : '', String(q[0]))));
+      r.addEventListener('click', () => { lnView = 'ses'; lnSid = s.id; lnDraw(); }); tb2d.appendChild(r); });
+    tb2.appendChild(tb2d); sc2.appendChild(tb2); c4.appendChild(sc2);
+    c4.appendChild(el$('p', 'ln-note', 'Click a row to open that session. “New” CSOs had not attended an earlier session of this team; “other attendees” are not matched to a directory CSO and are counted, not named.'));
+    S.filter((s) => s.quirk).forEach((s) => c4.appendChild(el$('p', 'ln-note', 'S' + s.no + ': ' + s.quirk)));
+  };
+  const newRet = (s) => {
+    const prior = sesOf(s.team).filter((x) => x.no < s.no); let n = 0, r = 0; const tag = {};
+    Object.keys(LRN.cso).forEach((c) => { if (!LRN.cso[c][s.id]) return; const ret = prior.some((p) => LRN.cso[c][p.id]); tag[c] = ret; if (ret) r++; else n++; });
+    return { n: n, r: r, tag: tag };
   };
   const lnOne = (s) => {
+    const A = tStats(s.team), nr = newRet(s);
     const hd = lnCard('Session ' + s.no + ' · ' + s.name); hd.appendChild(el$('p', 'ln-note', (LRN.teamNames[s.team] || s.team) + ' · ' + s.dateLabel + ' · ' + s.lenMin + ' min'));
-    const tl = el$('div', 'c6-tiles'); lnTile(tl, s.reg == null ? '—' : String(s.reg), 'Registered'); lnTile(tl, String(s.att), 'Attended');
-    lnTile(tl, s.reg ? Math.round(100 * s.att / s.reg) + '%' : '—', 'Attended of registered');
-    lnTile(tl, s.avgMin + ' min', 'Average time online');
-    lnTile(tl, s.engPct == null ? '—' : s.engPct + '%', s.engLvl ? 'Engagement · ' + s.engLvl : 'Engagement');
-    lnTile(tl, s.avgRating == null ? '—' : s.avgRating.toFixed(1) + ' / 5', 'Feedback score' + (s.evalN ? ' (' + s.evalN + ' responses)' : ''));
-    lnOut.appendChild(tl);
     if (s.quirk) hd.appendChild(el$('p', 'ln-note', s.quirk));
+    const cmp = !s.attOnly;
+    const tl = el$('div', 'c6-tiles');
+    lnTileD(tl, String(s.att), 'Attended' + (s.reg != null ? ' (of ' + s.reg + ' registered)' : ''), null);
+    lnTileD(tl, sRate(s) == null ? '—' : Math.round(sRate(s)) + '%', 'Attendance rate', cmp ? delta(sRate(s), A.attRate, ' pts') : null);
+    lnTileD(tl, s.avgMin + ' min', 'Average time online (session ' + s.lenMin + ' min)', cmp ? delta(s.avgMin, A.stay, ' min') : null);
+    lnTileD(tl, s.engPct == null ? '—' : s.engPct + '%', s.engLvl ? 'Engagement · ' + s.engLvl : 'Engagement', cmp ? delta(s.engPct, A.eng, ' pts') : null);
+    lnTileD(tl, s.avgRating == null ? '—' : s.avgRating.toFixed(1) + ' / 5', 'Feedback score' + (s.evalN ? ' (' + s.evalN + ' replies, ' + Math.round(100 * s.evalN / s.att) + '%)' : ''), cmp ? delta(s.avgRating, A.score, '', 1) : null);
+    lnOut.appendChild(tl);
     const two = el$('div', 'ln-two'); lnOut.appendChild(two);
-    const ce = el$('div', 'c6-card'); two.appendChild(ce); ce.appendChild(el$('h2', null, 'How engaged were attendees?'));
+    const ct = el$('div', 'c6-card'); two.appendChild(ct); ct.appendChild(el$('h2', null, 'How long did people stay?'));
+    const lab4 = ['Under 15 min', '15–30 min', '30–60 min', '60 min or more'], mxb = Math.max.apply(null, s.timeB.concat([1]));
+    s.timeB.forEach((v, i) => lnBar(ct, lab4[i], 100 * v / mxb, v + ' people'));
+    ct.appendChild(el$('p', 'ln-note', 'Typical stay (median): ' + s.medMin + ' min of a ' + s.lenMin + ' min session.'));
+    const ci = el$('div', 'c6-card'); two.appendChild(ci); ci.appendChild(el$('h2', null, 'Interaction and engagement'));
     if (s.bands) { const n = s.bands.hi + s.bands.mid + s.bands.lo || 1;
-      lnBar(ce, 'High (75% and above)', 100 * s.bands.hi / n, s.bands.hi + ' people'); lnBar(ce, 'Medium (50–74%)', 100 * s.bands.mid / n, s.bands.mid + ' people'); lnBar(ce, 'Lower (below 50%)', 100 * s.bands.lo / n, s.bands.lo + ' people');
-      ce.appendChild(el$('p', 'ln-note', 'Polls answered: ' + s.polls + ' · likes: ' + s.likes + ' · questions asked: ' + s.qs)); }
-    else ce.appendChild(el$('p', 'ln-note', 'No engagement data for this session.'));
-    const cf = el$('div', 'c6-card'); two.appendChild(cf); cf.appendChild(el$('h2', null, 'Feedback scores'));
+      lnBar(ci, 'High (75% and above)', 100 * s.bands.hi / n, s.bands.hi + ' people'); lnBar(ci, 'Medium (50–74%)', 100 * s.bands.mid / n, s.bands.mid + ' people'); lnBar(ci, 'Lower (below 50%)', 100 * s.bands.lo / n, s.bands.lo + ' people');
+      const pa = (k) => (s[k] / s.att).toFixed(1), ta = (k) => { const v = A.perAtt(k); return v == null ? '' : ' (team ' + v.toFixed(1) + ')'; };
+      ci.appendChild(el$('p', 'ln-note', 'Per attendee: polls answered ' + pa('polls') + ta('polls') + ' · likes ' + pa('likes') + ta('likes') + ' · questions asked ' + pa('qs') + ta('qs'))); }
+    else ci.appendChild(el$('p', 'ln-note', 'No engagement data for this session.'));
+    const cf = el$('div', 'c6-card'); lnOut.appendChild(cf); cf.appendChild(el$('h2', null, 'Feedback scores'));
     if (s.ratingCounts && s.evalN) { const mx = Math.max.apply(null, Object.values(s.ratingCounts)) || 1;
-      ['5', '4', '3', '2', '1'].forEach((k) => lnBar(cf, k + ' star' + (k === '1' ? '' : 's'), 100 * (s.ratingCounts[k] || 0) / mx, String(s.ratingCounts[k] || 0), true));
-      cf.appendChild(el$('p', 'ln-note', s.evalN + ' feedback responses out of ' + s.att + ' attendees (' + Math.round(100 * s.evalN / s.att) + '%).')); }
+      ['5', '4', '3', '2', '1'].forEach((k) => lnBar(cf, k + ' star' + (k === '1' ? '' : 's'), 100 * (s.ratingCounts[k] || 0) / mx, String(s.ratingCounts[k] || 0), true)); }
     else cf.appendChild(el$('p', 'ln-note', 'No feedback responses recorded for this session.'));
     if (s.rich) { const cq = lnCard('Feedback questions · all respondents');
-      s.rich.qs.forEach((q) => { cq.appendChild(el$('div', 'ln-h3', q.label.en));
-        const tot = q.counts.reduce((a, b) => a + b, 0) || 1;
-        q.levels.forEach((lv, i) => lnBar(cq, lv.en, 100 * q.counts[i] / tot, q.counts[i] + ' of ' + tot, true)); }); }
+      s.rich.qs.forEach((q) => { cq.appendChild(el$('div', 'ln-h3', q.label.en)); const tot = q.counts.reduce((a, b) => a + b, 0) || 1; q.levels.forEach((lv, i) => lnBar(cq, lv.en, 100 * q.counts[i] / tot, q.counts[i] + ' of ' + tot, true)); }); }
     const cc = lnCard('CSO reach');
-    if (s.id === 'MEL-1') cc.appendChild(el$('p', 'ln-note', 'CSO reach is not available for this session because the attendance report has almost no email addresses to match with.'));
+    if (s.attOnly) cc.appendChild(el$('p', 'ln-note', 'CSO reach is not available for this session because the attendance report has almost no email addresses to match with.'));
     else {
-      const ct = el$('div', 'c6-tiles'); lnTile(ct, String(s.csoN), 'Directory CSOs that attended'); lnTile(ct, String(s.matchedPeople), 'Attendees matched to a CSO'); lnTile(ct, String(s.unmatched), 'Other attendees (not named)'); cc.appendChild(ct);
+      const ctl = el$('div', 'c6-tiles'); lnTile(ctl, String(s.csoN), 'Directory CSOs that attended'); lnTile(ctl, String(nr.n), 'New to this team’s sessions'); lnTile(ctl, String(nr.r), 'Returning CSOs'); lnTile(ctl, String(s.unmatched), 'Other attendees (not named)'); cc.appendChild(ctl);
       const rows = []; Object.keys(LRN.cso).forEach((c) => { const e = LRN.cso[c][s.id]; if (e) rows.push([c, e]); });
       rows.sort((a, b) => csoName(a[0]).localeCompare(csoName(b[0])));
-      const sc = el$('div', 'c6-scroll'); const tb = el$('table', 'ln-tbl'); const hr = el$('tr');
-      ['CSO', 'Code', 'People joined', 'Longest time online', 'Engagement', 'Feedback score'].forEach((h, i) => hr.appendChild(el$('th', i > 1 ? 'n' : '', h)));
+      const TS = sesOf(s.team), sc = el$('div', 'c6-scroll'), tb = el$('table', 'ln-tbl'), hr = el$('tr');
+      ['CSO', 'Code', 'New or returning', 'Sessions so far', 'People joined', 'Longest time online', 'Engagement', 'Feedback score'].forEach((h, i) => hr.appendChild(el$('th', i > 3 ? 'n' : '', h)));
       const th = el$('thead'); th.appendChild(hr); tb.appendChild(th); const tbd = el$('tbody');
       rows.forEach((q) => { const e = q[1], r = el$('tr', 'go'); r.title = 'Open CSO profile';
-        [[csoName(q[0]), 0], [q[0], 0], [e.n, 1], [fmtMin(Math.max.apply(null, e.m)), 1], [e.e.length ? Math.round(lnAvg(e.e)) + '%' : '—', 1], [e.r.length ? lnAvg(e.r).toFixed(1) : '—', 1]].forEach((z) => r.appendChild(el$('td', z[1] ? 'n' : '', String(z[0]))));
+        const dots = TS.map((x) => LRN.cso[q[0]][x.id] ? '●' : '○').join(' ');
+        [[csoName(q[0]), 0], [q[0], 0], [nr.tag[q[0]] ? 'Returning' : 'New', 0], [dots, 0], [e.n, 1], [fmtMin(Math.max.apply(null, e.m)), 1], [e.e.length ? Math.round(lnAvg(e.e)) + '%' : '—', 1], [e.r.length ? lnAvg(e.r).toFixed(1) : '—', 1]].forEach((z) => r.appendChild(el$('td', z[1] ? 'n' : '', String(z[0]))));
         r.addEventListener('click', () => dirOpen(q[0])); tbd.appendChild(r); });
       tb.appendChild(tbd); sc.appendChild(tb); cc.appendChild(sc);
-      cc.appendChild(el$('p', 'ln-note', 'Only confident matches with the CSO directory are listed. Click a row to open the CSO’s profile.'));
+      cc.appendChild(el$('p', 'ln-note', 'Only confident matches with the CSO directory are listed. “Sessions so far” shows each of the team’s sessions in order: ● attended, ○ did not. Click a row to open the CSO’s profile.'));
     }
   };
   lnSes.addEventListener('change', () => { lnSid = lnSes.value; lnDraw(); });
