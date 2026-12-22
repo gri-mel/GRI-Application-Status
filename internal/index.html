@@ -291,6 +291,21 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 /* pill labels */
 .lm-chip,.c6-chip,.c6-seg button{border-radius:99px}
 </style>
+<style>
+.lm-rpctl{margin-top:10px;display:flex;flex-direction:column;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--hl,#cfdcf0);margin-bottom:12px}
+.lm-rprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lm-rprow>b{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--color-fg-muted);min-width:96px}
+.lm-rpnums{display:flex;gap:6px;flex-wrap:wrap}.lm-rpnums .c6-chip{min-width:34px;padding:4px 0;text-align:center}
+.lm-rprow input[type=range]{flex:1;min-width:200px;accent-color:var(--b1)}
+.lm-rppill{display:inline-block;background:#dbe9fb;color:var(--b1);border-radius:10px;padding:1px 9px;font-weight:700;font-size:.75rem}
+.lm-rptwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.lm-rpw{border:1px solid var(--hl,#cfdcf0);border-radius:12px;overflow:hidden;background:var(--color-panel)}
+.lm-rpwh{background:var(--hb,#eef3fb);border-bottom:1px solid var(--hl,#cfdcf0);padding:8px 14px;font-weight:700;color:var(--b1)}
+.lm-rpp{padding:10px 14px 14px;display:flex;flex-direction:column;align-items:center}
+.lm-rphl{font-weight:700;text-align:center;margin:2px 0 4px;min-height:2.6em}
+.lm-rpsv{display:flex;flex-direction:column;align-items:center}.lm-rps{cursor:pointer}.lm-rps:hover{filter:brightness(1.08)}
+.lm-rpr{display:grid;grid-template-columns:14px 1fr auto auto;gap:8px;align-items:center;background:var(--rowbg,#f4f7fc);border-radius:8px;padding:6px 10px;margin-top:4px;width:100%;cursor:pointer;font-size:.85rem}
+.lm-rpr:hover{background:#e8f0fb}.lm-rpr:focus-visible{outline:3px solid var(--b3);outline-offset:2px}.lm-rpr i{width:12px;height:12px;border-radius:3px;display:block}.lm-rpp2{color:var(--color-fg-muted);min-width:40px;text-align:right}
+</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -2308,8 +2323,50 @@ window.__griXlsx=function(sheets,fname){
     lmHBars(c, null, null, d.sessions.map((r) => ({ n: r.n, v: [r.rating] })), ['Average rating'], [LC[2]], (ri) => dr.open(d.sessions[ri].n + ' · attended', (l) => l.s.indexOf(ri) >= 0), 5, (v) => v == null ? '—' : v.toFixed(2)); c.appendChild(dr.el); }
     { c = lmCard('Live sessions by month and service', 'Click a block to see who attended that service in that month.'); const dr = lmDrawer(); const sv = d.svcMonth, ix = sv.services.map((x, i) => i).filter((i) => sv.services[i] !== 'Total Sessions' && sv.rows.some((r) => r.v[i]));
     lmCols(c, null, null, sv.rows.map((r) => r.m), ix.map((i, k) => ({ n: sv.services[i], v: sv.rows.map((r) => r.v[i]), c: LC[k % LC.length] })), (ci, si) => { const svn = sv.services[ix[si]], mo = sv.rows[ci].m; dr.open(svn + ' · ' + mo, (l) => l.s.some((x) => d.sessions[x].service === svn && sesM[x] === mo)); }, true); c.appendChild(dr.el); }
-    { c = lmCard('Repeat attendance', 'How many live sessions each learner (and organisation) has attended. Click a bar.'); const dr = lmDrawer();
-    lmHBars(c, null, null, d.repeat.map((r) => ({ n: r.n, v: [r.learners, r.orgs] })), ['Learners', 'Organisations'], [LC[0], LC[1]], (ri, si) => { const n = ri + 1; si ? dr.open(d.repeat[ri].n + ' · organisations', () => false, 'Organisations whose learners together attended ' + n + ' different session' + (n > 1 ? 's' : '') + '.', (o) => lmOrgSes(o) === n) : dr.open(d.repeat[ri].n + ' · learners', (l) => lS(l) === n); }); c.appendChild(dr.el); }
+    { c = lmCard('Repeat attendance', 'How many live sessions each learner (and organisation) has attended. Pick a number: both pies show where it sits. Click a slice or a row to see the CSOs behind it.');
+      const dr = lmDrawer(), LV = d.repeat.map((r) => r.learners), OV = d.repeat.map((r) => r.orgs), sm = (a) => a.reduce((x, y) => x + y, 0);
+      let N = 1, mode = 'exact', timer = null;
+      const ctl = el$('div', 'lm-rpctl'), nums = el$('div', 'lm-rpnums'), pl = el$('div', 'lm-rpp'), po = el$('div', 'lm-rpp'), two = el$('div', 'lm-rptwo');
+      const numB = [], rowA = el$('div', 'lm-rprow'), rowB = el$('div', 'lm-rprow'), rowC = el$('div', 'lm-rprow');
+      rowA.appendChild(el$('b', null, 'Sessions attended')); rowA.appendChild(nums);
+      const rng = el$('input'); rng.type = 'range'; rng.min = 1; rng.max = 16; rng.value = 1; rng.setAttribute('aria-label', 'Number of sessions attended'); const rv = el$('span', 'lm-rppill', '1'); const pb = el$('button', 'c6-chip', '\u25B6 Play 1 to 16'); pb.type = 'button';
+      rowB.appendChild(el$('b', null, 'Slide')); rowB.appendChild(rng); rowB.appendChild(rv); rowB.appendChild(pb);
+      const seg = el$('span', 'c6-seg'); rowC.appendChild(el$('b', null, 'Match')); rowC.appendChild(seg);
+      [['exact', 'Exactly this many'], ['more', 'At least this many']].forEach((m) => { const b = el$('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-selected', String(mode === m[0])); b.addEventListener('click', () => { mode = m[0]; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); draw(); }); seg.appendChild(b); });
+      for (let n = 1; n <= 16; n++) { const b = el$('button', 'c6-chip', String(n)); b.type = 'button'; b.addEventListener('click', () => { stop(); N = n; draw(); }); nums.appendChild(b); numB.push(b); }
+      ctl.appendChild(rowA); ctl.appendChild(rowB); ctl.appendChild(rowC);
+      const stop = () => { if (timer) { clearInterval(timer); timer = null; pb.textContent = '\u25B6 Play 1 to 16'; } };
+      rng.addEventListener('input', () => { stop(); N = +rng.value; draw(); });
+      pb.addEventListener('click', () => { if (timer) { stop(); return; } N = 1; draw(); pb.textContent = '\u275A\u275A Pause'; timer = setInterval(() => { if (!c.isConnected || N >= 16) { stop(); return; } N++; draw(); }, 1200); });
+      const test = (k, v) => (k === 'sel' ? (mode === 'exact' ? v === N : v >= N) : k === 'fewer' ? (v >= 1 && v < N) : v > N);
+      const labs = () => ({ sel: mode === 'exact' ? 'Exactly ' + N : N + ' or more', fewer: 'Fewer than ' + N, more: 'More than ' + N });
+      const pie = (host, vals, base, kind, name) => {
+        const tot = sm(vals), sel = mode === 'exact' ? vals[N - 1] : sm(vals.slice(N - 1)), fewer = sm(vals.slice(0, N - 1)), more = mode === 'exact' ? sm(vals.slice(N)) : 0, lb = labs();
+        const parts = [{ k: 'sel', v: sel, c: base[0] }, { k: 'fewer', v: fewer, c: base[1] }]; if (mode === 'exact') parts.push({ k: 'more', v: more, c: base[2] });
+        const phr = mode === 'exact' ? 'exactly ' + N + ' session' + (N > 1 ? 's' : '') : N + ' or more session' + (N > 1 ? 's' : '');
+        const act = parts.filter((x) => x.v > 0), R = 105, r = 62, cx = 125, cy = 120; let ang = -Math.PI / 2, sv = '<svg width="250" height="240" viewBox="0 0 250 240" role="img" aria-label="' + name + ' that attended ' + phr + '">';
+        act.forEach((x) => { const f = x.v / tot, a2 = ang + f * 2 * Math.PI, lg = f > 0.5 ? 1 : 0, P = (t) => [cx + Math.cos(t) * R, cy + Math.sin(t) * R], Q = (t) => [cx + Math.cos(t) * r, cy + Math.sin(t) * r]; let pa;
+          if (act.length === 1) pa = 'M' + (cx - R) + ',' + cy + 'A' + R + ',' + R + ' 0 1 1 ' + (cx + R) + ',' + cy + 'A' + R + ',' + R + ' 0 1 1 ' + (cx - R) + ',' + cy + 'Z' + 'M' + (cx - r) + ',' + cy + 'A' + r + ',' + r + ' 0 1 0 ' + (cx + r) + ',' + cy + 'A' + r + ',' + r + ' 0 1 0 ' + (cx - r) + ',' + cy + 'Z';
+          else { const a = P(ang), b = P(a2), c3 = Q(a2), d4 = Q(ang); pa = 'M' + a + 'A' + R + ',' + R + ' 0 ' + lg + ' 1 ' + b + 'L' + c3 + 'A' + r + ',' + r + ' 0 ' + lg + ' 0 ' + d4 + 'Z'; }
+          sv += '<path class="lm-rps" data-k="' + x.k + '" d="' + pa + '" fill="' + x.c + '" stroke="#fff" stroke-width="3" fill-rule="evenodd"><title>' + lb[x.k] + ': ' + x.v + ' (' + Math.round(f * 100) + '%)</title></path>';
+          if (f >= 0.08) { const m = (ang + a2) / 2; sv += '<text x="' + (cx + Math.cos(m) * (R + r) / 2) + '" y="' + (cy + Math.sin(m) * (R + r) / 2 + 4) + '" text-anchor="middle" font-weight="700" font-size="12" fill="' + (x.k === 'sel' ? '#fff' : '#0b2545') + '" pointer-events="none">' + x.v + '</text>'; }
+          ang = a2; });
+        sv += '<text x="' + cx + '" y="' + (cy + 2) + '" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e8c">' + sel + '</text><text x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" font-size="11" fill="#5a6a85">of ' + tot + '</text></svg>';
+        const mx = Math.max.apply(null, vals); let st = '<svg width="250" height="60" viewBox="0 0 250 60" aria-hidden="true">';
+        vals.forEach((v, i) => { const h = Math.max(v / mx * 38, v ? 2 : 0), x = 4 + i * 15.2, on = mode === 'exact' ? i === N - 1 : i >= N - 1; st += '<rect x="' + x + '" y="' + (44 - h) + '" width="12" height="' + h + '" rx="2" fill="' + (on ? base[0] : '#d5e0f0') + '"/><text x="' + (x + 6) + '" y="56" text-anchor="middle" font-size="8" fill="#5a6a85">' + (i + 1) + '</text>'; }); st += '</svg>';
+        host.replaceChildren(); host.appendChild(el$('div', 'lm-rphl', sel + ' of ' + tot + ' ' + name + ' attended ' + phr + ' (' + Math.round(sel / tot * 100) + '%)'));
+        const sw = el$('div', 'lm-rpsv'); sw.innerHTML = sv + st; host.appendChild(sw);
+        const go = (k) => { const ttl = lb[k] + ' \u00b7 ' + name, tt = (v) => test(k, v);
+          if (kind === 'l') dr.open(ttl, (l) => tt(lS(l)), 'Learners who attended ' + (k === 'sel' ? phr : k === 'fewer' ? 'fewer than ' + N + ' session' + (N > 1 ? 's' : '') : 'more than ' + N + ' session' + (N > 1 ? 's' : '')) + '.');
+          else dr.open(ttl, () => false, 'Organisations whose learners together attended ' + (k === 'sel' ? phr : k === 'fewer' ? 'fewer than ' + N + ' different session' + (N > 1 ? 's' : '') : 'more than ' + N + ' different session' + (N > 1 ? 's' : '')) + '.', (o) => tt(lmOrgSes(o))); };
+        sw.querySelectorAll('.lm-rps').forEach((s) => s.addEventListener('click', () => go(s.getAttribute('data-k'))));
+        parts.forEach((x) => { const rw = el$('div', 'lm-rpr'); rw.tabIndex = 0; rw.setAttribute('role', 'button'); const sq = el$('i'); sq.style.background = x.c; rw.appendChild(sq); rw.appendChild(el$('b', null, lb[x.k])); rw.appendChild(el$('b', null, String(x.v))); rw.appendChild(el$('span', 'lm-rpp2', Math.round(x.v / tot * 100) + '%'));
+          rw.addEventListener('click', () => go(x.k)); rw.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(x.k); } }); host.appendChild(rw); });
+      };
+      const draw = () => { rv.textContent = String(N); rng.value = N; numB.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === N)));
+        pie(pl, LV, ['#3a7fd5', '#9cc0ec', '#d5e0f0'], 'l', 'learners'); pie(po, OV, ['#e08a2c', '#f0c391', '#f3e3cf'], 'o', 'organisations'); };
+      const wl = el$('div', 'lm-rpw'), wo = el$('div', 'lm-rpw'); wl.appendChild(el$('div', 'lm-rpwh', 'Learners')); wl.appendChild(pl); wo.appendChild(el$('div', 'lm-rpwh', 'Organisations')); wo.appendChild(po); two.appendChild(wl); two.appendChild(wo);
+      c.appendChild(ctl); c.appendChild(two); c.appendChild(dr.el); draw(); }
     // devices
     const dn = ['Laptop/Desktop', 'Mobile \u2013 Android', 'Mobile \u2013 iOS'], dc = [LC[0], LC[1], LC[2]];
     { c = lmCard('How learners join live sessions', d.deviceNote + ' The chart counts attendances. Clicking lists the learners who joined this way at least once.'); const dr = lmDrawer();
