@@ -447,7 +447,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       <h2>Learning sessions by team</h2>
       <p class="c6-note">Online learning sessions run by each GRI team. Pick a team to see all its sessions together, then open one session for the detail. CSOs are shown only where the match with the CSO directory is confident; other attendees are counted but not named.</p>
       <div class="c6-ctl" style="margin-top:8px"><span id="ln-teams" class="c6-seg" role="group" aria-label="Choose a team"></span></div>
-      <div class="c6-ctl" style="margin-top:8px"><span id="ln-views" class="c6-seg" role="group" aria-label="Choose a view"></span><select class="dash-select" id="ln-ses" aria-label="Choose a session" hidden></select></div>
+      <div class="c6-ctl" style="margin-top:8px"><span id="ln-views" class="c6-seg" role="group" aria-label="Choose a view"></span><select class="dash-select" id="ln-ses" aria-label="Choose a session" hidden></select><span id="ln-dl" class="c6-seg"></span></div>
     </div>
     <div id="ln-out" class="c6-stack"></div>
   </section>
@@ -711,6 +711,24 @@ window.__griVisitReport=function(m){
   b+=para('Report created '+today+(as?' from dashboard data last updated '+as:'')+'. Figures are a snapshot and may have changed since.',{color:'7A8AA0',sz:18,before:240});
   var code=String(m.code||'CSO').replace(/[^A-Za-z0-9_-]+/g,'_');
   save(pack(b,[],false),'GRI_field_visit'+(m.single?'':'s')+'_'+code+'_'+(m.single?m.visits[0].iso:m.fileTag)+'_'+today+'.docx');
+};
+
+// learning-session reports: team summary, one session, or all sessions of a team
+window.__griLearnReport=function(m){
+  var today=new Date().toISOString().slice(0,10),asof=document.getElementById('asof'),as=asof&&asof.textContent&&asof.textContent.trim()!=='\u2014'?asof.textContent.trim():'';
+  var b='';
+  b+=para('Internal and confidential \u2013 for GRI team use only',{color:'7A8AA0',sz:18,after:60});
+  b+=para(m.title,{style:'Title'});
+  b+=para(m.sub,{color:'4B5F78',sz:24,after:120});
+  (m.intro||[]).forEach(function(t){b+=para(t,{color:'4B5F78',sz:20,after:80});});
+  m.sections.forEach(function(sec){
+    b+=para(sec.h,{style:sec.sub?'':'Heading1',b:sec.sub?1:0,color:sec.sub?'1F4E8C':undefined,sz:sec.sub?24:undefined,before:sec.sub?200:0,keep:1});
+    (sec.notes||[]).forEach(function(t){b+=para(t,{color:'4B5F78',sz:18,after:60});});
+    if(sec.rows&&sec.rows.length){b+=table(sec);b+=para('',{after:60});}
+    (sec.after||[]).forEach(function(t){b+=para(t,{color:'4B5F78',sz:18,after:60});});
+  });
+  b+=para('Report created '+today+(as?' from dashboard data last updated '+as:'')+'. Figures are a snapshot and may have changed since. Only confident matches with the CSO directory are named; other attendees are counted only.',{color:'7A8AA0',sz:18,before:240});
+  save(pack(b,[],false),m.file+'_'+today+'.docx');
 };
 })();
 </script>
@@ -1795,6 +1813,9 @@ window.__griVisitReport=function(m){
     lnSes.hidden = lnView !== 'ses';
     if (!lnSid || !S.find((s) => s.id === lnSid)) lnSid = S.length ? S[0].id : null;
     lnSes.replaceChildren(...S.map((s) => { const o = new Option('Session ' + s.no + ' · ' + s.name + ' · ' + s.dateLabel, s.id); o.selected = s.id === lnSid; return o; }));
+    const dl = document.getElementById('ln-dl'); dl.replaceChildren();
+    const mk = (txt, fn) => { const b = el$('button', null, txt); b.type = 'button'; b.addEventListener('click', () => { try { fn(); } catch (e) { b.textContent = 'Report not available'; } }); dl.appendChild(b); };
+    if (S.length) { if (lnView === 'agg') mk('Download team report (Word)', () => reportTeam(lnTeam)); else { mk('Download this session (Word)', () => reportSessions(lnTeam, lnSid)); mk('Download all sessions of this team (Word)', () => reportSessions(lnTeam, null)); } }
     lnOut.replaceChildren();
     if (!S.length) { lnCard('No sessions yet').appendChild(el$('p', 'ln-note', 'No sessions have been recorded for this team.')); return; }
     if (lnView === 'agg') lnAgg(S); else lnOne(S.find((s) => s.id === lnSid));
@@ -1891,7 +1912,7 @@ window.__griVisitReport=function(m){
     const two = el$('div', 'ln-two'); lnOut.appendChild(two);
     const ct = el$('div', 'c6-card'); two.appendChild(ct); ct.appendChild(el$('h2', null, 'How long did people stay?'));
     const lab4 = ['Under 15 min', '15–30 min', '30–60 min', '60 min or more'], mxb = Math.max.apply(null, s.timeB.concat([1]));
-    s.timeB.forEach((v, i) => lnBar(ct, lab4[i], 100 * v / mxb, v + ' people'));
+    if (s.noTime) ct.appendChild(el$('p', 'ln-note', 'Time-online bands are not in this data version. Run the scheduled task again after the data file is refreshed.')); else s.timeB.forEach((v, i) => lnBar(ct, lab4[i], 100 * v / mxb, v + ' people'));
     ct.appendChild(el$('p', 'ln-note', 'Typical stay (median): ' + s.medMin + ' min of a ' + s.lenMin + ' min session.'));
     const ci = el$('div', 'c6-card'); two.appendChild(ci); ci.appendChild(el$('h2', null, 'Interaction and engagement'));
     if (s.bands) { const n = s.bands.hi + s.bands.mid + s.bands.lo || 1;
@@ -1922,9 +1943,65 @@ window.__griVisitReport=function(m){
       cc.appendChild(el$('p', 'ln-note', 'Only confident matches with the CSO directory are listed. “Sessions so far” shows each of the team’s sessions in order: ● attended, ○ did not. Click a row to open the CSO’s profile.'));
     }
   };
+
+  // ---------- Learning session reports (Word) ----------
+  const pc = (v) => v == null ? '—' : Math.round(v) + '%';
+  const tn1 = (t) => LRN.teamNames[t] || t;
+  const dText = (v, base, unit, d) => { const x = delta(v, base, unit, d); return x ? x.replace(' vs team average', '') : ''; };
+  const sessSections = (s, sub) => {
+    const A = tStats(s.team), nr = newRet(s), cmp = !s.attOnly, out = [];
+    const kv = [['Date', s.dateLabel + ' · ' + s.lenMin + ' min'], ['Registered', s.reg == null ? '—' : String(s.reg)], ['Attended', String(s.att)],
+      ['Attendance rate', (sRate(s) == null ? '—' : pc(sRate(s))) + (cmp && sRate(s) != null ? ' (' + dText(sRate(s), A.attRate, ' pts') + ')' : '')],
+      ['Average time online', s.avgMin + ' min' + (cmp ? ' (' + dText(s.avgMin, A.stay, ' min') + ')' : '') + ' · typical (median) ' + s.medMin + ' min'],
+      ['Engagement', s.engPct == null ? '—' : s.engPct + '%' + (s.engLvl ? ' · ' + s.engLvl : '') + (cmp ? ' (' + dText(s.engPct, A.eng, ' pts') + ')' : '')],
+      ['Feedback score', s.avgRating == null ? '—' : s.avgRating.toFixed(1) + ' / 5 from ' + s.evalN + ' replies (' + Math.round(100 * s.evalN / s.att) + '% of attendees)' + (cmp ? ' (' + dText(s.avgRating, A.score, '', 1) + ')' : '')]];
+    out.push({ h: 'Session ' + s.no + ' · ' + s.name, sub: sub, notes: s.quirk ? [s.quirk] : [], widths: [3000, 6638], kv: 1, sz: 20, rows: kv });
+    out.push({ h: 'How long people stayed', sub: 1, head: ['Time online', 'People'], widths: [6000, 3638], sz: 20, rows: ['Under 15 min', '15–30 min', '30–60 min', '60 min or more'].map((l, i) => [l, String(s.timeB[i])]) });
+    if (s.bands) {
+      const pa = (k) => (s[k] / s.att).toFixed(1), ta = (k) => { const v = A.perAtt(k); return v == null ? '' : ' (team ' + v.toFixed(1) + ')'; };
+      out.push({ h: 'Engagement and interaction', sub: 1, head: ['Measure', 'Value'], widths: [6000, 3638], sz: 20, rows: [['High engagement (75% and above)', s.bands.hi + ' people'], ['Medium (50–74%)', s.bands.mid + ' people'], ['Lower (below 50%)', s.bands.lo + ' people'],
+        ['Polls answered per attendee', pa('polls') + ta('polls')], ['Likes per attendee', pa('likes') + ta('likes')], ['Questions asked per attendee', pa('qs') + ta('qs')]] });
+    }
+    if (s.ratingCounts && s.evalN) out.push({ h: 'Feedback scores', sub: 1, head: ['Rating', 'Replies'], widths: [6000, 3638], sz: 20, rows: ['5', '4', '3', '2', '1'].map((k) => [k + ' star' + (k === '1' ? '' : 's'), String(s.ratingCounts[k] || 0)]) });
+    if (s.rich) s.rich.qs.forEach((q) => { const tot = q.counts.reduce((a, b) => a + b, 0) || 1; out.push({ h: q.label.en, sub: 1, head: ['Answer', 'Respondents'], widths: [6000, 3638], sz: 20, rows: q.levels.map((lv, i) => [lv.en, q.counts[i] + ' of ' + tot]) }); });
+    if (s.attOnly) out.push({ h: 'CSO reach', sub: 1, notes: ['CSO reach is not available for this session because the attendance report has almost no email addresses to match with.'], rows: [] });
+    else {
+      const TS = sesOf(s.team), rows = []; Object.keys(LRN.cso).forEach((c) => { const e = LRN.cso[c][s.id]; if (e) rows.push([c, e]); });
+      rows.sort((a, b) => csoName(a[0]).localeCompare(csoName(b[0])));
+      out.push({ h: 'CSO reach', sub: 1, notes: [s.csoN + ' directory CSOs attended (' + nr.n + ' new to this team’s sessions, ' + nr.r + ' returning). ' + s.unmatched + ' other attendees are not named.'],
+        head: ['CSO', 'Code', 'New or returning', 'Sessions attended', 'Longest time online', 'Engagement', 'Feedback'], widths: [2900, 800, 1100, 1500, 1300, 1000, 1038], sz: 16,
+        rows: rows.map((q) => { const e = q[1], k = TS.filter((x) => LRN.cso[q[0]][x.id]).length; return [csoName(q[0]), q[0], nr.tag[q[0]] ? 'Returning' : 'New', k + ' of ' + TS.length, fmtMin(Math.max.apply(null, e.m)), e.e.length ? Math.round(lnAvg(e.e)) + '%' : '—', e.r.length ? lnAvg(e.r).toFixed(1) : '—']; }) });
+    }
+    return out;
+  };
+  const reportTeam = (t) => {
+    const A = tStats(t), S = A.S, T = A.T, tn = tn1(t), all = Object.keys(A.codes).filter((c) => A.codes[c] === A.n);
+    const dep = {}; Object.keys(A.codes).forEach((c) => { dep[A.codes[c]] = (dep[A.codes[c]] || 0) + 1; });
+    const sec = [];
+    sec.push({ h: 'Headline figures', widths: [4200, 5438], kv: 1, sz: 20, rows: [['Sessions held', String(A.n)], ['CSOs reached', A.reached + ' of ' + LRN.dirTotal + ' in the directory (' + Math.round(100 * A.reached / LRN.dirTotal) + '%)'],
+      ['CSOs that came back (2+ sessions)', A.repeat + ' of ' + A.reached], ['Attendance rate (attended of registered)', pc(A.attRate)], ['Average time online per attendee', A.stay == null ? '—' : Math.round(A.stay) + ' min'], ['Average engagement', pc(A.eng)],
+      ['Feedback score', A.score == null ? '—' : A.score.toFixed(1) + ' / 5' + (A.reply != null ? ' · ' + Math.round(A.reply) + '% of attendees replied' : '')]],
+      notes: T.length < S.length ? ['Averages leave out sessions that only have an attendance report (' + S.filter((s) => s.attOnly).map((s) => 'S' + s.no).join(', ') + '). Those sessions still count towards CSO reach.'] : [] });
+    sec.push({ h: 'Trend across sessions', head: ['Session', 'Date', 'Attended', 'Attendance rate', 'Avg time online', 'Engagement', 'Feedback score', 'New CSOs', 'Returning CSOs', 'Other attendees'], widths: [2300, 1050, 750, 850, 850, 850, 800, 650, 800, 738], sz: 16,
+      rows: S.map((s) => { const nr = newRet(s); return ['S' + s.no + ' · ' + s.name, s.dateLabel, String(s.att), pc(sRate(s)), s.avgMin + ' min', s.engPct == null ? '—' : s.engPct + '%', s.avgRating == null ? '—' : s.avgRating.toFixed(1), s.attOnly ? 'n/a' : String(nr.n), s.attOnly ? 'n/a' : String(nr.r), String(s.unmatched)]; }),
+      after: S.filter((s) => s.quirk).map((s) => 'S' + s.no + ': ' + s.quirk) });
+    const dr = []; for (let k = 1; k <= A.n; k++) dr.push([k === A.n && A.n > 1 ? 'All ' + A.n + ' sessions' : k + ' session' + (k === 1 ? '' : 's'), String(dep[k] || 0)]);
+    sec.push({ h: 'How deeply CSOs took part', head: ['CSOs attended', 'Number of CSOs'], widths: [6000, 3638], sz: 20, rows: dr, after: A.n > 1 ? ['CSOs that attended every session (' + all.length + '): ' + (all.map(csoName).sort().join('; ') || 'none yet') + '.'] : [] });
+    sec.push({ h: 'Comparison with other teams', head: ['Team', 'Sessions', 'CSOs reached', 'Came back', 'Attendance rate', 'Avg time online', 'Engagement', 'Feedback'], widths: [1800, 900, 1100, 1300, 1100, 1200, 1100, 1138], sz: 18,
+      rows: LRN.teams.map((x) => { const X = tStats(x); return [tn1(x) + (x === t ? ' (this team)' : ''), String(X.n), String(X.reached), X.repeat + ' (' + (X.reached ? Math.round(100 * X.repeat / X.reached) : 0) + '%)', pc(X.attRate), X.stay == null ? '—' : Math.round(X.stay) + ' min', pc(X.eng), X.score == null ? '—' : X.score.toFixed(1)]; }),
+      notes: ['Teams run different numbers of sessions, so compare rates rather than totals.'] });
+    window.__griLearnReport({ title: 'Learning sessions report · ' + tn, sub: 'Team summary · ' + A.n + ' session' + (A.n === 1 ? '' : 's') + ' · ' + S[0].dateLabel + (S.length > 1 ? ' to ' + S[S.length - 1].dateLabel : ''), sections: sec, file: 'GRI_learning_' + t + '_team_summary' });
+  };
+  const reportSessions = (t, only) => {
+    const S = sesOf(t), pick = only ? S.filter((s) => s.id === only) : S, sec = [];
+    pick.forEach((s) => sessSections(s, 0).forEach((x, i) => { if (i === 0 && pick.length > 1) x.h = tn1(t) + ' · ' + x.h; sec.push(x); }));
+    window.__griLearnReport({ title: only ? 'Learning session report · ' + tn1(t) : 'Learning sessions, session by session · ' + tn1(t), sub: only ? 'Session ' + pick[0].no + ' · ' + pick[0].name : pick.length + ' sessions', intro: only ? ['Comparisons are against the team average of sessions that have a full platform report.'] : [], sections: sec, file: 'GRI_learning_' + t + (only ? '_session_' + pick[0].no : '_all_sessions') });
+  };
   lnSes.addEventListener('change', () => { lnSid = lnSes.value; lnDraw(); });
   window.__griLrnInit = (o) => {
     if (!o || !Array.isArray(o.sessions)) return;
+    o.dirTotal = o.dirTotal || 141;
+    o.sessions.forEach((x) => { if (!x.timeB) { x.timeB = [0, 0, 0, 0]; x.noTime = true; } if (x.medMin == null) x.medMin = x.avgMin; if (x.attOnly == null) x.attOnly = x.id === 'MEL-1'; });
     LRN = o; lnTeam = lnTeam || o.teams[0]; lnTab.hidden = false; lnDraw();
   };
   const lrnBlock = (code) => {
