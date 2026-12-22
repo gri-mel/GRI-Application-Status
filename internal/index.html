@@ -179,7 +179,19 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 <style>#trk-card[hidden]{display:none}#trk-card a{color:var(--color-link,inherit);text-decoration:underline}</style>
 <style>#trk-tile.on{cursor:pointer;outline:2px solid var(--b2,#3b82d0);outline-offset:-2px}#trk-tile .trk-h{display:block;font-size:12px;color:var(--b1,#1f4e8c);margin-top:4px}#trk-tile .trk-h[hidden]{display:none}
 .trk-ov{position:fixed;inset:0;z-index:60;background:rgba(8,24,48,.5);display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto}.trk-ov[hidden]{display:none}
-.trk-pn{position:relative;background:var(--color-surface,#fff);border-radius:14px;max-width:1000px;width:100%;padding:16px}.trk-x{position:absolute;top:14px;right:16px}#trk-card{box-shadow:none;border:0;padding:0}</style>
+.trk-pn{position:relative;background:var(--color-surface,#fff);border-radius:14px;max-width:1000px;width:100%;padding:16px}.trk-x{position:absolute;top:14px;right:16px}#trk-card{box-shadow:none;border:0;padding:0}
+.ln-bar{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:8px;align-items:center;font-size:.82rem;margin:3px 0}
+.ln-bar .t{background:var(--cds-chart-grid,#dbe6f3);border-radius:4px;height:12px;overflow:hidden;position:relative}
+.ln-bar .t i{display:block;height:100%;background:var(--b2);border-radius:4px}
+.ln-bar .t i.b{background:var(--b4)}
+.ln-bar .v{font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.ln-h3{font-size:1rem;margin:14px 0 4px;font-family:var(--font-anthropic-serif)}
+.ln-note{font-size:.8rem;color:var(--color-fg-muted);margin:4px 0}
+.ln-tbl td,.ln-tbl th{padding:5px 8px;text-align:left;border-bottom:1px solid var(--color-border-line);font-size:.82rem}
+.ln-tbl td.n,.ln-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ln-tbl tr.go{cursor:pointer}.ln-tbl tr.go:hover{background:rgba(58,125,214,.08)}
+.ln-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -202,6 +214,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
     <button class="c6-tab" role="tab" id="tab-backend" aria-selected="false">Backend 360 dashboard</button>
     <button class="c6-tab" role="tab" id="tab-visits" aria-selected="false" hidden>Field visits</button>
     <button class="c6-tab" role="tab" id="tab-directory" aria-selected="false" hidden>CSO directory</button>
+    <button class="c6-tab" role="tab" id="tab-learning" aria-selected="false" hidden>Learning sessions</button>
   </div>
 
 
@@ -428,6 +441,15 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
       <div class="c6-ctl" style="margin:6px 0 0"><button type="button" class="c6-chip" id="dir-exp" aria-pressed="false">Expand all</button><button type="button" class="c6-chip" id="dir-col" aria-pressed="false">Collapse all</button></div>
     </div>
     <div id="dir-out"></div>
+  </section>
+  <section id="sec-learning" class="c6-stack" hidden>
+    <div class="c6-card">
+      <h2>Learning sessions by team</h2>
+      <p class="c6-note">Online learning sessions run by each GRI team. Pick a team to see all its sessions together, then open one session for the detail. CSOs are shown only where the match with the CSO directory is confident; other attendees are counted but not named.</p>
+      <div class="c6-ctl" style="margin-top:8px"><span id="ln-teams" class="c6-seg" role="group" aria-label="Choose a team"></span></div>
+      <div class="c6-ctl" style="margin-top:8px"><span id="ln-views" class="c6-seg" role="group" aria-label="Choose a view"></span><select class="dash-select" id="ln-ses" aria-label="Choose a session" hidden></select></div>
+    </div>
+    <div id="ln-out" class="c6-stack"></div>
   </section>
   <section id="sec-visits" class="c6-stack" hidden>
     <details class="c6-card c6-forms" open><summary><span class="c6-fh">Field visit report form</span><span class="c6-fchev" aria-hidden="true"></span></summary><div class="c6-fi"><span class="c6-fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="c6-fit"><b>GRI team’s observation form</b><span class="c6-note">MS Form · opens in a new tab</span></span><a class="c6-fbtn" href="https://forms.cloud.microsoft/r/PuKMx5Xeut" target="_blank" rel="noopener noreferrer" aria-label="Open GRI team’s observation form">Open</a></div></details>
@@ -1732,6 +1754,7 @@ window.__griVisitReport=function(m){
     kvBlock('Registrations', [['Type of registration', d.regtype], ['FCRA', st(d.fcra)], ['12-A', st(d.a12)], ['80-G', st(d.g80)], ['CSR registration', d.csr ? 'Registered' : ''], ['PWAC or MRC', d.pwac]]);
     kvBlock('Contact', [['Email', d.email]]);
     engBlock(d.code);
+    lrnBlock(d.code);
     dov.hidden = false;
   };
   dov.addEventListener('click', (e) => { if (e.target === dov) dirClose(); });
@@ -1749,18 +1772,146 @@ window.__griVisitReport=function(m){
     dirDraw();
   };
 
+  // ---------- Learning sessions tab + directory block ----------
+  let LRN = null;
+  const lnTab = document.getElementById('tab-learning');
+  const lnOut = document.getElementById('ln-out'), lnTeams = document.getElementById('ln-teams'), lnViews = document.getElementById('ln-views'), lnSes = document.getElementById('ln-ses');
+  let lnTeam = null, lnView = 'agg', lnSid = null;
+  const lnAvg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const lnW = (rows, f, w) => { let s = 0, n = 0; rows.forEach((r) => { const v = f(r), k = w(r); if (v != null && k) { s += v * k; n += k; } }); return n ? s / n : null; };
+  const fm = (v, d) => v == null ? '—' : (d ? v.toFixed(d) : String(Math.round(v)));
+  const lnTile = (box, v, l) => { const t = el$('div', 'c6-tile'); t.appendChild(el$('span', 'n', v)); t.appendChild(el$('span', 'l', l)); box.appendChild(t); };
+  const lnBar = (box, label, pct, valTxt, alt) => { const r = el$('div', 'ln-bar'); r.appendChild(el$('span', null, label)); const t = el$('span', 't'); const i = el$('i', alt ? 'b' : ''); i.style.width = Math.max(0, Math.min(100, pct || 0)) + '%'; t.appendChild(i); r.appendChild(t); r.appendChild(el$('span', 'v', valTxt)); box.appendChild(r); };
+  const lnCard = (title) => { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, title)); lnOut.appendChild(c); return c; };
+  const csoName = (code) => { const d = (DIR || []).find((x) => x.code === code); return d ? d.name : code; };
+  const sesOf = (t) => LRN.sessions.filter((s) => s.team === t).sort((a, b) => a.no - b.no);
+  const lnDraw = () => {
+    if (!LRN) return;
+    lnTeams.replaceChildren();
+    LRN.teams.forEach((t) => { const b = el$('button', null, LRN.teamNames[t] || t); b.type = 'button'; b.setAttribute('aria-selected', String(t === lnTeam)); b.addEventListener('click', () => { lnTeam = t; lnSid = null; lnDraw(); }); lnTeams.appendChild(b); });
+    lnViews.replaceChildren();
+    [['agg', 'Team summary'], ['ses', 'Session detail']].forEach((v) => { const b = el$('button', null, v[1]); b.type = 'button'; b.setAttribute('aria-selected', String(lnView === v[0])); b.addEventListener('click', () => { lnView = v[0]; lnDraw(); }); lnViews.appendChild(b); });
+    const S = sesOf(lnTeam);
+    lnSes.hidden = lnView !== 'ses';
+    if (!lnSid || !S.find((s) => s.id === lnSid)) lnSid = S.length ? S[0].id : null;
+    lnSes.replaceChildren(...S.map((s) => { const o = new Option('Session ' + s.no + ' · ' + s.name + ' · ' + s.dateLabel, s.id); o.selected = s.id === lnSid; return o; }));
+    lnOut.replaceChildren();
+    if (!S.length) { lnCard('No sessions yet').appendChild(el$('p', 'ln-note', 'No sessions have been recorded for this team.')); return; }
+    if (lnView === 'agg') lnAgg(S); else lnOne(S.find((s) => s.id === lnSid));
+  };
+  const lnAgg = (S) => {
+    const tn = LRN.teamNames[lnTeam] || lnTeam;
+    const tl = el$('div', 'c6-tiles');
+    const codes = new Set(); let tot = 0, regs = 0;
+    S.forEach((s) => { tot += s.att; Object.keys(LRN.cso).forEach((c) => { if (LRN.cso[c][s.id]) codes.add(c); }); });
+    const withE = S.filter((s) => s.engPct != null), withR = S.filter((s) => s.avgRating != null);
+    lnTile(tl, String(S.length), 'Sessions held');
+    lnTile(tl, String(tot), 'Total attendances');
+    lnTile(tl, fm(lnAvg(S.map((s) => s.att))), 'Average attendees per session');
+    lnTile(tl, withE.length ? fm(lnAvg(withE.map((s) => s.engPct))) + '%' : '—', 'Average engagement');
+    lnTile(tl, withR.length ? fm(lnW(withR, (s) => s.avgRating, (s) => s.evalN), 1) + ' / 5' : '—', 'Average feedback score');
+    lnTile(tl, String(codes.size), 'CSOs reached (directory matches)');
+    lnOut.appendChild(tl);
+    const c1 = lnCard(tn + ' · attendance and engagement by session');
+    const mx = Math.max.apply(null, S.map((s) => Math.max(s.att, s.reg || 0)));
+    S.forEach((s) => {
+      lnBar(c1, 'S' + s.no + ' · ' + s.dateLabel + ' · attended', 100 * s.att / mx, s.att + (s.reg != null ? ' of ' + s.reg + ' registered' : ''));
+      if (s.engPct != null) lnBar(c1, 'S' + s.no + ' · engagement', s.engPct, s.engPct + '%' + (s.engLvl ? ' · ' + s.engLvl : ''), true);
+    });
+    c1.appendChild(el$('p', 'ln-note', 'Engagement is the platform’s own score for the session. It is not available for sessions that only have an attendance report.'));
+    const c2 = lnCard(tn + ' · all sessions side by side');
+    const sc = el$('div', 'c6-scroll'); const tb = el$('table', 'ln-tbl');
+    const hr = el$('tr'); ['Session', 'Date', 'Registered', 'Attended', 'Engagement', 'Feedback score', 'Responses', 'CSOs reached', 'Other attendees'].forEach((h, i) => hr.appendChild(el$('th', i > 1 ? 'n' : '', h)));
+    const th = el$('thead'); th.appendChild(hr); tb.appendChild(th);
+    const tbd = el$('tbody');
+    S.forEach((s) => { const r = el$('tr', 'go'); r.title = 'Open session detail';
+      [['S' + s.no + ' · ' + s.name, 0], [s.dateLabel, 0], [s.reg == null ? '—' : s.reg, 1], [s.att, 1], [s.engPct == null ? '—' : s.engPct + '%', 1], [s.avgRating == null ? '—' : s.avgRating.toFixed(1), 1], [s.evalN || '—', 1], [s.id === 'MEL-1' ? 'n/a' : s.csoN, 1], [s.unmatched, 1]].forEach((q) => r.appendChild(el$('td', q[1] ? 'n' : '', String(q[0]))));
+      r.addEventListener('click', () => { lnView = 'ses'; lnSid = s.id; lnDraw(); }); tbd.appendChild(r); });
+    tb.appendChild(tbd); sc.appendChild(tb); c2.appendChild(sc);
+    c2.appendChild(el$('p', 'ln-note', 'Click a row to open that session. “Other attendees” are people not matched to a directory CSO (for example GRI colleagues, applicants or partners); they are counted, not named.'));
+    const q = S.filter((s) => s.quirk); q.forEach((s) => c2.appendChild(el$('p', 'ln-note', 'S' + s.no + ': ' + s.quirk)));
+  };
+  const lnOne = (s) => {
+    const hd = lnCard('Session ' + s.no + ' · ' + s.name); hd.appendChild(el$('p', 'ln-note', (LRN.teamNames[s.team] || s.team) + ' · ' + s.dateLabel + ' · ' + s.lenMin + ' min'));
+    const tl = el$('div', 'c6-tiles'); lnTile(tl, s.reg == null ? '—' : String(s.reg), 'Registered'); lnTile(tl, String(s.att), 'Attended');
+    lnTile(tl, s.reg ? Math.round(100 * s.att / s.reg) + '%' : '—', 'Attended of registered');
+    lnTile(tl, s.avgMin + ' min', 'Average time online');
+    lnTile(tl, s.engPct == null ? '—' : s.engPct + '%', s.engLvl ? 'Engagement · ' + s.engLvl : 'Engagement');
+    lnTile(tl, s.avgRating == null ? '—' : s.avgRating.toFixed(1) + ' / 5', 'Feedback score' + (s.evalN ? ' (' + s.evalN + ' responses)' : ''));
+    lnOut.appendChild(tl);
+    if (s.quirk) hd.appendChild(el$('p', 'ln-note', s.quirk));
+    const two = el$('div', 'ln-two'); lnOut.appendChild(two);
+    const ce = el$('div', 'c6-card'); two.appendChild(ce); ce.appendChild(el$('h2', null, 'How engaged were attendees?'));
+    if (s.bands) { const n = s.bands.hi + s.bands.mid + s.bands.lo || 1;
+      lnBar(ce, 'High (75% and above)', 100 * s.bands.hi / n, s.bands.hi + ' people'); lnBar(ce, 'Medium (50–74%)', 100 * s.bands.mid / n, s.bands.mid + ' people'); lnBar(ce, 'Lower (below 50%)', 100 * s.bands.lo / n, s.bands.lo + ' people');
+      ce.appendChild(el$('p', 'ln-note', 'Polls answered: ' + s.polls + ' · likes: ' + s.likes + ' · questions asked: ' + s.qs)); }
+    else ce.appendChild(el$('p', 'ln-note', 'No engagement data for this session.'));
+    const cf = el$('div', 'c6-card'); two.appendChild(cf); cf.appendChild(el$('h2', null, 'Feedback scores'));
+    if (s.ratingCounts && s.evalN) { const mx = Math.max.apply(null, Object.values(s.ratingCounts)) || 1;
+      ['5', '4', '3', '2', '1'].forEach((k) => lnBar(cf, k + ' star' + (k === '1' ? '' : 's'), 100 * (s.ratingCounts[k] || 0) / mx, String(s.ratingCounts[k] || 0), true));
+      cf.appendChild(el$('p', 'ln-note', s.evalN + ' feedback responses out of ' + s.att + ' attendees (' + Math.round(100 * s.evalN / s.att) + '%).')); }
+    else cf.appendChild(el$('p', 'ln-note', 'No feedback responses recorded for this session.'));
+    if (s.rich) { const cq = lnCard('Feedback questions · all respondents');
+      s.rich.qs.forEach((q) => { cq.appendChild(el$('div', 'ln-h3', q.label.en));
+        const tot = q.counts.reduce((a, b) => a + b, 0) || 1;
+        q.levels.forEach((lv, i) => lnBar(cq, lv.en, 100 * q.counts[i] / tot, q.counts[i] + ' of ' + tot, true)); }); }
+    const cc = lnCard('CSO reach');
+    if (s.id === 'MEL-1') cc.appendChild(el$('p', 'ln-note', 'CSO reach is not available for this session because the attendance report has almost no email addresses to match with.'));
+    else {
+      const ct = el$('div', 'c6-tiles'); lnTile(ct, String(s.csoN), 'Directory CSOs that attended'); lnTile(ct, String(s.matchedPeople), 'Attendees matched to a CSO'); lnTile(ct, String(s.unmatched), 'Other attendees (not named)'); cc.appendChild(ct);
+      const rows = []; Object.keys(LRN.cso).forEach((c) => { const e = LRN.cso[c][s.id]; if (e) rows.push([c, e]); });
+      rows.sort((a, b) => csoName(a[0]).localeCompare(csoName(b[0])));
+      const sc = el$('div', 'c6-scroll'); const tb = el$('table', 'ln-tbl'); const hr = el$('tr');
+      ['CSO', 'Code', 'People joined', 'Longest time online', 'Engagement', 'Feedback score'].forEach((h, i) => hr.appendChild(el$('th', i > 1 ? 'n' : '', h)));
+      const th = el$('thead'); th.appendChild(hr); tb.appendChild(th); const tbd = el$('tbody');
+      rows.forEach((q) => { const e = q[1], r = el$('tr', 'go'); r.title = 'Open CSO profile';
+        [[csoName(q[0]), 0], [q[0], 0], [e.n, 1], [fmtMin(Math.max.apply(null, e.m)), 1], [e.e.length ? Math.round(lnAvg(e.e)) + '%' : '—', 1], [e.r.length ? lnAvg(e.r).toFixed(1) : '—', 1]].forEach((z) => r.appendChild(el$('td', z[1] ? 'n' : '', String(z[0]))));
+        r.addEventListener('click', () => dirOpen(q[0])); tbd.appendChild(r); });
+      tb.appendChild(tbd); sc.appendChild(tb); cc.appendChild(sc);
+      cc.appendChild(el$('p', 'ln-note', 'Only confident matches with the CSO directory are listed. Click a row to open the CSO’s profile.'));
+    }
+  };
+  lnSes.addEventListener('change', () => { lnSid = lnSes.value; lnDraw(); });
+  window.__griLrnInit = (o) => {
+    if (!o || !Array.isArray(o.sessions)) return;
+    LRN = o; lnTeam = lnTeam || o.teams[0]; lnTab.hidden = false; lnDraw();
+  };
+  const lrnBlock = (code) => {
+    if (!LRN || !LRN.cso || !LRN.cso[code]) return;
+    dpanel.appendChild(sec('Learning sessions attended'));
+    LRN.teams.forEach((t) => {
+      const mine = sesOf(t).filter((s) => LRN.cso[code][s.id] && !(s.id === 'MEL-4' && ENGD && ENGD.cso && ENGD.cso[code]));
+      if (!mine.length) return;
+      dpanel.appendChild(el$('span', 'lab', LRN.teamNames[t] || t)).style.alignSelf = 'flex-start';
+      mine.forEach((s) => { const e = LRN.cso[code][s.id];
+        const card = el$('div', 'eg-card');
+        const hd = el$('div'); hd.appendChild(el$('div', null, s.name)).style.fontWeight = '600';
+        hd.appendChild(el$('div', 'eg-muted', (LRN.teamNames[t] || t) + ' online session ' + s.no + ' · ' + s.dateLabel)); card.appendChild(hd);
+        const tl = el$('div', 'eg-tiles');
+        const tile = (v, l) => { const x = el$('div', 'eg-tile'); x.appendChild(el$('b', null, v)); x.appendChild(el$('span', null, l)); tl.appendChild(x); };
+        tile(String(e.n), e.n === 1 ? 'person joined' : 'people joined');
+        tile(fmtMin(Math.max.apply(null, e.m)), e.n === 1 ? 'time online' : 'longest time online');
+        if (e.e.length) tile(Math.round(lnAvg(e.e)) + '%', 'engagement');
+        if (e.r.length) tile(lnAvg(e.r).toFixed(1) + ' / 5', 'feedback score');
+        card.appendChild(tl);
+        if (s.evalN && !e.r.length) card.appendChild(el$('div', 'eg-muted', 'No feedback response matched to this CSO for this session.'));
+        dpanel.appendChild(card); });
+    });
+  };
+
   // ---------- Tabs ----------
-  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], directory: ['tab-directory', 'sec-directory'] };
+  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], directory: ['tab-directory', 'sec-directory'], learning: ['tab-learning', 'sec-learning'] };
   const show = (k) => {
     for (const key in tabs) { const on = key === k; document.getElementById(tabs[key][0]).setAttribute('aria-selected', String(on)); document.getElementById(tabs[key][1]).hidden = !on; }
     activeTab = k; closeCso();
-    const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits' || k === 'directory');
+    const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits' || k === 'directory' || k === 'learning');
     dash.setLink(k);
     refresh();
   };
   document.getElementById('tab-master').addEventListener('click', () => show('master'));
   document.getElementById('tab-backend').addEventListener('click', () => show('backend'));
   dirTab.addEventListener('click', () => show('directory'));
+  lnTab.addEventListener('click', () => show('learning'));
   if (hasV) { const tv = document.getElementById('tab-visits'); tv.hidden = false; tv.addEventListener('click', () => show('visits')); }
 
   // Forms block: shared open/closed state, remembered in this browser
@@ -1812,6 +1963,7 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     try{var r2=await fetch('directory.enc.json?'+Date.now(),{cache:'no-store'});if(r2.ok){var d2=await r2.json();var k2=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d2.salt),iterations:d2.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p2=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d2.iv)},k2,b64(d2.ct));var J2=JSON.parse(new TextDecoder().decode(p2));if(window.__griDirInit)window.__griDirInit(J2.cso)}}catch(x2){}
     try{var r3=await fetch('tracker.enc.json?'+Date.now(),{cache:'no-store'});if(r3.ok){var d3=await r3.json();var k3=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d3.salt),iterations:d3.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p3=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d3.iv)},k3,b64(d3.ct));if(window.__griTrkInit)window.__griTrkInit(JSON.parse(new TextDecoder().decode(p3)))}}catch(x3){console.error("TRK",x3.message)}
     try{var r4=await fetch('engagement.enc.json?'+Date.now(),{cache:'no-store'});if(r4.ok){var d4=await r4.json();var k4=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d4.salt),iterations:d4.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p4=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d4.iv)},k4,b64(d4.ct));if(window.__griEngInit)window.__griEngInit(JSON.parse(new TextDecoder().decode(p4)))}}catch(x4){console.error("ENG",x4.message)}
+    try{var r5=await fetch('learning.enc.json?'+Date.now(),{cache:'no-store'});if(r5.ok){var d5=await r5.json();var k5=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d5.salt),iterations:d5.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p5=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d5.iv)},k5,b64(d5.ct));if(window.__griLrnInit)window.__griLrnInit(JSON.parse(new TextDecoder().decode(p5)))}}catch(x5){console.error("LRN",x5.message)}
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
