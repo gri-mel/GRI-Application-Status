@@ -246,12 +246,12 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .gate .gate-logo{height:64px;width:auto;align-self:flex-start}
 .lm-side{width:min(900px,96vw)!important}.lm-side .ln-tbl td,.lm-side .ln-tbl th{padding:5px 5px;font-size:.76rem}
 
-.lm-land{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;min-height:calc(100vh - 230px)}
-.lm-lc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:48px 32px 32px;border:2px solid var(--color-border-line);border-radius:16px;background:var(--color-panel);min-height:300px}
+.lm-land{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:stretch}
+.lm-lc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:32px 28px 26px;border:2px solid var(--color-border-line);border-radius:16px;background:var(--color-panel);box-shadow:var(--sh)}
 .lm-lc:hover{border-color:var(--b2);background:rgba(58,125,214,.06)}.lm-lc:focus-visible{outline:3px solid var(--b3);outline-offset:3px}
-.lm-lt{font-family:var(--font-anthropic-serif);font-size:2rem;color:var(--b1)}.lm-ld{font-size:1rem;color:var(--color-fg-muted);line-height:1.5;max-width:46ch}
-.lm-lfs{display:flex;flex-wrap:wrap;gap:12px}.lm-lf{background:rgba(58,125,214,.08);border-radius:10px;padding:8px 14px;font-size:.8rem;color:var(--color-fg-muted)}.lm-lf b{display:block;font-size:1.5rem;color:var(--b2);font-family:var(--font-anthropic-serif)}
-.lm-lo{font-weight:600;color:var(--b2)}
+.lm-lt{font-family:var(--font-anthropic-serif);font-size:1.75rem;color:var(--b1)}.lm-ld{font-size:.95rem;color:var(--color-fg-muted);line-height:1.5;max-width:46ch}
+.lm-lfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:auto}.lm-lf{background:rgba(58,125,214,.08);border-radius:10px;padding:10px 9px;font-size:.72rem;line-height:1.3;color:var(--color-fg-muted)}.lm-lf b{display:block;font-size:1.5rem;color:var(--b2);font-family:var(--font-anthropic-serif)}
+.lm-lo{font-weight:600;color:var(--b2)}.lm-lc.sm{padding:20px 22px 18px;gap:10px}.lm-lc.sm .lm-lt{font-size:1.35rem}.lm-lc.sm .lm-lfs{grid-template-columns:repeat(2,1fr)}.dir-bc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.dir-bc .c6-chip{font-size:.85rem}
 .lm-back{all:unset;cursor:pointer;border:1px solid var(--color-border-line);border-radius:8px;padding:5px 12px;font-size:.85rem;background:var(--color-panel);margin-right:10px}.lm-back:hover{border-color:var(--b2)}.lm-back:focus-visible{outline:3px solid var(--b3)}
 </style>
 <style>
@@ -555,9 +555,8 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
         <label for="dir-e">Engagement</label><select class="dash-select" id="dir-e"></select>
         <label for="dir-g">Group by</label><select class="dash-select" id="dir-g"><option value="e">Engagement type, then cohort</option><option value="c">Cohort, then engagement type</option></select>
       </div>
-      <div class="c6-chips"><span id="dir-count">—</span><span>Click a card to open the full basic profile</span></div>
-      <div class="c6-ctl" style="margin:6px 0 0"><button type="button" class="c6-chip" id="dir-exp" aria-pressed="false">Expand all</button><button type="button" class="c6-chip" id="dir-col" aria-pressed="false">Collapse all</button></div>
-    </div>
+      <div class="c6-chips"><span id="dir-count">—</span><span>Open a group card, then click a CSO card for the full basic profile</span></div>
+          </div>
     <div id="dir-out"></div>
   </section>
   <section id="sec-learning" class="c6-stack" hidden>
@@ -1803,7 +1802,7 @@ window.__griXlsx=function(sheets,fname){
   // ---------- CSO directory (internal copy only) ----------
   const dirTab = document.getElementById('tab-directory');
   let DIR = null;
-  const dirClosed = new Set();
+  const dirClosed = new Set(); let dirPath = [];
   const dq = document.getElementById('dir-q'), dc = document.getElementById('dir-c'), ds = document.getElementById('dir-s'), de = document.getElementById('dir-e'), dg = document.getElementById('dir-g');
   const dov = document.getElementById('dir-ov'), dpanel = document.getElementById('dir-panel');
   const ENG = ['Cohort', 'Need based', 'Individual', 'Dropped from cohort'];
@@ -1831,30 +1830,36 @@ window.__griXlsx=function(sheets,fname){
     document.getElementById('dir-count').textContent = f.length + (f.length === 1 ? ' CSO shown' : ' CSOs shown') + ' of ' + DIR.length;
     if (!f.length) { out.appendChild(el$('div', 'c6-card', 'No CSO matches these filters.')); return; }
     const byE = dg.value === 'e';
-    const top = Array.from(new Set(f.map((d) => byE ? d.eng : d.cohort))).sort((a, b) => byE ? engRank(a) - engRank(b) || a.localeCompare(b) : cohNo(a) - cohNo(b) || a.localeCompare(b));
+    const kOf = (d, lvl) => (lvl === 0) === byE ? d.eng : d.cohort;
+    const sortK = (lvl) => (x, y) => (lvl === 0) === byE ? engRank(x) - engRank(y) || x.localeCompare(y) : cohNo(x) - cohNo(y) || x.localeCompare(y);
     const dirQ = dq.value.trim() !== '';
-    const mkD = (key, cls, title, count) => {
-      const d = el$('details', cls); d.dataset.k = key; d.open = dirQ ? true : !dirClosed.has(key);
-      const sm = el$('summary'); sm.appendChild(el$('span', 'dt', title)); sm.appendChild(el$('span', 'dn', count + (count === 1 ? ' CSO' : ' CSOs'))); sm.appendChild(el$('span', 'dch')); d.appendChild(sm);
-      sm.addEventListener('click', () => setTimeout(() => { if (d.open) dirClosed.delete(key); else dirClosed.add(key); }, 0));
-      return d;
-    };
-    top.forEach((t) => {
-      const a = f.filter((d) => (byE ? d.eng : d.cohort) === t);
-      const D1 = mkD(t, 'c6-dd1', t, a.length);
-      const sub = Array.from(new Set(a.map((d) => byE ? d.cohort : d.eng))).sort((x, y) => byE ? cohNo(x) - cohNo(y) || x.localeCompare(y) : engRank(x) - engRank(y) || x.localeCompare(y));
-      sub.forEach((u) => {
-        const c = a.filter((d) => (byE ? d.cohort : d.eng) === u).sort((x, y) => x.code.localeCompare(y.code));
-        const D2 = mkD(t + '|' + u, 'c6-dd2', u, c.length);
-        const g = el$('div', 'c6-dg'); c.forEach((d) => g.appendChild(dirCard(d))); D2.appendChild(g); D1.appendChild(D2);
-      });
-      out.appendChild(D1);
+    const grid = (box, list) => { const g = el$('div', 'c6-dg'); list.slice().sort((x, y) => x.code.localeCompare(y.code)).forEach((d) => g.appendChild(dirCard(d))); box.appendChild(g); };
+    if (dirQ) { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, 'Search results')); grid(c, f); out.appendChild(c); return; }
+    // dirPath = chosen groups so far (0, 1 or 2 levels)
+    let sub = f; dirPath.forEach((k, i) => { sub = sub.filter((d) => kOf(d, i) === k); });
+    if (dirPath.length) {
+      const bc = el$('div', 'dir-bc');
+      const home = el$('button', 'c6-chip', '\u2190 All groups'); home.type = 'button'; home.addEventListener('click', () => { dirPath = []; dirDraw(); }); bc.appendChild(home);
+      if (dirPath.length === 2) { const up = el$('button', 'c6-chip', '\u2190 ' + dirPath[0]); up.type = 'button'; up.addEventListener('click', () => { dirPath = dirPath.slice(0, 1); dirDraw(); }); bc.appendChild(up); }
+      bc.appendChild(el$('b', null, dirPath.join(' \u00b7 ') + ' \u00b7 ' + sub.length + (sub.length === 1 ? ' CSO' : ' CSOs')));
+      out.appendChild(bc);
+    }
+    if (dirPath.length === 2) { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, dirPath[1] + ' \u00b7 ' + dirPath[0])); grid(c, sub); out.appendChild(c); return; }
+    const lvl = dirPath.length, keys = Array.from(new Set(sub.map((d) => kOf(d, lvl)))).sort(sortK(lvl));
+    const land = el$('div', 'lm-land');
+    keys.forEach((k) => {
+      const a = sub.filter((d) => kOf(d, lvl) === k), st = new Set(a.map((d) => d.state).filter(Boolean)), nx = new Set(a.map((d) => kOf(d, lvl + 1)));
+      const b = el$('button', 'lm-lc sm'); b.type = 'button'; b.appendChild(el$('b', 'lm-lt', k));
+      const fs = el$('span', 'lm-lfs');
+      [[a.length, a.length === 1 ? 'CSO' : 'CSOs'], [st.size, st.size === 1 ? 'State' : 'States']].forEach((x) => { const q = el$('span', 'lm-lf'); q.appendChild(el$('b', null, String(x[0]))); q.appendChild(document.createTextNode(x[1])); fs.appendChild(q); });
+      b.appendChild(fs); b.appendChild(el$('span', 'lm-lo', lvl === 0 && nx.size > 1 ? 'Open (' + nx.size + ' groups) \u2192' : 'Open \u2192'));
+      b.addEventListener('click', () => { dirPath = dirPath.concat([k]); dirDraw(); window.scrollTo(0, 0); });
+      land.appendChild(b);
     });
+    out.appendChild(land);
   };
   const dirAll = (open) => { dirClosed.clear(); document.querySelectorAll('#dir-out details').forEach((d) => { d.open = open; }); if (!open) document.querySelectorAll('#dir-out details').forEach((d) => dirClosed.add(d.dataset.k)); };
-  document.getElementById('dir-exp').addEventListener('click', () => dirAll(true));
-  document.getElementById('dir-col').addEventListener('click', () => dirAll(false));
-
+  
   // ---------- Engagement data block (directory panel) ----------
   let ENGD = null;
   const fmtMin = (m) => { const h = Math.floor(m / 60), r = m % 60; return h ? h + ' h ' + (r ? r + ' min' : '') : r + ' min'; };
@@ -1931,7 +1936,7 @@ window.__griXlsx=function(sheets,fname){
   dov.addEventListener('click', (e) => { if (e.target === dov) dirClose(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dov.hidden) dirClose(); });
   document.getElementById('dir-out').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.c6-dc'); if (b) dirOpen(b.dataset.code); });
-  [dq, dc, ds, de, dg].forEach((c) => c.addEventListener('input', dirDraw));
+  [dq, dc, ds, de, dg].forEach((c) => c.addEventListener('input', () => { dirPath = []; dirDraw(); }));
   window.__griDirInit = (list) => {
     if (!Array.isArray(list) || !list.length) return;
     DIR = list;
@@ -2173,7 +2178,7 @@ window.__griXlsx=function(sheets,fname){
       per[d.code] = [ids.length, a]; att += a; });
     const rep = {}; reached.forEach((k) => { rep[per[k][0]] = (rep[per[k][0]] || 0) + 1; });
     return { dirs: dirs, total: dirs.length, reached: reached, per: per, att: att, avgMin: lnMean(mins), eng: lnMean(eng), teams: teams, sesAtt: sesAtt, sesCso: sesCso, sb: sb, rep: rep, back: reached.filter((k) => per[k][0] >= 2).length,
-      top: Object.keys(sesAtt).sort((a, b) => sesAtt[b] - sesAtt[a]).slice(0, 5) };
+      top: LRN.sessions.map((x) => x.id).filter((i) => sesAtt[i]).sort((a, b) => sesAtt[b] - sesAtt[a] || sesCso[b].length - sesCso[a].length), noCso: LRN.sessions.filter((x) => !sesAtt[x.id]) };
   };
   const nbAgg = (g) => {
     const out = { learners: 0, orgs: {}, attL: 0, attO: {}, att: 0, teams: {}, rep: {} };
@@ -2197,7 +2202,7 @@ window.__griXlsx=function(sheets,fname){
     landCards(land, [
       { id: 'team', t: 'By team', d: 'Sessions run by each GRI team: attendance, time online, engagement and feedback, session by session.', f: [[LRN.teams.length, 'teams'], [LRN.sessions.length, 'sessions'], [lmNf(LRN.sessions.reduce((a, s) => a + s.att, 0)), 'attendances']] },
       { id: 'cohort', t: 'By cohort', d: 'How Cohorts 1 to 5 took part: which CSOs were reached, by which teams, and how often they came back.', f: [[A.reached.length, 'of ' + A.total + ' CSOs reached'], [lmNf(A.att), 'attendances'], [lnCohortList().length, 'cohorts']] },
-      { id: 'nb', t: 'By Need Based', d: 'How Need Based and LMS-only organisations took part, counted from LMS attendance.', f: nb ? [[nb.nAttO, 'Need Based organisations attended'], [lmNf(nb.att), 'attendances'], [lo.nAttO, 'LMS-only organisations attended']] : [['—', 'LMS data not loaded']] }
+      { id: 'nb', t: 'By Need Based', d: 'How Need Based and LMS-only organisations (orgs) took part, counted from LMS attendance.', f: nb ? [[nb.nAttO, 'Need Based orgs attended'], [lmNf(nb.att), 'attendances'], [lo.nAttO, 'LMS-only orgs attended']] : [['—', 'LMS data not loaded']] }
     ], (id) => { lnMode = id; lnDraw(); window.scrollTo(0, 0); });
   };
   const lnBarDraw = () => {
@@ -2230,7 +2235,9 @@ window.__griXlsx=function(sheets,fname){
     const mx = Math.max.apply(null, Object.keys(A.rep).map(Number).concat([1])), cats = [], vals = []; for (let k = 1; k <= mx; k++) { cats.push(String(k)); vals.push(A.rep[k] || 0); }
     const c3 = lnCard('How many sessions did each CSO attend?'); c3.appendChild(el$('p', 'ln-note', 'CSOs of this cohort by number of sessions attended. Click a bar.'));
     lmCols(c3, null, null, cats, [{ n: 'CSOs', v: vals, c: LC[0] }], (ci) => lnCsoDrill(tn + ' \u00b7 attended ' + (ci + 1) + ' session' + (ci ? 's' : ''), null, A.reached.filter((k) => A.per[k][0] === ci + 1), (code) => A.per[code]));
-    const c4 = lnCard('Sessions this cohort attended most'); const m4 = A.top.length ? A.sesAtt[A.top[0]] : 1;
+    const c4 = lnCard('Sessions \u00b7 most attended first'); c4.appendChild(el$('p', 'ln-note', 'Every session, with the attendances from ' + (lnCoh === 'All' ? 'all cohorts' : lnCoh) + ' and the number of CSOs behind them. Click a row to see the CSOs.')); const m4 = A.top.length ? A.sesAtt[A.top[0]] : 1;
+    A.top.forEach((id) => { const s = A.sb[id]; lnBar(c4, tn1(s.team) + ' \u00b7 ' + s.name + ' (' + s.dateLabel.replace(/ 2026$/, '') + ')', 100 * A.sesAtt[id] / m4, A.sesAtt[id] + ' att. \u00b7 ' + A.sesCso[id].length + ' CSOs'); const r = c4.lastChild; r.style.cursor = 'pointer'; r.addEventListener('click', () => lnCsoDrill(s.name, tn1(s.team) + ' \u00b7 CSOs at this session.', A.sesCso[id], (code) => { const e = LRN.cso[code][id]; return [1, e ? e.n : 0]; })); });
+    if (A.noCso.length) c4.appendChild(el$('p', 'ln-note', 'Not listed (no CSO details): ' + A.noCso.map((x) => x.name + ' (' + x.att + ' attended in total, attendance report only)').join('; ') + '.'));
     A.top.forEach((id) => { const s = A.sb[id]; lnBar(c4, tn1(s.team) + ' \u00b7 ' + s.name + ' (' + s.dateLabel.replace(/ 2026$/, '') + ')', 100 * A.sesAtt[id] / m4, A.sesAtt[id] + ' att.'); const r = c4.lastChild; r.style.cursor = 'pointer'; r.addEventListener('click', () => lnCsoDrill(s.name, tn + ' \u00b7 CSOs at this session.', A.sesCso[id], (code) => { const e = LRN.cso[code][id]; return [1, e ? e.n : 0]; })); });
     if (lnCoh !== 'All') { const c5 = lnCard('Compare with the other cohorts'); c5.appendChild(el$('p', 'ln-note', 'Share of each cohort\u2019s CSOs reached by at least one session.')); cl.forEach((k) => { const X = cohAgg(k); lnBar(c5, k + (k === lnCoh ? ' (selected)' : ''), 100 * X.reached.length / X.total, pctT(X.reached.length, X.total) + ' \u00b7 ' + X.reached.length + ' of ' + X.total, k !== lnCoh); }); }
     const c6 = lnCard('Not yet reached'); const nr = A.dirs.map((d) => d.code).filter((k) => !A.per[k]); const rw = el$('div', 'ln-bar'); rw.style.gridTemplateColumns = '1fr auto'; rw.appendChild(el$('span', null, nr.length + ' CSOs of ' + (lnCoh === 'All' ? 'all cohorts' : 'this cohort') + ' have not attended any session yet.'));
@@ -2262,7 +2269,7 @@ window.__griXlsx=function(sheets,fname){
     sec.push({ h: 'Engagement by team', head: ['Team', 'CSOs reached', 'Share of cohort', 'Attendances'], widths: [3200, 2000, 2200, 2238], sz: 20, rows: LRN.teams.map((t) => [tn1(t), String(A.teams[t].c.length), pctT(A.teams[t].c.length, A.total), String(A.teams[t].a)]) });
     const mx = Math.max.apply(null, Object.keys(A.rep).map(Number).concat([1])), dr = []; for (let k = 1; k <= mx; k++) dr.push([k + ' session' + (k === 1 ? '' : 's'), String(A.rep[k] || 0)]);
     sec.push({ h: 'How many sessions each CSO attended', head: ['Sessions attended', 'Number of CSOs'], widths: [6000, 3638], sz: 20, rows: dr });
-    sec.push({ h: 'Sessions this cohort attended most', head: ['Session', 'Team', 'Date', 'Attendances'], widths: [4600, 1800, 1700, 1538], sz: 18, rows: A.top.map((id) => [A.sb[id].name, tn1(A.sb[id].team), A.sb[id].dateLabel, String(A.sesAtt[id])]) });
+    sec.push({ h: 'Sessions, most attended first', head: ['Session', 'Team', 'Date', 'Attendances', 'CSOs'], widths: [4000, 1500, 1500, 1500, 1138], sz: 18, rows: A.top.map((id) => [A.sb[id].name, tn1(A.sb[id].team), A.sb[id].dateLabel, String(A.sesAtt[id]), String(A.sesCso[id].length)]) });
     sec.push({ h: 'Comparison of cohorts', head: ['Cohort', 'CSOs', 'Reached', 'Share reached', 'Attendances', 'Avg time online', 'Engagement'], widths: [1500, 900, 1100, 1400, 1500, 1700, 1538], sz: 18,
       rows: cl.concat(['All']).map((k) => { const X = cohAgg(k); return [k === 'All' ? 'All cohorts' : k, String(X.total), String(X.reached.length), pctT(X.reached.length, X.total), String(X.att), X.avgMin == null ? '\u2014' : Math.round(X.avgMin) + ' min', X.eng == null ? '\u2014' : Math.round(X.eng) + '%']; }) });
     sec.push({ h: 'Share of each cohort reached, by team', head: ['Cohort'].concat(LRN.teams.map(tn1)), widths: [1700].concat(LRN.teams.map(() => Math.floor(7938 / LRN.teams.length))), sz: 18, rows: cl.concat(['All']).map((k) => { const X = cohAgg(k); return [k === 'All' ? 'All cohorts' : k].concat(LRN.teams.map((t) => pctT(X.teams[t].c.length, X.total) + ' (' + X.teams[t].a + ' att.)')); }) });
