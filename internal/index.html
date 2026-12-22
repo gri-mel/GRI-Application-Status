@@ -89,6 +89,29 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-pn .btn:hover { background: var(--b2); }
 .c6-pn .cmt .note { color: var(--color-fg-muted); }
 
+
+.c6-pn .eg-card{border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.c6-pn .eg-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.c6-pn .eg-tile{background:var(--b5);color:#0b2545;border-left:4px solid var(--b2);border-radius:8px;padding:8px 10px}
+.c6-pn .eg-tile b{display:block;font-size:1.15rem}.c6-pn .eg-tile span{opacity:.75;font-size:.75rem}
+.c6-pn .eg-fb{border:1px solid var(--color-border-line);border-radius:10px}
+.c6-pn .eg-fb>summary{list-style:none;cursor:pointer;padding:9px 12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.c6-pn .eg-fb>summary::-webkit-details-marker{display:none}
+.c6-pn .eg-fb .eg-chev{width:9px;height:9px;border-right:2px solid var(--b1);border-bottom:2px solid var(--b1);transform:rotate(45deg);transition:transform .15s;margin:0 4px 4px 0;flex:none}
+.c6-pn .eg-fb[open] .eg-chev{transform:rotate(-135deg);margin-bottom:-2px}
+.c6-pn .eg-fb>summary:focus-visible{outline:2px solid var(--b1);outline-offset:2px}
+.c6-pn .eg-body{padding:0 12px 10px;border-top:1px solid var(--color-border-line);display:flex;flex-direction:column;gap:6px}
+.c6-pn .eg-rate{display:flex;gap:12px;align-items:center;background:var(--b5);color:#0b2545;border-radius:10px;padding:10px 12px;margin-top:8px}
+.c6-pn .eg-big{font-size:2rem;font-weight:700;color:var(--b1)}.c6-pn .eg-big small{font-size:1rem;opacity:.6}
+.c6-pn .eg-stars{color:#e0a800;font-size:1.2rem;letter-spacing:2px}
+.c6-pn .eg-ir{display:grid;grid-template-columns:1.1fr 64px 1.2fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--color-border-line)}
+.c6-pn .eg-ir:last-of-type{border-bottom:0}
+.c6-pn .eg-dots{display:flex;gap:4px}.c6-pn .eg-dots i{width:14px;height:14px;border-radius:50%;background:var(--b5);border:1px solid var(--b2)}.c6-pn .eg-dots i.on{background:var(--b2)}
+.c6-pn .eg-iv b{display:block}.c6-pn .eg-iv span{display:block}.c6-pn .eg-iv span,.c6-pn .eg-muted{color:var(--color-fg-muted);font-size:.75rem}
+.c6-pn .eg-hi{color:var(--color-fg-muted)}
+.c6-pn .eg-cm{border-left:4px solid var(--b2);background:var(--b5);color:#0b2545;border-radius:8px;padding:8px 10px;margin-top:4px}
+.c6-pn .eg-cm .q{font-size:.75rem;opacity:.75;margin-bottom:3px}
+.c6-pn .eg-resp{font-weight:600;margin-top:6px}
 .c6-forms summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .c6-forms summary::-webkit-details-marker{display:none}
 .c6-fh{font-size:var(--cds-font-size-h2,1.15rem);font-weight:600;color:var(--b1)}
@@ -1639,6 +1662,56 @@ window.__griVisitReport=function(m){
   const dirAll = (open) => { dirClosed.clear(); document.querySelectorAll('#dir-out details').forEach((d) => { d.open = open; }); if (!open) document.querySelectorAll('#dir-out details').forEach((d) => dirClosed.add(d.dataset.k)); };
   document.getElementById('dir-exp').addEventListener('click', () => dirAll(true));
   document.getElementById('dir-col').addEventListener('click', () => dirAll(false));
+
+  // ---------- Engagement data block (directory panel) ----------
+  let ENGD = null;
+  const fmtMin = (m) => { const h = Math.floor(m / 60), r = m % 60; return h ? h + ' h ' + (r ? r + ' min' : '') : r + ' min'; };
+  const bi = (o) => (o && o.hi && o.hi !== o.en) ? o.en + ' · ' + o.hi : (o ? o.en : '');
+  const engBlock = (code) => {
+    if (!ENGD || !ENGD.cso || !ENGD.cso[code]) return;
+    dpanel.appendChild(sec('Engagement data'));
+    dpanel.appendChild(el$('span', 'lab', 'MEL')).style.alignSelf = 'flex-start';
+    ENGD.sessions.forEach((S) => {
+      const e = ENGD.cso[code][S.id]; if (!e) return;
+      const card = el$('div', 'eg-card');
+      const hd = el$('div'); hd.appendChild(el$('div', null, S.name)).style.fontWeight = '600';
+      hd.appendChild(el$('div', 'eg-muted', 'MEL online session · ' + S.date)); card.appendChild(hd);
+      const tl = el$('div', 'eg-tiles');
+      const tile = (v, l) => { const t = el$('div', 'eg-tile'); t.appendChild(el$('b', null, v)); t.appendChild(el$('span', null, l)); tl.appendChild(t); };
+      tile(String(e.joined), e.joined === 1 ? 'person joined' : 'people joined');
+      if (e.joined === 1) tile(fmtMin(e.minutes[0]), 'time online');
+      else { tile(fmtMin(Math.max.apply(null, e.minutes)), 'longest time online'); tile(fmtMin(Math.min.apply(null, e.minutes)), 'shortest time online'); }
+      card.appendChild(tl);
+      if (!e.eval) { card.appendChild(el$('div', 'eg-muted', 'No evaluation response from this CSO for this session. · इस सत्र के लिए इस संस्था का कोई मूल्यांकन उत्तर नहीं मिला।')); dpanel.appendChild(card); return; }
+      const n = e.eval.length;
+      const fb = el$('details', 'eg-fb');
+      const sm = el$('summary'); sm.appendChild(el$('span', null, 'Session feedback from this CSO · सत्र पर संस्था की प्रतिक्रिया')); sm.appendChild(el$('span', 'eg-chev')); fb.appendChild(sm);
+      const body = el$('div', 'eg-body');
+      e.eval.forEach((R, ri) => {
+        if (n > 1) body.appendChild(el$('div', 'eg-resp', 'Response ' + (ri + 1) + ' of ' + n));
+        const rt = el$('div', 'eg-rate');
+        const big = el$('div', 'eg-big', String(R.rating)); big.appendChild(el$('small', null, '/5')); rt.appendChild(big);
+        const rr = el$('div'); rr.appendChild(el$('div', 'eg-stars', '★'.repeat(R.rating) + '☆'.repeat(5 - R.rating)));
+        rr.appendChild(el$('div', 'eg-muted', 'Session rating by this CSO · all respondents average ' + S.avgRating + ' (' + S.respondents + ' responses)')); rt.appendChild(rr); body.appendChild(rt);
+        S.qs.forEach((q) => {
+          const idx = R.a[q.k]; if (idx == null) return;
+          const row = el$('div', 'eg-ir'); row.appendChild(el$('div', null, q.label.en + ' / ' + q.label.hi));
+          const dots = el$('div', 'eg-dots'); q.levels.forEach((_, k) => dots.appendChild(el$('i', k <= idx ? 'on' : ''))); row.appendChild(dots);
+          const iv = el$('div', 'eg-iv'); iv.appendChild(el$('b', null, bi(q.levels[idx])));
+          const same = q.counts.slice(idx).reduce((a, b) => a + b, 0);
+          iv.appendChild(el$('span', null, same + ' of ' + S.respondents + ' respondents gave this or higher')); iv.appendChild(el$('span', null, same + ' / ' + S.respondents + ' उत्तरदाताओं ने यह या इससे उच्च स्तर चुना')); row.appendChild(iv); body.appendChild(row);
+        });
+        [['useful', S.q_useful], ['improve', S.q_improve]].forEach((p) => {
+          const t = R.c[p[0]]; if (!t) return;
+          const c = el$('div', 'eg-cm'); c.appendChild(el$('div', 'q', p[1].en + ' / ' + p[1].hi));
+          const tx = el$('div', null, t); tx.style.whiteSpace = 'pre-wrap'; c.appendChild(tx); body.appendChild(c);
+        });
+      });
+      body.appendChild(el$('div', 'eg-muted', 'Based on ' + n + ' evaluation response' + (n === 1 ? '' : 's') + ' from this CSO; all respondents: ' + S.respondents + '. Where a respondent ticked two options, the higher one is used.'));
+      fb.appendChild(body); card.appendChild(fb); dpanel.appendChild(card);
+    });
+  };
+  window.__griEngInit = (o) => { if (o && Array.isArray(o.sessions)) ENGD = o; };
   const dirClose = () => { dov.hidden = true; };
   const dirOpen = (code) => {
     const d = DIR.find((x) => x.code === code); if (!d) return;
@@ -1658,6 +1731,7 @@ window.__griVisitReport=function(m){
     if (d.themes.length) { dpanel.appendChild(sec('Thematic areas')); const b = el$('div', 'blk'); d.themes.forEach((c) => b.appendChild(pill(c, 'var(--b5)'))); dpanel.appendChild(b); }
     kvBlock('Registrations', [['Type of registration', d.regtype], ['FCRA', st(d.fcra)], ['12-A', st(d.a12)], ['80-G', st(d.g80)], ['CSR registration', d.csr ? 'Registered' : ''], ['PWAC or MRC', d.pwac]]);
     kvBlock('Contact', [['Email', d.email]]);
+    engBlock(d.code);
     dov.hidden = false;
   };
   dov.addEventListener('click', (e) => { if (e.target === dov) dirClose(); });
@@ -1737,6 +1811,7 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     dash.start(j.rows,j.visits||[]);
     try{var r2=await fetch('directory.enc.json?'+Date.now(),{cache:'no-store'});if(r2.ok){var d2=await r2.json();var k2=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d2.salt),iterations:d2.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p2=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d2.iv)},k2,b64(d2.ct));var J2=JSON.parse(new TextDecoder().decode(p2));if(window.__griDirInit)window.__griDirInit(J2.cso)}}catch(x2){}
     try{var r3=await fetch('tracker.enc.json?'+Date.now(),{cache:'no-store'});if(r3.ok){var d3=await r3.json();var k3=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d3.salt),iterations:d3.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p3=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d3.iv)},k3,b64(d3.ct));if(window.__griTrkInit)window.__griTrkInit(JSON.parse(new TextDecoder().decode(p3)))}}catch(x3){console.error("TRK",x3.message)}
+    try{var r4=await fetch('engagement.enc.json?'+Date.now(),{cache:'no-store'});if(r4.ok){var d4=await r4.json();var k4=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d4.salt),iterations:d4.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p4=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d4.iv)},k4,b64(d4.ct));if(window.__griEngInit)window.__griEngInit(JSON.parse(new TextDecoder().decode(p4)))}}catch(x4){console.error("ENG",x4.message)}
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
