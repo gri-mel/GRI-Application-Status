@@ -247,7 +247,7 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .lm-side{width:min(900px,96vw)!important}.lm-side .ln-tbl td,.lm-side .ln-tbl th{padding:5px 5px;font-size:.76rem}
 
 .lm-land{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;min-height:calc(100vh - 230px)}
-.lm-lc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px;border:2px solid var(--color-border-line);border-radius:16px;background:var(--color-panel);min-height:300px}
+.lm-lc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:48px 32px 32px;border:2px solid var(--color-border-line);border-radius:16px;background:var(--color-panel);min-height:300px}
 .lm-lc:hover{border-color:var(--b2);background:rgba(58,125,214,.06)}.lm-lc:focus-visible{outline:3px solid var(--b3);outline-offset:3px}
 .lm-lt{font-family:var(--font-anthropic-serif);font-size:2rem;color:var(--b1)}.lm-ld{font-size:1rem;color:var(--color-fg-muted);line-height:1.5;max-width:46ch}
 .lm-lfs{display:flex;flex-wrap:wrap;gap:12px}.lm-lf{background:rgba(58,125,214,.08);border-radius:10px;padding:8px 14px;font-size:.8rem;color:var(--color-fg-muted)}.lm-lf b{display:block;font-size:1.5rem;color:var(--b2);font-family:var(--font-anthropic-serif)}
@@ -561,7 +561,9 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
     <div id="dir-out"></div>
   </section>
   <section id="sec-learning" class="c6-stack" hidden>
-    <div class="c6-card">
+    <div id="ln-land" class="lm-land"></div>
+    <div id="ln-bar" class="c6-ctl" hidden></div>
+    <div class="c6-card" id="ln-teamctl" hidden>
       <h2>Learning sessions by team</h2>
       <p class="c6-note">Online learning sessions run by each GRI team. Pick a team to see all its sessions together, then open one session for the detail. CSOs are shown only where the match with the CSO directory is confident; other attendees are counted but not named.</p>
       <div class="c6-ctl" style="margin-top:8px"><span id="ln-teams" class="c6-seg" role="group" aria-label="Choose a team"></span></div>
@@ -936,7 +938,7 @@ window.__griXlsx=function(sheets,fname){
   // ---------- Helpers ----------
   const names = [];
   const D = (name, fn) => { names.push(name); dash.draw(name, fn); };
-  const refresh = () => names.forEach((n) => dash.draw(n));
+  const refresh = () => { names.forEach((n) => dash.draw(n)); if (window.__coLand) window.__coLand(); };
   const num = (v) => (v === '' || v == null || isNaN(+v)) ? null : +v;
   const pct = (v) => { const n = num(v); return n == null ? '' : (n * 100).toFixed(1) + '%'; };
   const ok = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : null; };
@@ -1942,7 +1944,9 @@ window.__griXlsx=function(sheets,fname){
   };
 
   // ---------- Learning sessions tab + directory block ----------
-  let LRN = null;
+  const landCards = (host, cards, go) => { host.replaceChildren(); cards.forEach((v) => { const b = el$('button', 'lm-lc'); b.type = 'button'; b.appendChild(el$('b', 'lm-lt', v.t)); b.appendChild(el$('span', 'lm-ld', v.d)); const f = el$('span', 'lm-lfs');
+    (v.f || []).forEach((x) => { const q = el$('span', 'lm-lf'); q.appendChild(el$('b', null, String(x[0]))); q.appendChild(document.createTextNode(x[1])); f.appendChild(q); }); b.appendChild(f); b.appendChild(el$('span', 'lm-lo', 'Open \u2192')); b.addEventListener('click', () => go(v.id)); host.appendChild(b); }); };
+  let LRN = null, lnMode = null, lnCoh = 'All', lnCohView = 'one', lnNbGrp = 'Need Based';
   const lnTab = document.getElementById('tab-learning');
   const lnOut = document.getElementById('ln-out'), lnTeams = document.getElementById('ln-teams'), lnViews = document.getElementById('ln-views'), lnSes = document.getElementById('ln-ses');
   let lnTeam = null, lnView = 'agg', lnSid = null;
@@ -1956,6 +1960,12 @@ window.__griXlsx=function(sheets,fname){
   const sesOf = (t) => LRN.sessions.filter((s) => s.team === t).sort((a, b) => a.no - b.no);
   const lnDraw = () => {
     if (!LRN) return;
+    const teamCard = document.getElementById('ln-teamctl'), landEl = document.getElementById('ln-land'), barEl = document.getElementById('ln-bar');
+    landEl.hidden = lnMode !== null; barEl.hidden = lnMode === null; teamCard.hidden = lnMode !== 'team';
+    if (lnMode === null) { lnOut.replaceChildren(); lnLand(); return; }
+    lnBarDraw();
+    if (lnMode === 'cohort') { lnOut.replaceChildren(); lnCohortPage(); return; }
+    if (lnMode === 'nb') { lnOut.replaceChildren(); lnNbPage(); return; }
     lnTeams.replaceChildren();
     LRN.teams.forEach((t) => { const b = el$('button', null, LRN.teamNames[t] || t); b.type = 'button'; b.setAttribute('aria-selected', String(t === lnTeam)); b.addEventListener('click', () => { lnTeam = t; lnSid = null; lnDraw(); }); lnTeams.appendChild(b); });
     lnViews.replaceChildren();
@@ -2147,6 +2157,131 @@ window.__griXlsx=function(sheets,fname){
     const S = sesOf(t), pick = only ? S.filter((s) => s.id === only) : S, sec = [];
     pick.forEach((s) => sessSections(s, 0).forEach((x, i) => { if (i === 0 && pick.length > 1) x.h = tn1(t) + ' · ' + x.h; sec.push(x); }));
     window.__griLearnReport({ title: only ? 'Learning session report · ' + tn1(t) : 'Learning sessions, session by session · ' + tn1(t), sub: only ? 'Session ' + pick[0].no + ' · ' + pick[0].name : pick.length + ' sessions', intro: only ? ['Comparisons are against the team average of sessions that have a full platform report.'] : [], sections: sec, file: 'GRI_learning_' + t + (only ? '_session_' + pick[0].no : '_all_sessions') });
+  };
+  // ---------- Learning: landing, By cohort, By Need Based ----------
+  const LN_TEAM_OF = { 'Communication': 'Comms', 'Financial Management': 'Finance', 'Fundraising': 'FR', 'MEL': 'MEL', 'Policies & Governance': 'Programs', 'Strategic Clarity': 'Programs' };
+  const lnCohortList = () => { const s = {}; (DIR || []).forEach((d) => { if (/^Cohort \d/.test(d.cohort)) s[d.cohort] = 1; }); return Object.keys(s).sort(); };
+  const lnMean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const cohAgg = (c) => {
+    const dirs = (DIR || []).filter((d) => /^Cohort \d/.test(d.cohort) && (c === 'All' || d.cohort === c));
+    const sb = {}; LRN.sessions.forEach((s) => { sb[s.id] = s; });
+    const teams = {}; LRN.teams.forEach((t) => { teams[t] = { c: [], a: 0, per: {} }; });
+    const reached = [], per = {}, sesAtt = {}, sesCso = {}; let att = 0; const mins = [], eng = [];
+    dirs.forEach((d) => { const m = LRN.cso[d.code]; if (!m) return; const ids = Object.keys(m).filter((i) => sb[i]); if (!ids.length) return; reached.push(d.code); let a = 0;
+      ids.forEach((i) => { const e = m[i], t = sb[i].team; a += e.n; e.m.forEach((x) => mins.push(x)); e.e.forEach((x) => eng.push(x)); sesAtt[i] = (sesAtt[i] || 0) + e.n; (sesCso[i] = sesCso[i] || []).push(d.code);
+        teams[t].a += e.n; if (teams[t].c.indexOf(d.code) < 0) teams[t].c.push(d.code); const p = teams[t].per[d.code] = teams[t].per[d.code] || [0, 0]; p[0]++; p[1] += e.n; });
+      per[d.code] = [ids.length, a]; att += a; });
+    const rep = {}; reached.forEach((k) => { rep[per[k][0]] = (rep[per[k][0]] || 0) + 1; });
+    return { dirs: dirs, total: dirs.length, reached: reached, per: per, att: att, avgMin: lnMean(mins), eng: lnMean(eng), teams: teams, sesAtt: sesAtt, sesCso: sesCso, sb: sb, rep: rep, back: reached.filter((k) => per[k][0] >= 2).length,
+      top: Object.keys(sesAtt).sort((a, b) => sesAtt[b] - sesAtt[a]).slice(0, 5) };
+  };
+  const nbAgg = (g) => {
+    const out = { learners: 0, orgs: {}, attL: 0, attO: {}, att: 0, teams: {}, rep: {} };
+    LMS.orgs.forEach((o) => o.L.forEach((l) => { if (l.co !== g) return; out.learners++; out.orgs[o.n] = 1;
+      if (!l.s.length) return; out.attL++; out.attO[o.n] = 1; out.att += l.s.length; out.rep[l.s.length] = (out.rep[l.s.length] || 0) + 1;
+      l.s.forEach((x) => { const t = LN_TEAM_OF[LMS.sessions[x].service] || LMS.sessions[x].service; const e = out.teams[t] = out.teams[t] || { o: {}, a: 0 }; e.o[o.n] = 1; e.a++; }); }));
+    out.nOrgs = Object.keys(out.orgs).length; out.nAttO = Object.keys(out.attO).length; return out;
+  };
+  const lnCsoDrill = (title, note, codes, stat) => {
+    const b = lmSide.body(); b.replaceChildren();
+    const hd = el$('div', 'lm-drh'); hd.appendChild(el$('h4', null, title)); const x = el$('button', 'lm-x', 'Close'); x.type = 'button'; x.addEventListener('click', () => lmSide.hide()); hd.appendChild(x); b.appendChild(hd);
+    if (note) b.appendChild(el$('div', 'lm-sub', note));
+    const rows = codes.map((c) => { const d = (DIR || []).find((y) => y.code === c) || {}; const s = stat(c) || [0, 0]; return { n: d.name || c, co: d.cohort || '', st: d.state || '', s: s[0], a: s[1] }; }).sort((p, q) => q.s - p.s || q.a - p.a || p.n.localeCompare(q.n));
+    const kp = el$('div', 'lm-kpis'); [[rows.length, 'CSOs'], [rows.reduce((t, r) => t + r.a, 0), 'Attendances']].forEach((v) => { const d = el$('div'); d.appendChild(el$('b', null, lmNf(v[0]))); d.appendChild(document.createTextNode(v[1])); kp.appendChild(d); }); b.appendChild(kp);
+    const sc = el$('div', 'c6-scroll'), t = el$('table', 'ln-tbl'), th = el$('tr'); ['CSO', 'Cohort', 'State', 'Sessions attended', 'Attendances'].forEach((h, i) => th.appendChild(el$('th', i > 2 ? 'n' : null, h))); t.appendChild(th);
+    rows.forEach((r) => { const tr = el$('tr'); [r.n, r.co, r.st, String(r.s), String(r.a)].forEach((v, i) => tr.appendChild(el$('td', i > 2 ? 'n' : null, v))); t.appendChild(tr); });
+    sc.appendChild(t); b.appendChild(sc); if (!rows.length) b.appendChild(el$('p', 'ln-note', 'No CSOs.')); lmSide.show(); lmSide.top();
+  };
+  const lnLand = () => {
+    const land = document.getElementById('ln-land'), A = cohAgg('All'); const nb = LMS ? nbAgg('Need Based') : null, lo = LMS ? nbAgg('LMS only') : null;
+    landCards(land, [
+      { id: 'team', t: 'By team', d: 'Sessions run by each GRI team: attendance, time online, engagement and feedback, session by session.', f: [[LRN.teams.length, 'teams'], [LRN.sessions.length, 'sessions'], [lmNf(LRN.sessions.reduce((a, s) => a + s.att, 0)), 'attendances']] },
+      { id: 'cohort', t: 'By cohort', d: 'How Cohorts 1 to 5 took part: which CSOs were reached, by which teams, and how often they came back.', f: [[A.reached.length, 'of ' + A.total + ' CSOs reached'], [lmNf(A.att), 'attendances'], [lnCohortList().length, 'cohorts']] },
+      { id: 'nb', t: 'By Need Based', d: 'How Need Based and LMS-only organisations took part, counted from LMS attendance.', f: nb ? [[nb.nAttO, 'Need Based organisations attended'], [lmNf(nb.att), 'attendances'], [lo.nAttO, 'LMS-only organisations attended']] : [['—', 'LMS data not loaded']] }
+    ], (id) => { lnMode = id; lnDraw(); window.scrollTo(0, 0); });
+  };
+  const lnBarDraw = () => {
+    const bar = document.getElementById('ln-bar'); bar.replaceChildren();
+    const back = el$('button', 'lm-back', '\u2190 Learning session analytics'); back.type = 'button'; back.addEventListener('click', () => { lnMode = null; lnDraw(); }); bar.appendChild(back);
+    const seg = el$('span', 'c6-seg'); [['team', 'By team'], ['cohort', 'By cohort'], ['nb', 'By Need Based']].forEach((v) => { const b = el$('button', null, v[1]); b.type = 'button'; b.setAttribute('aria-selected', String(lnMode === v[0])); b.addEventListener('click', () => { lnMode = v[0]; lnDraw(); }); seg.appendChild(b); }); bar.appendChild(seg);
+    if (lnMode !== 'team') { const rp = el$('span', 'c6-seg'); const b = el$('button', null, 'Download report (Word)'); b.type = 'button'; b.addEventListener('click', () => { try { if (lnMode === 'cohort') reportCohort(); else reportNb(); } catch (e) { b.textContent = 'Report not available'; } }); rp.appendChild(b); bar.appendChild(rp); }
+  };
+  const lnSeg = (host, opts, get, set) => { const s = el$('span', 'c6-seg'); opts.forEach((o) => { const b = el$('button', null, o[1]); b.type = 'button'; b.setAttribute('aria-selected', String(get() === o[0])); b.addEventListener('click', () => { set(o[0]); lnDraw(); }); s.appendChild(b); }); host.appendChild(s); return s; };
+  const lnCohortPage = () => {
+    const cl = lnCohortList(), A = cohAgg(lnCoh), tn = lnCoh === 'All' ? 'All cohorts' : lnCoh;
+    const cc = lnCard('Cohort view'); cc.appendChild(el$('p', 'ln-note', 'Pick a cohort to see how its CSOs took part in the learning sessions, or compare all cohorts. Click a bar or a cell to see the CSOs behind it. Only CSOs matched to the CSO directory are counted.'));
+    const r1 = el$('div', 'c6-ctl'); r1.style.marginTop = '8px'; lnSeg(r1, [['All', 'All cohorts']].concat(cl.map((c) => [c, c])), () => lnCoh, (v) => { lnCoh = v; }); cc.appendChild(r1);
+    const r2 = el$('div', 'c6-ctl'); lnSeg(r2, [['one', 'One cohort'], ['cmp', 'Compare cohorts']], () => lnCohView, (v) => { lnCohView = v; }); cc.appendChild(r2);
+    const pctT = (n, d) => d ? Math.round(100 * n / d) + '%' : '—';
+    if (lnCohView === 'cmp') {
+      const c = lnCard('Which teams reached which cohort'); c.appendChild(el$('p', 'ln-note', 'Each cell: share of the cohort\u2019s CSOs that attended at least one session of the team, and the number of attendances. Darker means more. Click a cell to see the CSOs.'));
+      const sc = el$('div', 'c6-scroll'), t = el$('table', 'ln-tbl'), th = el$('tr'); ['Cohort', 'CSOs in cohort', 'Reached by any session'].concat(LRN.teams.map(tn1)).forEach((h, i) => th.appendChild(el$('th', i ? 'n' : null, h))); t.appendChild(th);
+      cl.concat(['All']).forEach((k) => { const X = cohAgg(k), tr = el$('tr'); tr.appendChild(el$('td', null, k === 'All' ? 'All cohorts' : k)).style.fontWeight = '600'; tr.appendChild(el$('td', 'n', String(X.total)));
+        const cell = (n, den, a, ttl, codes, stat) => { const td = el$('td', 'n go'); const f = den ? n / den : 0; td.style.background = 'rgba(58,127,213,' + (0.12 + 0.75 * Math.min(1, f / 0.7)).toFixed(2) + ')'; td.style.color = f > 0.35 ? '#fff' : ''; td.style.cursor = 'pointer'; td.style.borderRadius = '6px'; td.appendChild(el$('b', null, pctT(n, den))); td.appendChild(el$('div', null, a == null ? n + ' CSOs' : a + ' att.')).style.fontSize = '.72rem'; td.addEventListener('click', () => lnCsoDrill(ttl, 'CSOs of ' + (k === 'All' ? 'all cohorts' : k) + '.', codes, stat)); tr.appendChild(td); };
+        cell(X.reached.length, X.total, null, (k === 'All' ? 'All cohorts' : k) + ' \u00b7 reached by any session', X.reached, (code) => X.per[code]);
+        LRN.teams.forEach((tm) => cell(X.teams[tm].c.length, X.total, X.teams[tm].a, (k === 'All' ? 'All cohorts' : k) + ' \u00b7 ' + tn1(tm), X.teams[tm].c, (code) => X.teams[tm].per[code])); t.appendChild(tr); });
+      sc.appendChild(t); c.appendChild(sc); return;
+    }
+    const tc = lnCard(tn + ' \u00b7 at a glance'), tl = el$('div', 'c6-tiles');
+    lnTileD(tl, String(A.total), 'CSOs in this cohort', 'from the CSO directory'); lnTileD(tl, String(A.reached.length), 'CSOs reached by a session', pctT(A.reached.length, A.total) + ' of the cohort'); lnTileD(tl, lmNf(A.att), 'Total attendances', 'people \u00d7 sessions');
+    lnTileD(tl, String(A.back), 'CSOs that came back', 'of ' + A.reached.length + ' reached (2+ sessions)'); lnTileD(tl, A.avgMin == null ? '\u2014' : Math.round(A.avgMin) + ' min', 'Average time online', 'per attendee'); lnTileD(tl, A.eng == null ? '\u2014' : Math.round(A.eng) + '%', 'Average engagement', 'platform score'); tc.appendChild(tl);
+    const c2 = lnCard('Engagement by team'); c2.appendChild(el$('p', 'ln-note', 'Which GRI teams reached this cohort, and how much. Click a bar to see the CSOs.'));
+    lmHBars(c2, null, null, LRN.teams.map((t) => ({ n: tn1(t), v: [A.teams[t].c.length, A.teams[t].a] })), ['CSOs reached (of ' + A.total + ')', 'Attendances'], [LC[0], LC[1]], (ri, si) => { const t = LRN.teams[ri]; lnCsoDrill(tn1(t) + ' \u00b7 ' + tn, (si ? 'Attendances' : 'CSOs reached') + ' for this team.', A.teams[t].c, (code) => A.teams[t].per[code]); });
+    const mx = Math.max.apply(null, Object.keys(A.rep).map(Number).concat([1])), cats = [], vals = []; for (let k = 1; k <= mx; k++) { cats.push(String(k)); vals.push(A.rep[k] || 0); }
+    const c3 = lnCard('How many sessions did each CSO attend?'); c3.appendChild(el$('p', 'ln-note', 'CSOs of this cohort by number of sessions attended. Click a bar.'));
+    lmCols(c3, null, null, cats, [{ n: 'CSOs', v: vals, c: LC[0] }], (ci) => lnCsoDrill(tn + ' \u00b7 attended ' + (ci + 1) + ' session' + (ci ? 's' : ''), null, A.reached.filter((k) => A.per[k][0] === ci + 1), (code) => A.per[code]));
+    const c4 = lnCard('Sessions this cohort attended most'); const m4 = A.top.length ? A.sesAtt[A.top[0]] : 1;
+    A.top.forEach((id) => { const s = A.sb[id]; lnBar(c4, tn1(s.team) + ' \u00b7 ' + s.name + ' (' + s.dateLabel.replace(/ 2026$/, '') + ')', 100 * A.sesAtt[id] / m4, A.sesAtt[id] + ' att.'); const r = c4.lastChild; r.style.cursor = 'pointer'; r.addEventListener('click', () => lnCsoDrill(s.name, tn + ' \u00b7 CSOs at this session.', A.sesCso[id], (code) => { const e = LRN.cso[code][id]; return [1, e ? e.n : 0]; })); });
+    if (lnCoh !== 'All') { const c5 = lnCard('Compare with the other cohorts'); c5.appendChild(el$('p', 'ln-note', 'Share of each cohort\u2019s CSOs reached by at least one session.')); cl.forEach((k) => { const X = cohAgg(k); lnBar(c5, k + (k === lnCoh ? ' (selected)' : ''), 100 * X.reached.length / X.total, pctT(X.reached.length, X.total) + ' \u00b7 ' + X.reached.length + ' of ' + X.total, k !== lnCoh); }); }
+    const c6 = lnCard('Not yet reached'); const nr = A.dirs.map((d) => d.code).filter((k) => !A.per[k]); const rw = el$('div', 'ln-bar'); rw.style.gridTemplateColumns = '1fr auto'; rw.appendChild(el$('span', null, nr.length + ' CSOs of ' + (lnCoh === 'All' ? 'all cohorts' : 'this cohort') + ' have not attended any session yet.'));
+    const bt = el$('button', 'c6-chip', 'Show the list'); bt.type = 'button'; bt.addEventListener('click', () => lnCsoDrill('Not yet reached \u00b7 ' + tn, 'No session attendance matched to these CSOs.', nr, () => [0, 0])); rw.appendChild(bt); c6.appendChild(rw);
+  };
+  const lnNbPage = () => {
+    if (!LMS) { lnCard('By Need Based').appendChild(el$('p', 'ln-note', 'The LMS data is not available yet.')); return; }
+    const g = lnNbGrp, N = nbAgg(g), pctT = (n, d) => d ? Math.round(100 * n / d) + '%' : '\u2014';
+    const cc = lnCard('Need Based and LMS only'); cc.appendChild(el$('p', 'ln-note', 'Counted from all LMS attendance, including people outside the CSO directory. Learners are never named. Pick a group; click a bar to see the organisations behind it.'));
+    const r1 = el$('div', 'c6-ctl'); r1.style.marginTop = '8px'; lnSeg(r1, [['Need Based', 'Need Based'], ['LMS only', 'LMS only']], () => lnNbGrp, (v) => { lnNbGrp = v; }); cc.appendChild(r1);
+    const dr = lmDrawer(); const tc = lnCard(g + ' \u00b7 at a glance'), tl = el$('div', 'c6-tiles'), one = N.rep[1] || 0;
+    lnTileD(tl, lmNf(N.learners), 'Registered on the LMS', N.nOrgs + ' organisations'); lnTileD(tl, lmNf(N.attL), 'Attended a live session', pctT(N.attL, N.learners) + ' of registered'); lnTileD(tl, String(N.nAttO), 'Organisations that attended', 'of ' + N.nOrgs + ' registered');
+    lnTileD(tl, lmNf(N.att), 'Total attendances', 'learner \u00d7 sessions'); lnTileD(tl, String(one), 'Attended only once', 'of ' + N.attL + ' who attended'); lnTileD(tl, String(N.attL - one), 'Came back (2+ sessions)', 'learners'); tc.appendChild(tl);
+    const teams = LRN.teams.filter((t) => N.teams[t]).concat(Object.keys(N.teams).filter((t) => LRN.teams.indexOf(t) < 0));
+    const c2 = lnCard('Attendance by team'); c2.appendChild(el$('p', 'ln-note', 'Organisations reached and attendances. Click a bar.'));
+    lmHBars(c2, null, null, teams.map((t) => ({ n: LRN.teamNames[t] || t, v: [Object.keys(N.teams[t].o).length, N.teams[t].a] })), ['Organisations reached (of ' + N.nAttO + ')', 'Attendances'], [LC[0], LC[1]], (ri) => { const t = teams[ri]; dr.open((LRN.teamNames[t] || t) + ' \u00b7 ' + g, (l) => l.co === g && l.s.some((x) => (LN_TEAM_OF[LMS.sessions[x].service] || LMS.sessions[x].service) === t), 'Learners of this group who attended a session of this team.'); });
+    const mx = Math.max.apply(null, Object.keys(N.rep).map(Number).concat([1])), cats = [], vals = []; for (let k = 1; k <= mx; k++) { cats.push(String(k)); vals.push(N.rep[k] || 0); }
+    const c3 = lnCard('How many sessions did each learner attend?'); c3.appendChild(el$('p', 'ln-note', 'Learners of this group by number of sessions attended. Click a bar.'));
+    lmCols(c3, null, null, cats, [{ n: 'Learners', v: vals, c: LC[0] }], (ci) => dr.open(g + ' \u00b7 attended ' + (ci + 1) + ' session' + (ci ? 's' : ''), (l) => l.co === g && l.s.length === ci + 1));
+    const c4 = lnCard('Organisations that attended'); const rw = el$('div', 'ln-bar'); rw.style.gridTemplateColumns = '1fr auto'; rw.appendChild(el$('span', null, N.nAttO + ' of ' + N.nOrgs + ' ' + g + ' organisations attended at least one live session.'));
+    const bt = el$('button', 'c6-chip', 'See the organisations'); bt.type = 'button'; bt.addEventListener('click', () => dr.open(g + ' \u00b7 organisations that attended', (l) => l.co === g && l.s.length > 0, 'Click an organisation to see its learners.')); rw.appendChild(bt); c4.appendChild(rw);
+    c4.appendChild(el$('p', 'ln-note', 'Counted from all LMS attendance, including people outside the CSO directory.')); c4.appendChild(dr.el);
+  };
+  const lnWordKv = (rows, notes) => ({ h: 'Headline figures', widths: [4200, 5438], kv: 1, sz: 20, rows: rows, notes: notes || [] });
+  const reportCohort = () => {
+    const cl = lnCohortList(), A = cohAgg(lnCoh), tn = lnCoh === 'All' ? 'All cohorts' : lnCoh, pctT = (n, d) => d ? Math.round(100 * n / d) + '%' : '\u2014', sec = [];
+    sec.push(lnWordKv([['CSOs in this cohort', String(A.total)], ['CSOs reached by a session', A.reached.length + ' (' + pctT(A.reached.length, A.total) + ')'], ['Total attendances', String(A.att)], ['CSOs that came back (2+ sessions)', A.back + ' of ' + A.reached.length],
+      ['Average time online per attendee', A.avgMin == null ? '\u2014' : Math.round(A.avgMin) + ' min'], ['Average engagement', A.eng == null ? '\u2014' : Math.round(A.eng) + '%']], ['Only CSOs matched to the CSO directory are counted. Attendances count people at sessions, so one CSO sending three people to one session counts as 3.']));
+    sec.push({ h: 'Engagement by team', head: ['Team', 'CSOs reached', 'Share of cohort', 'Attendances'], widths: [3200, 2000, 2200, 2238], sz: 20, rows: LRN.teams.map((t) => [tn1(t), String(A.teams[t].c.length), pctT(A.teams[t].c.length, A.total), String(A.teams[t].a)]) });
+    const mx = Math.max.apply(null, Object.keys(A.rep).map(Number).concat([1])), dr = []; for (let k = 1; k <= mx; k++) dr.push([k + ' session' + (k === 1 ? '' : 's'), String(A.rep[k] || 0)]);
+    sec.push({ h: 'How many sessions each CSO attended', head: ['Sessions attended', 'Number of CSOs'], widths: [6000, 3638], sz: 20, rows: dr });
+    sec.push({ h: 'Sessions this cohort attended most', head: ['Session', 'Team', 'Date', 'Attendances'], widths: [4600, 1800, 1700, 1538], sz: 18, rows: A.top.map((id) => [A.sb[id].name, tn1(A.sb[id].team), A.sb[id].dateLabel, String(A.sesAtt[id])]) });
+    sec.push({ h: 'Comparison of cohorts', head: ['Cohort', 'CSOs', 'Reached', 'Share reached', 'Attendances', 'Avg time online', 'Engagement'], widths: [1500, 900, 1100, 1400, 1500, 1700, 1538], sz: 18,
+      rows: cl.concat(['All']).map((k) => { const X = cohAgg(k); return [k === 'All' ? 'All cohorts' : k, String(X.total), String(X.reached.length), pctT(X.reached.length, X.total), String(X.att), X.avgMin == null ? '\u2014' : Math.round(X.avgMin) + ' min', X.eng == null ? '\u2014' : Math.round(X.eng) + '%']; }) });
+    sec.push({ h: 'Share of each cohort reached, by team', head: ['Cohort'].concat(LRN.teams.map(tn1)), widths: [1700].concat(LRN.teams.map(() => Math.floor(7938 / LRN.teams.length))), sz: 18, rows: cl.concat(['All']).map((k) => { const X = cohAgg(k); return [k === 'All' ? 'All cohorts' : k].concat(LRN.teams.map((t) => pctT(X.teams[t].c.length, X.total) + ' (' + X.teams[t].a + ' att.)')); }) });
+    const nr = A.dirs.map((d) => d.name).filter((n, i) => !A.per[A.dirs[i].code]).sort();
+    sec.push({ h: 'CSOs not yet reached', notes: [nr.length ? nr.length + ' CSOs: ' + nr.join('; ') + '.' : 'Every CSO of this cohort has attended at least one session.'] });
+    window.__griLearnReport({ title: 'Learning sessions report \u00b7 ' + tn, sub: 'By cohort \u00b7 ' + LRN.sessions.length + ' sessions' + (LRN.updated ? ' \u00b7 data updated ' + LRN.updated : ''), sections: sec, file: 'GRI_learning_cohort_' + lnCoh.replace(/\s+/g, '_') });
+  };
+  const reportNb = () => {
+    const g = lnNbGrp, N = nbAgg(g), pctT = (n, d) => d ? Math.round(100 * n / d) + '%' : '\u2014', one = N.rep[1] || 0, sec = [];
+    sec.push(lnWordKv([['Registered on the LMS', N.learners + ' learners from ' + N.nOrgs + ' organisations'], ['Attended a live session', N.attL + ' learners (' + pctT(N.attL, N.learners) + ' of registered)'], ['Organisations that attended', N.nAttO + ' of ' + N.nOrgs], ['Total attendances', String(N.att)], ['Attended only once', one + ' of ' + N.attL], ['Came back (2+ sessions)', String(N.attL - one)]],
+      ['Counted from all LMS attendance, including people outside the CSO directory. Learners are not named.']));
+    const teams = LRN.teams.filter((t) => N.teams[t]);
+    sec.push({ h: 'Attendance by team', head: ['Team', 'Organisations reached', 'Attendances'], widths: [4000, 3000, 2638], sz: 20, rows: teams.map((t) => [tn1(t), String(Object.keys(N.teams[t].o).length), String(N.teams[t].a)]) });
+    const mx = Math.max.apply(null, Object.keys(N.rep).map(Number).concat([1])), dr = []; for (let k = 1; k <= mx; k++) dr.push([k + ' session' + (k === 1 ? '' : 's'), String(N.rep[k] || 0)]);
+    sec.push({ h: 'How many sessions each learner attended', head: ['Sessions attended', 'Learners'], widths: [6000, 3638], sz: 20, rows: dr });
+    const other = nbAgg(g === 'Need Based' ? 'LMS only' : 'Need Based');
+    sec.push({ h: 'Need Based and LMS only side by side', head: ['Group', 'Registered learners', 'Organisations', 'Learners who attended', 'Organisations that attended', 'Attendances'], widths: [1700, 1600, 1500, 1700, 1700, 1438], sz: 18,
+      rows: [['Need Based', nbAgg('Need Based')], ['LMS only', nbAgg('LMS only')]].map((x) => [x[0], String(x[1].learners), String(x[1].nOrgs), String(x[1].attL), String(x[1].nAttO), String(x[1].att)]) });
+    window.__griLearnReport({ title: 'Learning sessions report \u00b7 ' + g, sub: 'By Need Based \u00b7 counted from LMS attendance' + (LMS.updated ? ' \u00b7 data updated ' + LMS.updated : ''), sections: sec, file: 'GRI_learning_' + g.replace(/\s+/g, '_') });
   };
   lnSes.addEventListener('change', () => { lnSid = lnSes.value; lnDraw(); });
   window.__griLrnInit = (o) => {
@@ -2461,11 +2596,10 @@ window.__griXlsx=function(sheets,fname){
     if (!LMS) return; lmSide.hide(); const head = document.getElementById('lm-head');
     if (!lmView) {
       head.hidden = true; lmOut.replaceChildren(); const g = el$('div', 'lm-land'); lmOut.appendChild(g);
-      const fig = (n, l) => { const s = el$('span', 'lm-lf'); s.appendChild(el$('b', null, n)); s.appendChild(document.createTextNode(l)); return s; };
       const eh = (k) => { const x = LMS.enrHead.find((r) => r.k.indexOf(k) === 0); return x ? x.v : null; };
-      [['overall', 'Overall', 'Learners, organisations, live sessions, devices, map and the Need Based and LMS only list', [fig(lmNf(LMS.glance[0].value), 'learners'), fig(lmNf(LMS.glance[1].value), 'organisations'), fig(lmNf(LMS.glance[4].value), 'live sessions')]],
-       ['enrol', 'Enrolment Summary', 'Course enrolment and completion, learners by number of courses, course-wise table', [fig(lmNf(eh('Total course enrolments')), 'enrolments'), fig(lmNf(eh('Learners enrolled')), 'learners enrolled'), fig(lmPc(eh('Avg completion'), 1), 'average completion')]]].forEach((v) => {
-        const b = el$('button', 'lm-lc'); b.type = 'button'; b.appendChild(el$('b', 'lm-lt', v[1])); b.appendChild(el$('span', 'lm-ld', v[2])); const f = el$('span', 'lm-lfs'); v[3].forEach((x) => f.appendChild(x)); b.appendChild(f); b.appendChild(el$('span', 'lm-lo', 'Open \u2192')); b.addEventListener('click', () => { lmView = v[0]; lmDraw(); window.scrollTo(0, 0); }); g.appendChild(b); });
+      landCards(g, [{ id: 'overall', t: 'Overall', d: 'Learners, organisations, live sessions, devices, map and the Need Based and LMS only list', f: [[lmNf(LMS.glance[0].value), 'learners'], [lmNf(LMS.glance[1].value), 'organisations'], [lmNf(LMS.glance[4].value), 'live sessions']] },
+        { id: 'enrol', t: 'Enrolment Summary', d: 'Course enrolment and completion, learners by number of courses, course-wise table', f: [[lmNf(eh('Total course enrolments')), 'enrolments'], [lmNf(eh('Learners enrolled')), 'learners enrolled'], [lmPc(eh('Avg completion'), 1), 'average completion']] }],
+        (id) => { lmView = id; lmDraw(); window.scrollTo(0, 0); });
       return;
     }
     head.hidden = false; document.getElementById('lm-back').onclick = () => { lmView = null; lmDraw(); };
@@ -2476,7 +2610,7 @@ window.__griXlsx=function(sheets,fname){
     [['Download Excel', lmExcel], ['Download Word report', lmWord]].forEach((x) => { const b = el$('button', null, x[0]); b.type = 'button'; b.addEventListener('click', x[1]); dl.appendChild(b); });
     lmOut.replaceChildren(); if (lmView === 'overall') lmOverall(); else lmEnrol();
   };
-  window.__griLmsInit = (o) => { LMS = o; lmTab.hidden = false; lmDraw(); if (typeof dirDraw === 'function') { try { dirDraw(); } catch (e) { /* directory not open */ } } };
+  window.__griLmsInit = (o) => { LMS = o; lmTab.hidden = false; lmDraw(); try { if (LRN && lnMode === null) lnDraw(); } catch (e) { /* learning not ready */ } if (typeof dirDraw === 'function') { try { dirDraw(); } catch (e) { /* directory not open */ } } };
 
   // ---------- Tabs ----------
   const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], directory: ['tab-directory', 'sec-directory'], learning: ['tab-learning', 'sec-learning'], lms: ['tab-lms', 'sec-lms'], cohort: ['tab-cohort', 'sec-cohort'] };
@@ -2487,12 +2621,16 @@ window.__griXlsx=function(sheets,fname){
     const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits' || k === 'directory' || k === 'learning' || k === 'lms' || k === 'cohort');
     dash.setLink(k);
     refresh();
+    if (window.__coLand) window.__coLand();
   };
   // Cohort selection process: landing with two cards (Master dashboard, Backend 360 dashboard)
   (() => {
     const land = document.getElementById('co-land');
-    [['master', 'Master dashboard', 'Selection status of the organisations: decision tracker, organisations by state, scores and the selection list.'], ['backend', 'Backend 360 dashboard', 'The 360 review behind each organisation: scores by area, comments and the detail used for the selection decision.']].forEach((v) => {
-      const b = el$('button', 'lm-lc'); b.type = 'button'; b.appendChild(el$('b', 'lm-lt', v[1])); b.appendChild(el$('span', 'lm-ld', v[2])); b.appendChild(el$('span', 'lm-lo', 'Open \u2192')); b.addEventListener('click', () => { show(v[0]); window.scrollTo(0, 0); }); land.appendChild(b); });
+    const coFig = (n) => { const e = document.querySelector('[data-draw="' + n + '"]'); return e ? e.textContent : '\u2014'; };
+    window.__coLand = () => { if (document.getElementById('sec-cohort').hidden) return; landCards(land, [
+      { id: 'master', t: 'Master dashboard', d: 'Selection status of the organisations: decision tracker, organisations by state, scores and the selection list.', f: [[coFig('t_total'), 'organisations'], [coFig('t_sel'), 'selected'], [coFig('b_avg'), 'average 360 score']] },
+      { id: 'backend', t: 'Backend 360 dashboard', d: 'The 360 review behind each organisation: scores by area, comments and the detail used for the selection decision.', f: [[coFig('t_app'), 'applications received'], [coFig('b_all'), 'with all 3 assessments in'], [coFig('t_rev'), 'with all 3 reviews completed']] }],
+      (id) => { show(id); window.scrollTo(0, 0); }); };
     ['sec-master', 'sec-backend'].forEach((sid) => { const sc = document.getElementById(sid); const bar = el$('div', 'c6-ctl'); const back = el$('button', 'lm-back', '\u2190 Cohort selection process'); back.type = 'button'; back.addEventListener('click', () => show('cohort')); bar.appendChild(back);
       const seg = el$('span', 'c6-seg'); [['master', 'Master dashboard'], ['backend', 'Backend 360 dashboard']].forEach((v) => { const x = el$('button', null, v[1]); x.type = 'button'; x.setAttribute('aria-selected', String(('sec-' + v[0]) === sid)); x.addEventListener('click', () => show(v[0])); seg.appendChild(x); }); bar.appendChild(seg); sc.insertBefore(bar, sc.firstChild); });
     document.getElementById('tab-cohort').addEventListener('click', () => show('cohort'));
@@ -2500,7 +2638,7 @@ window.__griXlsx=function(sheets,fname){
   document.getElementById('tab-master').addEventListener('click', () => show('master'));
   document.getElementById('tab-backend').addEventListener('click', () => show('backend'));
   dirTab.addEventListener('click', () => show('directory'));
-  lnTab.addEventListener('click', () => show('learning'));
+  lnTab.addEventListener('click', () => { lnMode = null; lnDraw(); show('learning'); });
   lmTab.addEventListener('click', () => { lmView = null; lmDraw(); show('lms'); });
   if (hasV) { const tv = document.getElementById('tab-visits'); tv.hidden = false; tv.addEventListener('click', () => show('visits')); }
 
