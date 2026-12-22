@@ -273,15 +273,17 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
     <div class="c6-cohort"><label for="f-cohort">Cohort</label><select class="dash-select" id="f-cohort" data-draw="f_cohort" aria-label="Filter by cohort"></select></div>
   </div>
   <div class="c6-tabs" role="tablist">
-    <button class="c6-tab" role="tab" id="tab-master" aria-selected="true">Master dashboard</button>
-    <button class="c6-tab" role="tab" id="tab-backend" aria-selected="false">Backend 360 dashboard</button>
+    <button class="c6-tab" role="tab" id="tab-cohort" aria-selected="true">Cohort selection process</button>
+    <button class="c6-tab" role="tab" id="tab-master" aria-selected="false" hidden>Master dashboard</button>
+    <button class="c6-tab" role="tab" id="tab-backend" aria-selected="false" hidden>Backend 360 dashboard</button>
     <button class="c6-tab" role="tab" id="tab-visits" aria-selected="false" hidden>Field visits</button>
     <button class="c6-tab" role="tab" id="tab-directory" aria-selected="false" hidden>CSO directory</button>
-    <button class="c6-tab" role="tab" id="tab-learning" aria-selected="false" hidden>Learning sessions</button>
+    <button class="c6-tab" role="tab" id="tab-learning" aria-selected="false" hidden>Learning session analytics</button>
     <button class="c6-tab" role="tab" id="tab-lms" aria-selected="false" hidden>LMS portal</button>
   </div>
 
 
+    <section id="sec-cohort" class="c6-stack" hidden><div id="co-land" class="lm-land"></div></section>
   <section id="sec-master" class="c6-stack">
     <div class="c6-tiles">
       <div class="c6-tile"><span class="n" data-draw="t_total">—</span><span class="l">Organisations</span></div>
@@ -2383,20 +2385,32 @@ window.__griXlsx=function(sheets,fname){
   window.__griLmsInit = (o) => { LMS = o; lmTab.hidden = false; lmDraw(); if (typeof dirDraw === 'function') { try { dirDraw(); } catch (e) { /* directory not open */ } } };
 
   // ---------- Tabs ----------
-  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], directory: ['tab-directory', 'sec-directory'], learning: ['tab-learning', 'sec-learning'], lms: ['tab-lms', 'sec-lms'] };
+  const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], directory: ['tab-directory', 'sec-directory'], learning: ['tab-learning', 'sec-learning'], lms: ['tab-lms', 'sec-lms'], cohort: ['tab-cohort', 'sec-cohort'] };
   const show = (k) => {
     for (const key in tabs) { const on = key === k; document.getElementById(tabs[key][0]).setAttribute('aria-selected', String(on)); document.getElementById(tabs[key][1]).hidden = !on; }
+    document.getElementById('tab-cohort').setAttribute('aria-selected', String(k === 'cohort' || k === 'master' || k === 'backend'));
     activeTab = k; closeCso(); lmSide.hide();
-    const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits' || k === 'directory' || k === 'learning' || k === 'lms');
+    const cf = document.querySelector('.c6-cohort'); if (cf) cf.hidden = (k === 'visits' || k === 'directory' || k === 'learning' || k === 'lms' || k === 'cohort');
     dash.setLink(k);
     refresh();
   };
+  // Cohort selection process: landing with two cards (Master dashboard, Backend 360 dashboard)
+  (() => {
+    const land = document.getElementById('co-land');
+    [['master', 'Master dashboard', 'Selection status of the organisations: decision tracker, organisations by state, scores and the selection list.'], ['backend', 'Backend 360 dashboard', 'The 360 review behind each organisation: scores by area, comments and the detail used for the selection decision.']].forEach((v) => {
+      const b = el$('button', 'lm-lc'); b.type = 'button'; b.appendChild(el$('b', 'lm-lt', v[1])); b.appendChild(el$('span', 'lm-ld', v[2])); b.appendChild(el$('span', 'lm-lo', 'Open \u2192')); b.addEventListener('click', () => { show(v[0]); window.scrollTo(0, 0); }); land.appendChild(b); });
+    ['sec-master', 'sec-backend'].forEach((sid) => { const sc = document.getElementById(sid); const bar = el$('div', 'c6-ctl'); const back = el$('button', 'lm-back', '\u2190 Cohort selection process'); back.type = 'button'; back.addEventListener('click', () => show('cohort')); bar.appendChild(back);
+      const seg = el$('span', 'c6-seg'); [['master', 'Master dashboard'], ['backend', 'Backend 360 dashboard']].forEach((v) => { const x = el$('button', null, v[1]); x.type = 'button'; x.setAttribute('aria-selected', String(('sec-' + v[0]) === sid)); x.addEventListener('click', () => show(v[0])); seg.appendChild(x); }); bar.appendChild(seg); sc.insertBefore(bar, sc.firstChild); });
+    document.getElementById('tab-cohort').addEventListener('click', () => show('cohort'));
+  })();
   document.getElementById('tab-master').addEventListener('click', () => show('master'));
   document.getElementById('tab-backend').addEventListener('click', () => show('backend'));
   dirTab.addEventListener('click', () => show('directory'));
   lnTab.addEventListener('click', () => show('learning'));
   lmTab.addEventListener('click', () => { lmView = null; lmDraw(); show('lms'); });
   if (hasV) { const tv = document.getElementById('tab-visits'); tv.hidden = false; tv.addEventListener('click', () => show('visits')); }
+
+  show('cohort');
 
   // Forms block: shared open/closed state, remembered in this browser
   (function () {
