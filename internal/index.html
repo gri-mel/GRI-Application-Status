@@ -589,6 +589,7 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
       <div class="c6-ctl" style="margin-top:8px">
         <label for="f-vcohort">Cohort</label><select class="dash-select" id="f-vcohort" data-draw="f_vcohort" aria-label="Filter visits by cohort"></select>
         <label for="f-vteam">GRI team member</label><select class="dash-select" id="f-vteam" data-draw="f_vteam" aria-label="Filter visits by team member"></select>
+        <label for="f-vtype">Report type</label><select class="dash-select" id="f-vtype" data-draw="f_vtype" aria-label="Filter visits by report type" hidden></select>
       </div>
     </div>
     <div class="c6-tiles">
@@ -1649,6 +1650,8 @@ window.__griXlsx=function(sheets,fname){
     const m = new Map((allRows() || []).map((r) => [String(r['CSO code']).toUpperCase(), r]));
     return (dash.visits() || []).map((v) => {
       const mr = v.code ? m.get(v.code) : null;
+      let dr = null; try { dr = (v.past && v.code && DIR) ? DIR.find((d) => d.code === v.code) : null; } catch (e) { dr = null; }
+      if (dr) v = Object.assign({}, v, { cohort: v.cohort || dr.cohort, state: v.state || dr.state });
       const code = mr ? mr['CSO code'] : (v.code || ('visit:' + v.id));
       const org = (mr && mr['Organisation']) || v.org || '';
       return Object.assign({}, v, { 'CSO code': code, 'Organisation': org || 'Not linked to a CSO', _label: v.code ? code : 'No code',
@@ -1656,29 +1659,36 @@ window.__griXlsx=function(sheets,fname){
     });
   };
   const hasConcern = (v) => v.concerns.some((c) => !/^none$/i.test(c));
-  let vCohort = '', vTeam = '', vQ = '';
-  const vF = () => { if (!hasV || !allRows()) return null; return vAll().filter((v) => (!vCohort || v._cohort === vCohort) && (!vTeam || v.observer === vTeam)); };
+  let vCohort = '', vTeam = '', vQ = '', vType = '';
+  const obs = (v) => String(v.observer || '').split('/').map((x) => x.trim()).filter(Boolean).map((x) => (x.toLowerCase() === 'ayush' ? 'Ayush Raj Singh' : x));
+  const vF = () => { if (!hasV || !allRows()) return null; return vAll().filter((v) => (!vCohort || v._cohort === vCohort) && (!vTeam || obs(v).includes(vTeam)) && (!vType || (vType === 'past' ? !!v.past : !v.past))); };
   D('f_vcohort', (sel) => {
     const vals = Array.from(new Set(vAll().map((v) => v._cohort))).sort();
     sel.replaceChildren(new Option('All cohorts', ''), ...vals.map((x) => new Option(x))); sel.value = vCohort;
     sel.onchange = () => { vCohort = sel.value; refresh(); };
   });
+  D('f_vtype', (sel) => {
+    const has = vAll().some((v) => v.past), lab = sel.previousElementSibling;
+    sel.hidden = !has; if (lab && lab.tagName === 'LABEL') lab.hidden = !has;
+    sel.replaceChildren(new Option('All reports', ''), new Option('Current visits', 'cur'), new Option('Past reports (pre Oct)', 'past')); sel.value = vType;
+    sel.onchange = () => { vType = sel.value; refresh(); };
+  });
   D('f_vteam', (sel) => {
-    const vals = Array.from(new Set(vAll().map((v) => v.observer).filter(Boolean))).sort();
+    const vals = Array.from(new Set(vAll().flatMap(obs))).sort();
     sel.replaceChildren(new Option('All team members', ''), ...vals.map((x) => new Option(x))); sel.value = vTeam;
     sel.onchange = () => { vTeam = sel.value; refresh(); };
   });
   const vtile = (name, fn) => D(name, (el) => { const a = vF(); el.textContent = a ? fn(a) : '—'; el.classList.remove('dash-skeleton'); });
   vtile('v_total', (a) => a.length);
   vtile('v_cso', (a) => new Set(a.filter((v) => v._linked).map((v) => v['CSO code'])).size);
-  vtile('v_team', (a) => new Set(a.map((v) => v.observer).filter(Boolean)).size);
+  vtile('v_team', (a) => new Set(a.flatMap(obs)).size);
   vtile('v_flag', (a) => cnt(a, hasConcern));
   vtile('v_unl', (a) => cnt(a, (v) => !v._linked));
   const vNote = (v) => v._date + (v.observer ? ' · ' + v.observer : '');
   const vbars = (name, keyFn, order, noteFn, skip) => D(name, (el) => {
     const a = vF(); if (!a) { el.replaceChildren(); return; }
     const m = new Map();
-    a.forEach((v) => { const ks = keyFn(v); (ks.length ? ks : (skip ? [] : ['Not recorded'])).forEach((k) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); }); });
+    a.forEach((v) => { const ks = keyFn(v); if (ks == null) return; (ks.length ? ks : (skip ? [] : ['Not recorded'])).forEach((k) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); }); });
     let rows = Array.from(m, ([L, vs]) => ({ L, C: vs.length, vs }));
     rows = order ? rows.sort((x, y) => (order.indexOf(x.L) + 99 * (order.indexOf(x.L) < 0)) - (order.indexOf(y.L) + 99 * (order.indexOf(y.L) < 0)) || y.C - x.C) : rows.sort((x, y) => y.C - x.C);
     hbar(el, rows, 'L', 'C', null, null, (row) => ({ title: row.L + ': ' + row.C + (row.C === 1 ? ' visit' : ' visits'), groups: [{ label: row.L, color: BASE, rows: row.vs, note: noteFn || vNote }] }));
@@ -1726,18 +1736,18 @@ window.__griXlsx=function(sheets,fname){
     bits.push('Map: svg-maps/india, CC BY 4.0.');
     if (note) note.textContent = bits.join(' ');
   });
-  vbars('ch_v_team', one('observer'), null, (v) => v._date);
-  vbars('ch_v_needs', (v) => v.needs);
-  vbars('ch_v_conc', (v) => v.concerns.filter((c) => !/^none$/i.test(c)), null, null, true);
-  vbars('ch_v_met', (v) => v.met);
+  vbars('ch_v_team', obs, null, (v) => v._date);
+  vbars('ch_v_needs', (v) => v.past ? null : v.needs); // past reports (different form) have no needs / concerns / people-met fields
+  vbars('ch_v_conc', (v) => v.past ? null : v.concerns.filter((c) => !/^none$/i.test(c)), null, null, true);
+  vbars('ch_v_met', (v) => v.past ? null : v.met);
   D('v_log', (tb) => {
     const a = vF(); if (!a) { tb.replaceChildren(); return; }
     const f = a.filter((v) => !vQ || (v['Organisation'] + ' ' + v.code + ' ' + v.observer).toLowerCase().includes(vQ));
     tb.replaceChildren(...f.map((v) => {
       const tr = mk(v);
       td(tr, v._date, { cls: 'cell' }); td(tr, v.observer); td(tr, v.code || '—', { cls: 'cell code' }); td(tr, v['Organisation']);
-      td(tr, v._cohort); td(tr, v._state || '—'); td(tr, v.place.join(', ')); td(tr, v.met.join(', '));
-      td(tr, !v._linked ? (v.code ? 'Code not found' : 'No CSO code') : hasConcern(v) ? 'Follow up' : 'None', { heat: !v._linked ? mix('--color-warn', 35) : hasConcern(v) ? mix('--color-bad', 35) : mix('--color-ok', 35), title: v.concerns.join(', ') });
+      td(tr, v._cohort); td(tr, v._state || '—'); td(tr, v.past ? 'Past report (pre Oct)' : v.place.join(', ')); td(tr, v.met.join(', '));
+      td(tr, !v._linked ? (v.code ? 'Code not found' : 'No CSO code') : v.past ? 'Not recorded' : hasConcern(v) ? 'Follow up' : 'None', { heat: !v._linked ? mix('--color-warn', 35) : hasConcern(v) ? mix('--color-bad', 35) : mix('--color-ok', 35), title: v.concerns.join(', ') });
       return tr;
     }));
   });
@@ -1746,6 +1756,12 @@ window.__griXlsx=function(sheets,fname){
   const visitFields = (v) => {
     const kv = [], txt = [];
     const row = (k, t) => { if (t) kv.push([k, t]); };
+    if (v.past) {
+      const q = (n) => { const x = (v.qa || []).find((y) => y[0] === n); return x ? x[2] : ''; };
+      row('Report type', 'Past report (pre Oct) \u00b7 Due Diligence form'); row('Report prepared by', v.pby); row('Report date', v.prd ? mkD(v.prd) : ''); row('Address', v.paddr); row('Active since', v.psince); row('CSO representative', q(5));
+      (v.qa || []).filter((y) => y[0] >= 9 && y[2]).forEach((y) => txt.push([y[0] + '. ' + y[1], y[2]]));
+      return { kv, txt };
+    }
     row('Where', v.place.join(', ')); row('Who was met', v.met.join(', '));
     row('CSO representative', [v.repname, v.repdes].filter(Boolean).join(', '));
     row('Findings shared with CSO', v.shared);

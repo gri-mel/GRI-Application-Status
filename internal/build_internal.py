@@ -1,4 +1,4 @@
-import sys, json, base64, os, argparse, datetime, secrets
+import re, sys, json, base64, os, argparse, datetime, secrets
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -107,6 +107,41 @@ def visits_from_xlsx(path, codes):
     out.sort(key=lambda v: v['date'], reverse=True)
     return out
 
+def past_from_xlsx(path):
+    """Past field-visit reports (pre Oct), one record per row of the 'Past field visits' sheet (built by parse_field_visit_pdfs.py)."""
+    wb = openpyxl.load_workbook(path, data_only=True)
+    ws = wb['Past field visits'] if 'Past field visits' in wb.sheetnames else wb.worksheets[0]
+    head = [str(c.value or '').strip() for c in ws[1]]
+    ix = {h: i for i, h in enumerate(head)}
+    def find(*starts):
+        for st in starts:
+            for h, i in ix.items():
+                if h.lower().startswith(st.lower()):
+                    return i
+        return None
+    C = {k: find(v) for k, v in {'file': 'Source file', 'obs': 'Observer', 'vd': 'Visit date', 'by': 'Report prepared by', 'rd': 'Report date', 'org': 'Organisation',
+         'code': 'CSO code', 'state': 'State', 'addr': 'Address', 'since': 'Active since'}.items()}
+    qcols = [(i, h) for h, i in ix.items() if re.match(r'^Q\d+\.', h)]
+    qcols.sort(key=lambda x: int(re.match(r'^Q(\d+)\.', x[1]).group(1)))
+    def iso(v):
+        return v.strftime('%Y-%m-%d') if hasattr(v, 'strftime') else str(v or '').strip()[:10]
+    out = []
+    for n, row in enumerate(ws.iter_rows(min_row=2, values_only=True), 1):
+        if all(v in (None, '') for v in row):
+            continue
+        g = lambda k: ' '.join(str(row[C[k]] if C[k] is not None and C[k] < len(row) and row[C[k]] is not None else '').split())
+        qa = []
+        for i, h in qcols:
+            q = re.sub(r'^Q\d+\.\s*', '', h); no = int(re.match(r'^Q(\d+)\.', h).group(1))
+            a = str(row[i] if i < len(row) and row[i] is not None else '').strip()
+            qa.append([no, q, a])
+        out.append({'id': 'P%02d' % n, 'past': True, 'date': iso(row[C['vd']]) if C['vd'] is not None else '', 'observer': g('obs'), 'code': g('code').upper(), 'org': g('org'),
+                    'cohort': '', 'state': g('state'), 'met': [], 'place': [], 'orient': '', 'open': '', 'comm': '', 'reach': '', 'records': '', 'needs': [], 'concerns': [],
+                    'rec': '', 'change': '', 'summary': '', 'repname': '', 'repdes': '', 'shared': '',
+                    'pby': g('by'), 'prd': iso(row[C['rd']]) if C['rd'] is not None else '', 'paddr': g('addr'), 'psince': g('since'), 'qa': qa})
+    out.sort(key=lambda v: v['date'], reverse=True)
+    return out
+
 def key(pw, salt):
     return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER).derive(pw.encode('utf8'))
 
@@ -132,7 +167,7 @@ def dec(doc, pw):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--xlsx', required=True); ap.add_argument('--out', required=True)
-    ap.add_argument('--visits-xlsx'); ap.add_argument('--codes-xlsx'); ap.add_argument('--existing'); ap.add_argument('--pass-env', default='INTERNAL_PASS')
+    ap.add_argument('--visits-xlsx'); ap.add_argument('--past-xlsx'); ap.add_argument('--codes-xlsx'); ap.add_argument('--existing'); ap.add_argument('--pass-env', default='INTERNAL_PASS')
     a = ap.parse_args()
     pw = os.environ[a.pass_env]
     rows = rows_from_xlsx(a.xlsx)
@@ -142,7 +177,7 @@ if __name__ == '__main__':
     if a.existing and os.path.exists(a.existing):
         try:
             old = dec(json.load(open(a.existing)), pw)
-            if old['rows'] == rows and (not a.visits_xlsx or old.get('visits') == visits):
+            if old['rows'] == rows and (not a.visits_xlsx or [v for v in old.get('visits', []) if not v.get('past')] == visits) and (not a.past_xlsx or [v for v in old.get('visits', []) if v.get('past')] == past_from_xlsx(a.past_xlsx)):
                 print('unchanged', len(rows), len(visits)); sys.exit(0)
         except Exception:
             pass
@@ -151,5 +186,13 @@ if __name__ == '__main__':
             visits = dec(json.load(open(a.existing)), pw).get('visits', [])
         except Exception:
             pass
+    # past field-visit reports (pre Oct): taken from --past-xlsx when given, otherwise kept as they were
+    oldpast = []
+    if a.existing and os.path.exists(a.existing):
+        try:
+            oldpast = [v for v in dec(json.load(open(a.existing)), pw).get('visits', []) if v.get('past')]
+        except Exception:
+            pass
+    visits = [v for v in visits if not v.get('past')] + (past_from_xlsx(a.past_xlsx) if a.past_xlsx else oldpast)
     json.dump(enc(rows, pw, visits), open(a.out, 'w'))
     print('changed', len(rows), len(visits))
