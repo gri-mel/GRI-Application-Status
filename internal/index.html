@@ -336,6 +336,18 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .dm-panel{background:var(--color-bg-subtle,#f5f8fc);border-radius:10px;padding:10px 14px;margin-top:8px;font-size:.78rem}
 .dm-panel .pl{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .dm-c{background:var(--color-panel,#fff);border:1px solid var(--color-border-line,#dbe6f4);border-radius:8px;padding:4px 10px;font:inherit;font-size:.74rem;cursor:pointer;color:inherit}.dm-c:hover:not(:disabled){border-color:#3a7fd5}.dm-c:disabled{cursor:default;opacity:.8}.dm-c small{color:var(--color-fg-muted)}
+.ln-pills{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 4px}
+.ln-pill{border:1.5px solid var(--color-border-line,#c6d4ea);background:var(--color-panel,#fff);border-radius:999px;padding:5px 14px;font:inherit;font-size:.78rem;cursor:pointer;color:inherit;display:inline-flex;align-items:center;gap:6px}
+.ln-pill[aria-pressed=true]{background:#e7f0fc;border-color:#1f4e8c;font-weight:700}.ln-pill[aria-pressed=false]{opacity:.55}.ln-pill.all[aria-pressed=true]{background:#1f4e8c;color:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.ln-key{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;padding:10px 14px;border:1px dashed var(--color-border-line,#b9c9e0);border-radius:10px;background:var(--color-bg-subtle,#f5f8fc);font-size:.76rem}
+.ln-key>b{flex:1 1 100%;color:#1f4e8c}.ln-key .k{display:inline-flex;align-items:center;gap:7px}.ln-key .sw{display:inline-block;width:22px;height:12px;border-radius:3px}.ln-key .sw.round{width:12px;border-radius:50%}
+.ln-key .tm{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-weight:600}
+.ln-trow{margin:8px 0;background:var(--color-bg-subtle,#f5f8fc);border-radius:10px;overflow:hidden}
+.ln-thead{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:10px 16px;cursor:pointer}.ln-thead:hover{background:#eaf1fb}.ln-thead:focus-visible{outline:2px solid #3a7fd5}
+.ln-thead h4{margin:0;flex:0 0 170px;font-size:.9rem;color:#1f4e8c;display:flex;align-items:center;gap:8px}.ln-thead .m{display:flex;gap:20px;flex:1;flex-wrap:wrap;font-size:.72rem;color:var(--color-fg-muted)}.ln-thead .m b{display:block;font-size:1rem;color:var(--color-fg)}.ln-thead .c{color:#3a7fd5;font-size:.78rem;white-space:nowrap}
+.ln-tsess{padding:4px 16px 12px;background:var(--color-panel,#fff)}
+.ln-key{margin-bottom:8px}.ln-key .tms{flex:1 1 100%;gap:6px 14px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--color-border-line,#dbe6f4)}
 </style>
 
 </head><body>
@@ -2124,7 +2136,10 @@ window.__griXlsx=function(sheets,fname){
     if (lnMode === 'cohort') { lnOut.replaceChildren(); lnCohortPage(); bcWrap(lnOut, 'c:' + lnCoh + lnCohView, true); return; }
     if (lnMode === 'nb') { lnOut.replaceChildren(); lnNbPage(); bcWrap(lnOut, 'nb:' + lnNbGrp, true); return; }
     lnTeams.replaceChildren();
+    { const ab = el$('button', null, 'All teams'); ab.type = 'button'; ab.style.fontWeight = '700'; ab.setAttribute('aria-selected', String(lnTeam === 'ALL')); ab.addEventListener('click', () => { lnTeam = 'ALL'; lnSid = null; lnDraw(); }); lnTeams.appendChild(ab); }
+    lnViews.style.display = lnTeam === 'ALL' ? 'none' : '';
     LRN.teams.forEach((t) => { const b = el$('button', null, LRN.teamNames[t] || t); b.type = 'button'; b.setAttribute('aria-selected', String(t === lnTeam)); b.addEventListener('click', () => { lnTeam = t; lnSid = null; lnDraw(); }); lnTeams.appendChild(b); });
+    if (lnTeam === 'ALL') { lnSes.hidden = true; document.getElementById('ln-dl').replaceChildren(); lnOut.replaceChildren(); lnAll(); bcWrap(lnOut, 'ALL', true); return; }
     lnViews.replaceChildren();
     [['agg', 'Team summary'], ['ses', 'Session detail']].forEach((v) => { const b = el$('button', null, v[1]); b.type = 'button'; b.setAttribute('aria-selected', String(lnView === v[0])); b.addEventListener('click', () => { lnView = v[0]; lnDraw(); }); lnViews.appendChild(b); });
     const S = sesOf(lnTeam);
@@ -2138,6 +2153,66 @@ window.__griXlsx=function(sheets,fname){
     if (!S.length) { lnCard('No sessions yet').appendChild(el$('p', 'ln-note', 'No sessions have been recorded for this team.')); return; }
     if (lnView === 'agg') lnAgg(S); else lnOne(S.find((s) => s.id === lnSid));
     bcWrap(lnOut, 't:' + lnTeam + lnView + (lnView === 'ses' ? lnSid : ''));
+  };
+  const lnAllVis = new Set(); const LN_PAL = ['#1f4e8c', '#d98e04', '#c8453c', '#8a63c9', '#2a8f7b', '#5a6b85'];
+  const lnAll = () => {
+    const teams = LRN.teams, colr = (t) => LN_PAL[teams.indexOf(t) % LN_PAL.length], tnm = (t) => LRN.teamNames[t] || t;
+    if (!lnAllVis.size) teams.forEach((t) => lnAllVis.add(t));
+    const sum = (a, f) => a.reduce((x, y) => x + f(y), 0), pc = (n, d) => d ? Math.round(100 * n / d) + '%' : '\u2014';
+    const eAvg = (a) => { const e = a.filter((x) => x.engPct != null); const n = sum(e, (x) => x.att); return n ? Math.round(sum(e, (x) => x.engPct * x.att) / n) + '%' : 'n/a'; };
+    const rate = (a) => { const R = a.filter((x) => x.reg && x.reg >= x.att); return R.length ? pc(sum(R, (x) => x.att), sum(R, (x) => x.reg)) : '\u2014'; };
+    const openS = (x) => { lnTeam = x.team; lnView = 'ses'; lnSid = x.id; lnDraw(); window.scrollTo(0, 0); };
+    // control card (stays in place)
+    const cc = lnCard('Teams shown'); cc.appendChild(el$('p', 'ln-note', 'Every session of every team in one place. Click a team to include it or leave it out. "All teams" switches everything back on.'));
+    const pr = el$('div', 'ln-pills'); cc.appendChild(pr);
+    const tl = el$('div', 'c6-tiles'); lnOut.appendChild(tl);
+    const c1 = lnCard('Sessions across teams \u00b7 timeline'), c2 = lnCard('Teams \u00b7 all sessions, team by team');
+    const draw = () => {
+      pr.replaceChildren(); const ab = el$('button', 'ln-pill all', 'All teams'); ab.type = 'button'; ab.setAttribute('aria-pressed', String(lnAllVis.size === teams.length)); ab.addEventListener('click', () => { teams.forEach((t) => lnAllVis.add(t)); draw(); }); pr.appendChild(ab);
+      teams.forEach((t) => { const b = el$('button', 'ln-pill'); b.type = 'button'; b.setAttribute('aria-pressed', String(lnAllVis.has(t))); const d = el$('i', 'dot'); d.style.background = colr(t); b.appendChild(d); b.appendChild(document.createTextNode(tnm(t))); b.addEventListener('click', () => { if (lnAllVis.has(t)) lnAllVis.delete(t); else lnAllVis.add(t); if (!lnAllVis.size) teams.forEach((x) => lnAllVis.add(x)); draw(); }); pr.appendChild(b); });
+      const A = LRN.sessions.filter((x) => lnAllVis.has(x.team)).sort((a, b) => a.date.localeCompare(b.date));
+      tl.replaceChildren(); lnTileD(tl, String(A.length), 'Sessions, across ' + new Set(A.map((x) => x.team)).size + ' team(s)'); lnTileD(tl, String(sum(A, (x) => x.reg || 0)), 'Registered (all sessions)'); lnTileD(tl, String(sum(A, (x) => x.att)), 'Attended (all sessions)'); lnTileD(tl, rate(A), 'Attendance rate'); lnTileD(tl, eAvg(A), 'Engagement rate (weighted by attendees)');
+      timeline(A); byTeam(A); };
+    const timeline = (A) => {
+      c1.replaceChildren(el$('h2', null, 'Sessions across teams \u00b7 timeline')); const wrap = el$('div'); wrap.style.position = 'relative'; c1.appendChild(wrap);
+      const W = 1000, L = 46, Rm = 34, T0 = 12, BH = 190, E0 = T0 + BH + 58, EH = 70, n = A.length;
+      const mxr = Math.max(20, Math.ceil(Math.max.apply(null, A.map((x) => x.reg || x.att).concat([1])) / 20) * 20), bw = Math.min(40, (W - L - Rm) / Math.max(1, n) * 0.6);
+      const x = (i) => L + (W - L - Rm) * (n === 1 ? 0.5 : i / (n - 1)), yb = (v) => T0 + BH * (1 - v / mxr), ye = (v) => E0 + EH * (1 - v / 100);
+      const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + (E0 + EH + 50), width: '100%', role: 'img', 'aria-label': 'Timeline of all sessions: attended and registered, with engagement rate' }); svg.style.display = 'block';
+      const tx = (a, t) => { const e = svgEl('text', a); e.textContent = t; svg.appendChild(e); };
+      [0, 0.5, 1].forEach((f) => { const v = Math.round(mxr * f); svg.appendChild(svgEl('line', { x1: L, x2: W - Rm, y1: yb(v), y2: yb(v), stroke: '#dbe6f3' })); tx({ x: L - 8, y: yb(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--color-fg-muted)' }, String(v)); });
+      tx({ x: L - 8, y: T0 - 2, 'text-anchor': 'start', 'font-size': 11, 'font-weight': 700, fill: '#1b2a41' }, ''); tx({ x: L - 8, y: E0 - 12, 'text-anchor': 'start', 'font-size': 11.5, 'font-weight': 700, fill: 'var(--color-fg)' }, 'Engagement rate');
+      [0, 50, 100].forEach((v) => { svg.appendChild(svgEl('line', { x1: L, x2: W - Rm, y1: ye(v), y2: ye(v), stroke: '#dbe6f3' })); tx({ x: L - 8, y: ye(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--color-fg-muted)' }, v + '%'); });
+      const tip = el$('div', 'ln-tip'); wrap.appendChild(tip);
+      A.forEach((s, i) => { const g = svgEl('g'); g.style.cursor = 'pointer'; const c = colr(s.team), R = s.reg || s.att;
+        g.appendChild(svgEl('rect', { x: x(i) - bw / 2 - 4, y: 0, width: bw + 8, height: E0 + EH + 10, fill: 'transparent' }));
+        g.appendChild(svgEl('rect', { x: x(i) - bw / 2, y: yb(R), width: bw, height: yb(0) - yb(R), fill: '#dbe6f4', rx: 3 })); g.appendChild(svgEl('rect', { x: x(i) - bw / 2, y: yb(s.att), width: bw, height: yb(0) - yb(s.att), fill: c, rx: 3 }));
+        const t1 = svgEl('text', { x: x(i), y: yb(s.att) - 4, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: 'var(--color-fg)' }); t1.textContent = String(s.att); g.appendChild(t1);
+        if (s.engPct != null) g.appendChild(svgEl('circle', { cx: x(i), cy: ye(s.engPct), r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.5 })); else { const t2 = svgEl('text', { x: x(i), y: ye(50) + 4, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--color-fg-muted)' }); t2.textContent = 'n/a'; g.appendChild(t2); }
+        const t3 = svgEl('text', { transform: 'translate(' + (x(i) + 4) + ',' + (E0 + EH + 14) + ') rotate(40)', 'font-size': 10.5, fill: 'var(--color-fg-muted)' }); t3.textContent = s.dateLabel.replace(/ 2026$/, ''); g.appendChild(t3);
+        g.addEventListener('mousemove', (ev) => { tip.replaceChildren(); const h = el$('div', 't'); const d = el$('i', 'd'); d.style.background = c; h.appendChild(d); h.appendChild(document.createTextNode(tnm(s.team) + ' \u00b7 ' + s.name)); tip.appendChild(h);
+          [['Date', s.dateLabel], ['Registered', s.reg == null ? '\u2014' : String(s.reg)], ['Attended', String(s.att)], ['Attendance rate', s.reg && s.reg >= s.att ? Math.round(100 * s.att / s.reg) + '%' : '\u2014'], ['Engagement rate', s.engPct == null ? 'n/a' : s.engPct + '%']].forEach((q) => { const r = el$('div', 'r'); r.appendChild(el$('span', null, q[0])); r.appendChild(el$('b', null, q[1])); tip.appendChild(r); }); tip.appendChild(el$('div', null, 'Click to open the session')).style.color = 'var(--color-fg-muted)';
+          const rc = wrap.getBoundingClientRect(); let lx = ev.clientX - rc.left + 16; if (lx > rc.width - 250) lx = ev.clientX - rc.left - 246; tip.style.display = 'block'; tip.style.left = Math.max(0, lx) + 'px'; tip.style.top = (ev.clientY - rc.top - 10) + 'px'; });
+        g.addEventListener('mouseleave', () => { tip.style.display = 'none'; }); g.addEventListener('click', () => openS(s)); svg.appendChild(g); });
+      wrap.appendChild(svg);
+      const lg = el$('div', 'ln-key'); lg.appendChild(el$('b', null, 'How to read this chart'));
+      const it = (sw, txt) => { const r = el$('span', 'k'); r.appendChild(sw); r.appendChild(document.createTextNode(txt)); lg.appendChild(r); };
+      const sw1 = el$('i', 'sw'); sw1.style.background = '#1f4e8c'; it(sw1, 'Solid bar: people who attended (colour = team)'); const sw2 = el$('i', 'sw'); sw2.style.background = '#dbe6f4'; sw2.style.border = '1px solid #b9c9e0'; it(sw2, 'Pale bar behind it: people registered'); const sw3 = el$('i', 'sw round'); sw3.style.background = '#5a6b85'; it(sw3, 'Dot in the lower strip: engagement rate of that session');
+      const tk = el$('span', 'k tms'); tk.appendChild(el$('b', null, 'Team colours:')); teams.forEach((t) => { if (!lnAllVis.has(t)) return; const q = el$('span', 'tm'); const d = el$('i', 'dot'); d.style.background = colr(t); q.appendChild(d); q.appendChild(document.createTextNode(tnm(t))); tk.appendChild(q); }); lg.appendChild(tk);
+      c1.appendChild(lg); c1.appendChild(el$('p', 'ln-note', '"n/a" means no engagement data: that session was held on MS Teams. Click a bar to open the session.'));
+      c1._bc = { d: 'Every session of every team in date order: attended against registered, and engagement rate.', m: [[String(A.length), 'sessions'], [String(sum(A, (x) => x.att)), 'attended'], [rate(A), 'attendance rate']] };
+    };
+    const byTeam = (A) => {
+      c2.replaceChildren(el$('h2', null, 'Teams \u00b7 all sessions, team by team')); c2.appendChild(el$('p', 'ln-note', 'One row per team. Click a team to see its sessions; click a session to open its detail.'));
+      teams.filter((t) => lnAllVis.has(t)).forEach((t) => { const a = A.filter((x) => x.team === t), box = el$('div', 'ln-trow'); c2.appendChild(box);
+        const hd = el$('button', 'ln-thead'); hd.type = 'button'; const h4 = el$('h4'); const d = el$('i', 'dot'); d.style.background = colr(t); h4.appendChild(d); h4.appendChild(document.createTextNode(tnm(t))); hd.appendChild(h4);
+        const m = el$('div', 'm'); [[String(a.length), 'sessions'], [String(sum(a, (x) => x.reg || 0)), 'registered'], [String(sum(a, (x) => x.att)), 'attended'], [rate(a), 'attendance rate'], [eAvg(a), 'engagement rate']].forEach((q) => { const sp = el$('span'); sp.appendChild(el$('b', null, q[0])); sp.appendChild(document.createTextNode(q[1])); m.appendChild(sp); }); hd.appendChild(m); hd.appendChild(el$('span', 'c', 'Show sessions \u25be')); box.appendChild(hd);
+        const body = el$('div', 'ln-tsess'); body.style.display = 'none'; const sc = el$('div', 'c6-scroll'), tb = el$('table', 'ln-tbl'), hr = el$('tr'); ['Session', 'Date', 'Registered', 'Attended', 'Attendance rate', 'Engagement rate'].forEach((h, i) => hr.appendChild(el$('th', i > 1 ? 'n' : '', h))); const th = el$('thead'); th.appendChild(hr); tb.appendChild(th); const tbd = el$('tbody');
+        a.slice().sort((p, q) => p.no - q.no).forEach((s) => { const r = el$('tr', 'go'); r.title = 'Open session detail'; [['S' + s.no + ' \u00b7 ' + s.name, 0], [s.dateLabel, 0], [s.reg == null ? '\u2014' : s.reg, 1], [s.att, 1], [s.reg && s.reg >= s.att ? Math.round(100 * s.att / s.reg) + '%' : '\u2014', 1], [s.engPct == null ? 'n/a' : s.engPct + '%', 1]].forEach((q) => r.appendChild(el$('td', q[1] ? 'n' : '', String(q[0])))); r.addEventListener('click', () => openS(s)); tbd.appendChild(r); });
+        tb.appendChild(tbd); sc.appendChild(tb); body.appendChild(sc); box.appendChild(body); hd.addEventListener('click', () => { const o = body.style.display === 'none'; body.style.display = o ? 'block' : 'none'; hd.lastChild.textContent = o ? 'Hide sessions \u25b4' : 'Show sessions \u25be'; }); });
+      c2._bc = { d: 'Each team\u2019s sessions, registered, attended, attendance rate and engagement rate. Click a team to unfold its sessions.', m: [[String(teams.filter((t) => lnAllVis.has(t)).length), 'teams'], [String(A.length), 'sessions']] };
+    };
+    draw();
   };
   const tracked = (S) => S.filter((s) => !s.attOnly);
   const tStats = (t) => {
