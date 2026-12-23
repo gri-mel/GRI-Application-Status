@@ -1804,25 +1804,28 @@ window.__griXlsx=function(sheets,fname){
 
   // ---------- CSO directory (internal copy only) ----------
   const dirTab = document.getElementById('tab-directory');
-  let DIR = null;
+  let DIR = null, DIRX = [];
   const dirClosed = new Set(); let dirPath = [];
   const dq = document.getElementById('dir-q'), dc = document.getElementById('dir-c'), ds = document.getElementById('dir-s'), de = document.getElementById('dir-e'), dg = document.getElementById('dir-g');
   const dov = document.getElementById('dir-ov'), dpanel = document.getElementById('dir-panel');
-  const ENG = ['Cohort', 'Need based', 'Individual', 'Dropped from cohort'];
+  const ENG = ['Cohort', 'Need based', 'Need Based CSOs', 'Individual', 'LMS registered only', 'Dropped from cohort'];
+  const XTYPE = { 'Need Based': ['Need Based', 'Need Based CSO'], 'Individual Consultant': ['Individual', 'Individual'], 'LMS only': ['LMS registered only', 'LMS registered only'] };
   const engRank = (e) => { const i = ENG.indexOf(e); return i < 0 ? 99 : i; };
-  const cohNo = (c) => { const m = /(\d+)/.exec(c); return m ? +m[1] : 999; };
+  const cohNo = (c) => { const m = /(\d+)/.exec(c); return m ? +m[1] : ({ 'Need Based': 991, 'Individual': 992, 'LMS registered only': 993 })[c] || 999; };
   const dirFiltered = () => {
     const q = dq.value.trim().toLowerCase();
-    return DIR.filter((d) => (!dc.value || d.cohort === dc.value) && (!ds.value || d.state === ds.value) && (!de.value || d.eng === de.value) &&
-      (!q || (d.name + ' ' + d.code + ' ' + d.state + ' ' + d.district).toLowerCase().includes(q)));
+    return DIR.concat(DIRX).filter((d) => (!dc.value || d.cohort === dc.value) && (!ds.value || d.state === ds.value) && (!de.value || d.eng === de.value) &&
+      (!q || (d.name + ' ' + d.code + ' ' + d.state + ' ' + (d.district || '')).toLowerCase().includes(q)));
   };
+  const xStats = (o) => { const ses = new Set(); let att = 0, enr = 0, cmp = 0; o.L.forEach((l) => { l.s.forEach((i) => ses.add(i)); att += l.s.length; enr += l.k.length; l.k.forEach((k) => { if (k[1] >= 0.8) cmp++; }); }); return { learners: o.L.length, ses: ses.size, att: att, enr: enr, cmp: cmp, enrolledL: o.L.filter((l) => l.k.length).length }; };
+  const xPills = (d) => { const t = xStats(d.o); return [t.learners + (t.learners === 1 ? ' learner' : ' learners'), t.ses ? t.ses + (t.ses === 1 ? ' live session' : ' live sessions') : 'No live session yet', t.enr ? t.enr + (t.enr === 1 ? ' course enrolment' : ' course enrolments') : '']; };
   const dirCard = (d) => {
     const b = el$('button', 'c6-dc'); b.type = 'button'; b.dataset.code = d.code;
-    b.appendChild(el$('span', 'cc', d.code + ' · ' + d.cohort));
+    b.appendChild(el$('span', 'cc', d.x ? d.typeOne : d.code + ' · ' + d.cohort));
     b.appendChild(el$('span', 'cn', d.name));
     b.appendChild(el$('span', 'cl', [d.district, d.state].filter(Boolean).join(', ') || 'Location not recorded'));
     const p = el$('div', 'cp');
-    [d.regtype, d.ru, d.year ? 'Registered ' + d.year : ''].filter(Boolean).forEach((t) => p.appendChild(el$('span', null, t)));
+    (d.x ? xPills(d) : [d.regtype, d.ru, d.year ? 'Registered ' + d.year : '']).filter(Boolean).forEach((t) => p.appendChild(el$('span', null, t)));
     b.appendChild(p);
     return b;
   };
@@ -1830,7 +1833,7 @@ window.__griXlsx=function(sheets,fname){
     const out = document.getElementById('dir-out'); out.replaceChildren();
     if (!DIR) return;
     const f = dirFiltered();
-    document.getElementById('dir-count').textContent = f.length + (f.length === 1 ? ' CSO shown' : ' CSOs shown') + ' of ' + DIR.length;
+    document.getElementById('dir-count').textContent = f.length + (f.length === 1 ? ' CSO shown' : ' CSOs shown') + ' of ' + (DIR.length + DIRX.length);
     if (!f.length) { out.appendChild(el$('div', 'c6-card', 'No CSO matches these filters.')); return; }
     const byE = dg.value === 'e';
     const kOf = (d, lvl) => (lvl === 0) === byE ? d.eng : d.cohort;
@@ -1843,20 +1846,27 @@ window.__griXlsx=function(sheets,fname){
     if (dirPath.length) {
       const bc = el$('div', 'dir-bc');
       const home = el$('button', 'c6-chip', '\u2190 All groups'); home.type = 'button'; home.addEventListener('click', () => { dirPath = []; dirDraw(); }); bc.appendChild(home);
-      if (dirPath.length === 2) { const up = el$('button', 'c6-chip', '\u2190 ' + dirPath[0]); up.type = 'button'; up.addEventListener('click', () => { dirPath = dirPath.slice(0, 1); dirDraw(); }); bc.appendChild(up); }
-      bc.appendChild(el$('b', null, dirPath.join(' \u00b7 ') + ' \u00b7 ' + sub.length + (sub.length === 1 ? ' CSO' : ' CSOs')));
+      if (dirPath.length === 2 && dirPath[0] !== dirPath[1] && new Set(f.filter((d) => d.eng === dirPath[0] || d.cohort === dirPath[0]).map((d) => kOf(d, 1))).size > 1) { const up = el$('button', 'c6-chip', '\u2190 ' + dirPath[0]); up.type = 'button'; up.addEventListener('click', () => { dirPath = dirPath.slice(0, 1); dirDraw(); }); bc.appendChild(up); }
+      bc.appendChild(el$('b', null, (dirPath[0] === dirPath[1] ? dirPath[0] : dirPath.join(' \u00b7 ')) + ' \u00b7 ' + sub.length + (sub.length === 1 ? ' CSO' : ' CSOs')));
       out.appendChild(bc);
     }
-    if (dirPath.length === 2) { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, dirPath[1] + ' \u00b7 ' + dirPath[0])); grid(c, sub); out.appendChild(c); return; }
+    const xTiles = (list, ttl) => { if (!list.some((d) => d.x)) return; const gc = el$('div', 'c6-card'); gc.appendChild(el$('h2', null, ttl + ' \u00b7 at a glance')); const tl = el$('div', 'c6-tiles'); const T = list.map((d) => xStats(d.o));
+      const sm = (k) => T.reduce((a, t) => a + t[k], 0); const tile = (v, l) => { const t = el$('div', 'c6-tile'); t.appendChild(el$('span', 'n', String(v))); t.appendChild(el$('span', 'l', l)); tl.appendChild(t); };
+      tile(list.length, 'CSOs'); tile(sm('learners'), 'Learners on the LMS'); tile(T.filter((t) => t.att).length, 'Attended a live session'); tile(sm('att'), 'Total attendances'); tile(T.filter((t) => t.enr).length, 'Enrolled in a course'); tile(new Set(list.map((d) => d.state).filter(Boolean)).size, 'States');
+      gc.appendChild(tl); out.appendChild(gc); };
+    if (dirPath.length === 1) xTiles(sub, dirPath[0]);
+    if (dirPath.length === 2) {
+      xTiles(sub, dirPath[0] === dirPath[1] ? dirPath[0] : dirPath[1]);
+      const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, dirPath[0] === dirPath[1] ? dirPath[0] : dirPath[1] + ' \u00b7 ' + dirPath[0])); grid(c, sub); out.appendChild(c); return; }
     const lvl = dirPath.length, keys = Array.from(new Set(sub.map((d) => kOf(d, lvl)))).sort(sortK(lvl));
-    const land = el$('div', 'lm-land');
+    const land = el$('div', 'lm-land'); if (lvl) land.style.marginTop = '16px';
     keys.forEach((k) => {
       const a = sub.filter((d) => kOf(d, lvl) === k), st = new Set(a.map((d) => d.state).filter(Boolean)), nx = new Set(a.map((d) => kOf(d, lvl + 1)));
       const b = el$('button', 'lm-lc sm'); b.type = 'button'; b.appendChild(el$('b', 'lm-lt', k));
       const fs = el$('span', 'lm-lfs');
       [[a.length, a.length === 1 ? 'CSO' : 'CSOs'], [st.size, st.size === 1 ? 'State' : 'States']].forEach((x) => { const q = el$('span', 'lm-lf'); q.appendChild(el$('b', null, String(x[0]))); q.appendChild(document.createTextNode(x[1])); fs.appendChild(q); });
       b.appendChild(fs); b.appendChild(el$('span', 'lm-lo', lvl === 0 && nx.size > 1 ? 'Open (' + nx.size + ' groups) \u2192' : 'Open \u2192'));
-      b.addEventListener('click', () => { dirPath = dirPath.concat([k]); dirDraw(); window.scrollTo(0, 0); });
+      b.addEventListener('click', () => { dirPath = dirPath.concat([k]); if (lvl === 0 && nx.size === 1) dirPath = dirPath.concat(Array.from(nx)); dirDraw(); window.scrollTo(0, 0); });
       land.appendChild(b);
     });
     out.appendChild(land);
@@ -1914,10 +1924,10 @@ window.__griXlsx=function(sheets,fname){
   window.__griEngInit = (o) => { if (o && Array.isArray(o.sessions)) ENGD = o; };
   const dirClose = () => { dov.hidden = true; };
   const dirOpen = (code) => {
-    const d = DIR.find((x) => x.code === code); if (!d) return;
+    const d = DIR.find((x) => x.code === code) || DIRX.find((x) => x.code === code); if (!d) return;
     dpanel.replaceChildren();
     const hd = el$('div', 'hdb'); const l = el$('div'); l.appendChild(el$('div', 'ttl', d.name));
-    l.appendChild(el$('div', 'sub', [d.code, d.state, d.cohort, d.eng].filter(Boolean).join(' · '))); hd.appendChild(l);
+    l.appendChild(el$('div', 'sub', (d.x ? [d.typeOne, d.state] : [d.code, d.state, d.cohort, d.eng]).filter(Boolean).join(' · '))); hd.appendChild(l);
     const x = el$('button', 'x', 'Close'); x.type = 'button'; x.addEventListener('click', dirClose); hd.appendChild(x); dpanel.appendChild(hd);
     const kvBlock = (title, rows) => {
       const r = rows.filter((q) => q[1]); if (!r.length) return;
@@ -1926,6 +1936,7 @@ window.__griXlsx=function(sheets,fname){
       r.forEach((q) => { kv.appendChild(lab(q[0])); kv.appendChild(el$('span', null, q[1])); }); b.appendChild(kv); dpanel.appendChild(b);
     };
     const st = (a) => a[0] ? a[0] + (a[1] ? ' · valid till ' + a[1] : '') : (a[1] ? 'Valid till ' + a[1] : '');
+    if (d.x) { kvBlock('Profile', [['Type', d.typeOne], ['State', d.state], ['Learners on the LMS', d.o.L.length + ' (not named)'], ['CSO directory profile', 'Not available yet']]); lmsBlock(null, [d.o]); dov.hidden = false; return; }
     kvBlock('Profile', [['Engagement type', d.eng], ['Cohort', d.cohort], ['Individual or organisation', d.kind], ['District', d.district], ['State', d.state], ['Rural or urban', d.ru], ['Tier of city', d.tier], ['Year of registration', d.year], ['Led by', d.led]]);
     if (d.comm.length) { dpanel.appendChild(sec('Communities served')); const b = el$('div', 'blk'); d.comm.forEach((c) => b.appendChild(pill(c, 'var(--b4)'))); dpanel.appendChild(b); }
     if (d.themes.length) { dpanel.appendChild(sec('Thematic areas')); const b = el$('div', 'blk'); d.themes.forEach((c) => b.appendChild(pill(c, 'var(--b5)'))); dpanel.appendChild(b); }
@@ -1948,6 +1959,7 @@ window.__griXlsx=function(sheets,fname){
     opts(ds, 'All States', Array.from(new Set(DIR.map((d) => d.state).filter(Boolean))).sort());
     opts(de, 'All engagement types', Array.from(new Set(DIR.map((d) => d.eng))).sort((a, b) => engRank(a) - engRank(b)));
     dirTab.hidden = false;
+    try { if (LMS) buildDirX(); } catch (e) { /* later */ }
     dirDraw();
   };
 
@@ -2548,8 +2560,8 @@ window.__griXlsx=function(sheets,fname){
     lmTable(c, H, rows.map((r) => [r.n].concat(r.v.map((x, i) => /^(Avg Completion|Completion Rate|% of)/.test(H[i + 1]) ? lmPc(x, 1) : lmNf(x)))), 1, (ri) => dr.open(rows[ri].n + ' \u00b7 enrolled', (l) => l.k.some((x) => x[0] === ri))); c.appendChild(dr.el);
   };
   // ----- LMS block in the CSO directory panel -----
-  const lmsBlock = (code) => {
-    if (!LMS) return; const dm = lmDirByName(); const mine = LMS.orgs.filter((o) => lmCode(o, dm) === code);
+  const lmsBlock = (code, only) => {
+    if (!LMS) return; const dm = only ? null : lmDirByName(); const mine = only || LMS.orgs.filter((o) => lmCode(o, dm) === code);
     dpanel.appendChild(sec('LMS portal'));
     if (!mine.length) { dpanel.appendChild(el$('div', 'eg-muted', 'Not registered on the LMS portal yet.')); return; }
     const ls = mine.reduce((a, o) => a.concat(o.L), []); const att = ls.reduce((a, l) => a + lS(l), 0); const mob = ls.reduce((a, l) => a + l.dv.filter((x) => x[1] > 0).length, 0), dv = ls.reduce((a, l) => a + l.dv.length, 0);
@@ -2619,7 +2631,14 @@ window.__griXlsx=function(sheets,fname){
     [['Download Excel', lmExcel], ['Download Word report', lmWord]].forEach((x) => { const b = el$('button', null, x[0]); b.type = 'button'; b.addEventListener('click', x[1]); dl.appendChild(b); });
     lmOut.replaceChildren(); if (lmView === 'overall') lmOverall(); else lmEnrol();
   };
-  window.__griLmsInit = (o) => { LMS = o; lmTab.hidden = false; lmDraw(); try { if (LRN && lnMode === null) lnDraw(); } catch (e) { /* learning not ready */ } if (typeof dirDraw === 'function') { try { dirDraw(); } catch (e) { /* directory not open */ } } };
+  const buildDirX = () => {
+    if (!LMS || !DIR) return; const dm = lmDirByName(); let n = 0; DIRX = [];
+    LMS.orgs.forEach((o) => { const t = XTYPE[o.co]; if (!t || lmCode(o, dm)) return; DIRX.push({ x: true, o: o, code: 'LMS-' + (++n), name: o.n, state: o.st || '', cohort: t[0], eng: 'Need Based CSOs', typeOne: t[1], district: '' }); });
+    const opts = (sel, all, vals) => { const cur = sel.value; sel.replaceChildren(new Option(all, ''), ...vals.map((v) => new Option(v))); sel.value = cur; };
+    opts(ds, 'All States', Array.from(new Set(DIR.concat(DIRX).map((d) => d.state).filter(Boolean))).sort());
+    opts(de, 'All engagement types', Array.from(new Set(DIR.concat(DIRX).map((d) => d.eng))).sort((a, b) => engRank(a) - engRank(b)));
+  };
+  window.__griLmsInit = (o) => { LMS = o; lmTab.hidden = false; lmDraw(); try { buildDirX(); } catch (e) { /* directory not ready */ } try { if (LRN && lnMode === null) lnDraw(); } catch (e) { /* learning not ready */ } if (typeof dirDraw === 'function') { try { dirDraw(); } catch (e) { /* directory not open */ } } };
 
   // ---------- Tabs ----------
   const tabs = { master: ['tab-master', 'sec-master'], backend: ['tab-backend', 'sec-backend'], visits: ['tab-visits', 'sec-visits'], partner: ['tab-partner', 'sec-partner'], directory: ['tab-directory', 'sec-directory'], learning: ['tab-learning', 'sec-learning'], lms: ['tab-lms', 'sec-lms'], cohort: ['tab-cohort', 'sec-cohort'] };
