@@ -71,6 +71,17 @@ li.st.done::before{background:var(--b1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mail a,:root:not([data-theme="light"]) .done .sub{color:var(--b3)}}
 .mail button{background:var(--b5);color:var(--chip-fg);border:1px solid var(--b4);padding:8px 14px;font-size:.9rem}
 .mail button:hover{background:var(--b4)}
+.help h2{font-family:var(--head);font-size:1.1rem;margin:0 0 10px}
+.help dl{margin:0;border-top:1px solid var(--line)}
+.help .r{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.help dt{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.help dd{margin:0;min-width:0}
+.help a{color:var(--b1);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.help a:hover{text-decoration:underline}
+:root[data-theme="dark"] .help a{color:var(--b3)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .help a{color:var(--b3)}}
+.help .n{display:block;color:var(--muted);font-size:.9rem;margin-top:3px}
+@media (max-width:520px){.help .r{grid-template-columns:78px 1fr}.help .u{font-size:.72rem;letter-spacing:-.03em}}
 </style>
 </head>
 <body>
@@ -89,10 +100,13 @@ li.st.done::before{background:var(--b1)}
     </form>
   </section>
   <section class="card out" id="out" hidden aria-live="polite"><div class="res" id="res"></div></section>
-  <section class="card contact" aria-label="Contact">
+  <section class="help" aria-label="Contact">
     <h2>Questions, or something looks wrong?</h2>
-    <p>Please contact the GRI team.</p>
-    <div class="mail"><a id="mail" href="mailto:gri.mel@soulscale.org">gri.mel@soulscale.org</a><button type="button" id="copy">Copy address</button></div>
+    <dl>
+      <div class="r"><dt>Email</dt><dd><a href="mailto:gri@soulscale.org">gri@soulscale.org</a></dd></div>
+      <div class="r"><dt>Helpline</dt><dd><a href="tel:18001025013">1800 102 5013</a></dd></div>
+      <div class="r"><dt>Learn more</dt><dd><a class="u" href="https://learner.grassrootsresilienceinstitute.org" target="_blank" rel="noopener">learner.grassrootsresilienceinstitute.org</a><span class="n">More learning opportunities and resources</span></dd></div>
+    </dl>
   </section>
 </main></div>
 <script>
@@ -126,13 +140,6 @@ document.getElementById('f').addEventListener('submit',async function(e){
   e.preventDefault();var c=document.getElementById('code').value;res.replaceChildren();out.hidden=true;
   if(!c.trim())return;
   try{var h=await hash(c);show(c,DATA[h])}catch(x){out.hidden=false;res.appendChild(el('p','msg','Status cannot be shown right now. Please try again later.'))}
-});
-var cb=document.getElementById('copy');
-cb.addEventListener('click',function(){
-  var a=document.getElementById('mail');
-  function sel(){var r=document.createRange();r.selectNodeContents(a);var s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent='Address selected'}
-  try{navigator.clipboard.writeText(a.textContent).then(function(){cb.textContent='Copied'},sel)}catch(x){sel()}
-  setTimeout(function(){cb.textContent='Copy address'},2500);
 });
 })();
 </script>
