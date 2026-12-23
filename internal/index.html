@@ -305,6 +305,37 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .lm-rpsv{display:flex;flex-direction:column;align-items:center}.lm-rps{cursor:pointer}.lm-rps:hover{filter:brightness(1.08)}
 .lm-rpr{display:grid;grid-template-columns:14px 1fr auto auto;gap:8px;align-items:center;background:var(--rowbg,#f4f7fc);border-radius:8px;padding:6px 10px;margin-top:4px;width:100%;cursor:pointer;font-size:.85rem}
 .lm-rpr:hover{background:#e8f0fb}.lm-rpr:focus-visible{outline:3px solid var(--b3);outline-offset:2px}.lm-rpr i{width:12px;height:12px;border-radius:3px;display:block}.lm-rpp2{color:var(--color-fg-muted);min-width:40px;text-align:right}
+
+.ln-leg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.ln-chip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--color-border-line,#c6d4ea);border-radius:10px;padding:6px 12px;font:inherit;font-size:.78rem;cursor:pointer;background:var(--color-panel,#fff);color:inherit;text-align:left}
+.ln-chip small{display:block;color:var(--color-fg-muted);font-size:.68rem}.ln-chip .lt{margin-left:4px;text-align:right}.ln-chip .lt b{font-size:.9rem;display:block}
+.ln-chip.off{opacity:.45}.ln-chip:hover,.ln-chip:focus-visible{border-color:#3a7fd5}
+.ln-tip{position:absolute;pointer-events:none;background:var(--color-panel,#fff);border:1px solid var(--color-border-line,#c6d4ea);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:9px 12px;font-size:.74rem;min-width:210px;display:none;z-index:5}
+.ln-tip .t{font-weight:700;margin-bottom:5px;color:#1f4e8c}.ln-tip .r{display:flex;justify-content:space-between;gap:14px;margin:2px 0}.ln-tip .d{display:inline-block;width:9px;height:9px;margin-right:6px}
+.ln-pin{display:none;margin-top:10px;background:var(--color-bg-subtle,#f5f8fc);border-radius:10px;padding:10px 14px;font-size:.78rem}
+.ln-pt{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.ln-pt span{background:var(--color-panel,#fff);border-radius:8px;padding:6px 12px}.ln-pt small{display:block;color:var(--color-fg-muted);font-size:.68rem}.ln-pt b{font-size:1rem}
+.bc-off{position:absolute!important;left:-99999px;top:0;visibility:hidden;width:var(--bcw)}
+.ln-two>.bc-open{grid-column:1/-1}
+.bc-list{display:flex;flex-direction:column;gap:12px}
+.bc{display:flex;align-items:center;gap:22px;background:var(--color-panel,#fff);border-radius:16px;box-shadow:0 1px 6px rgba(0,0,0,.12);padding:16px 24px;cursor:pointer;border:2px solid transparent}
+.bc:hover,.bc:focus-visible{border-color:#3a7fd5;outline:none}
+.bc .bt{flex:0 0 min(340px,38%)}.bc h4{margin:0 0 4px;font-size:1rem;color:#1f4e8c}.bc p{margin:0;font-size:.76rem;color:var(--color-fg-muted)}
+.bc .bm{flex:1;display:flex;gap:8px;flex-wrap:wrap}.bc .bm span{background:var(--color-bg-subtle,#eef3fb);border-radius:8px;padding:5px 11px;font-size:.74rem}.bc .bm b{font-size:.86rem}
+.bc .bo{font-weight:700;color:#3a7fd5;font-size:.8rem;white-space:nowrap}
+.bc-back{display:none;align-items:center;gap:12px;margin:0 0 4px}.bc-back button{border:1px solid var(--color-border-line,#c6d4ea);background:var(--color-panel,#fff);border-radius:8px;padding:6px 12px;cursor:pointer;color:#1f4e8c;font-weight:600;font:inherit;font-size:.8rem}.bc-back b{color:#1f4e8c}
+@media(max-width:760px){.bc{flex-wrap:wrap}.bc .bt{flex:1 1 100%}}
+.dm-lgs{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.dm-lg{flex:1;min-width:200px;border:2px solid var(--color-border-line,#c6d4ea);background:var(--color-panel,#fff);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.dm-lg:hover,.dm-lg:focus-visible{border-color:#3a7fd5;outline:none}
+.dm-lg[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--color-panel,#fff))}
+.dm-lg .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.82rem}.dm-lg .h i{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
+.dm-lg .n{display:block;font-size:1.4rem;margin-top:2px}.dm-lg small{color:var(--color-fg-muted);font-size:.7rem}
+.dm-subs{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 8px;align-items:center;font-size:.76rem;color:var(--color-fg-muted)}
+.dm-sc{border:1.5px solid var(--color-border-line,#c6d4ea);background:var(--color-panel,#fff);border-radius:999px;padding:4px 12px;font:inherit;font-size:.74rem;cursor:pointer;color:inherit}
+.dm-sc[aria-pressed=true]{background:#efe9f8;border-color:#8a63c9;color:#4b2f86;font-weight:700}
+.dm-panel{background:var(--color-bg-subtle,#f5f8fc);border-radius:10px;padding:10px 14px;margin-top:8px;font-size:.78rem}
+.dm-panel .pl{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.dm-c{background:var(--color-panel,#fff);border:1px solid var(--color-border-line,#dbe6f4);border-radius:8px;padding:4px 10px;font:inherit;font-size:.74rem;cursor:pointer;color:inherit}.dm-c:hover:not(:disabled){border-color:#3a7fd5}.dm-c:disabled{cursor:default;opacity:.8}.dm-c small{color:var(--color-fg-muted)}
 </style>
 
 </head><body>
@@ -1886,6 +1917,68 @@ window.__griXlsx=function(sheets,fname){
       land.appendChild(b);
     });
     out.appendChild(land);
+    if (lvl === 0 && !dirPath.length) dirMap(out);
+  };
+  // ---------- consolidated map on the directory landing ----------
+  let dmLayer = 'coh', dmSel = null; const dmSub = { 'Cohort CSOs': 1, 'Need Based CSOs': 1, 'Individuals': 1, 'LMS registered only': 1, 'Other (internal)': 1 };
+  const DMG = [{ k: 'coh', l: 'Cohort CSOs', c: '#1f4e8c', d: 'selected through the cohort process' }, { k: 'nb', l: 'Need Based CSOs', c: '#d98e04', d: 'Need Based CSOs only' }, { k: 'lms', l: 'LMS registered', c: '#8a63c9', d: 'everyone registered on the LMS portal' }];
+  let dmTip = null;
+  const dmItems = () => {
+    const L = { coh: [], nb: [], lms: [] }, dm = LMS ? lmDirByName() : null;
+    DIR.forEach((d) => { if (d.eng === 'Cohort') L.coh.push({ n: d.name, code: d.code, st: d.state, sub: 'Cohort CSOs', tag: d.cohort }); });
+    DIRX.forEach((d) => { if (d.cohort === 'Need Based') L.nb.push({ n: d.name, code: d.code, st: d.state, sub: 'Need Based CSOs', tag: 'Need Based' }); });
+    if (LMS) LMS.orgs.forEach((o) => {
+      const cd = lmCode(o, dm), de = cd && DIR.find((x) => x.code === cd);
+      if (de) { L.lms.push({ n: de.name, code: de.code, st: de.state || o.st || '', sub: 'Cohort CSOs', tag: de.cohort }); return; }
+      const t = XTYPE[o.co], dx = DIRX.find((x) => x.o === o);
+      if (t && dx) L.lms.push({ n: dx.name, code: dx.code, st: dx.state || '', sub: t[0] === 'Need Based' ? 'Need Based CSOs' : t[0] === 'Individual' ? 'Individuals' : 'LMS registered only', tag: t[1] });
+      else L.lms.push({ n: o.n, code: null, st: o.st || '', sub: 'Other (internal)', tag: 'Other' });
+    });
+    return L;
+  };
+  const dirMap = (out) => {
+    const MAP = window.__griMap; if (!MAP || !DIR) return;
+    const L = dmItems(), card = el$('div', 'c6-card'); out.appendChild(card);
+    const on = (it, k) => k !== 'lms' || dmSub[it.sub];
+    const inL = (k) => L[k].filter((it) => on(it, k));
+    const byState = (k) => { const m = new Map(); inL(k).forEach((it) => { const n = normSt(it.st); if (!n) return; if (!m.has(n)) m.set(n, []); m.get(n).push(it); }); return m; };
+    const paint = () => {
+      card.replaceChildren(); card.appendChild(el$('h2', null, 'All CSOs on the map'));
+      card.appendChild(el$('p', 'ln-note', 'Choose a group to colour the map. Hover a State for all three groups; click a State to list its CSOs, then a CSO to open its profile. LMS registered covers the Cohort CSOs, Need Based CSOs, Individuals and LMS-only organisations on the portal.'));
+      const lg = el$('div', 'dm-lgs'); card.appendChild(lg);
+      DMG.forEach((g) => { const b = el$('button', 'dm-lg'); b.type = 'button'; b.style.setProperty('--c', g.c); b.setAttribute('aria-pressed', String(dmLayer === g.k));
+        const h = el$('div', 'h'); h.appendChild(el$('i')); h.appendChild(document.createTextNode(g.l)); b.appendChild(h); b.appendChild(el$('b', 'n', String(inL(g.k).length))); b.appendChild(el$('small', null, g.d));
+        b.addEventListener('click', () => { dmLayer = g.k; dmSel = null; paint(); }); lg.appendChild(b); });
+      if (dmLayer === 'lms') { const sb = el$('div', 'dm-subs'); sb.appendChild(el$('span', null, 'LMS registered includes:'));
+        Object.keys(dmSub).forEach((k) => { const n = L.lms.filter((it) => it.sub === k).length; if (!n) return; const b = el$('button', 'dm-sc', k + ' ' + n); b.type = 'button'; b.setAttribute('aria-pressed', String(!!dmSub[k])); b.addEventListener('click', () => { dmSub[k] = dmSub[k] ? 0 : 1; paint(); }); sb.appendChild(b); });
+        card.appendChild(sb); }
+      const g0 = DMG.find((g) => g.k === dmLayer), by = byState(dmLayer), allBy = { coh: byState('coh'), nb: byState('nb'), lms: byState('lms') };
+      const mx = Math.max(1, ...Array.from(by.values(), (v) => v.length)), hex = g0.c.replace('#', ''), rgb = [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16));
+      const col = (n) => { const t = 0.18 + 0.82 * Math.min(1, n / mx); return 'rgb(' + rgb.map((v) => Math.round(255 + (v - 255) * t)).join(',') + ')'; };
+      const host = el$('div', 'dm-map'); card.appendChild(host);
+      const svg = d3.select(host).append('svg').attr('viewBox', MAP.viewBox).attr('role', 'img').style('display', 'block').style('margin', '0 auto').style('max-width', '560px').style('width', '100%').style('height', 'auto')
+        .attr('aria-label', 'Map of India: ' + g0.l + ' by State. ' + Array.from(by.entries(), (e) => e[0] + ' ' + e[1].length).join(', '));
+      if (!dmTip) { dmTip = el$('div', 'ln-tip'); dmTip.style.position = 'fixed'; document.body.appendChild(dmTip); }
+      const tipShow = (ev, nm, key) => { dmTip.replaceChildren(); dmTip.appendChild(el$('div', 't', nm));
+        DMG.forEach((g) => { const r = el$('div', 'r'), a = el$('span'), d = el$('i', 'd'); d.style.background = g.c; a.appendChild(d); a.appendChild(document.createTextNode(g.l)); r.appendChild(a); r.appendChild(el$('b', null, String((allBy[g.k].get(key) || []).length))); dmTip.appendChild(r); });
+        dmTip.style.display = 'block'; dmTip.style.left = Math.min(ev.clientX + 16, innerWidth - 250) + 'px'; dmTip.style.top = (ev.clientY - 10) + 'px'; };
+      const names = new Set(MAP.locations.map((l) => normSt(l.n)));
+      MAP.locations.forEach((l) => { const k = normSt(l.n), n = (by.get(k) || []).length;
+        const p = svg.append('path').attr('d', l.p).style('fill', n ? col(n) : 'var(--color-border-line,#e8eef7)').style('stroke', dmSel === k ? '#000' : 'var(--color-panel,#fff)').style('stroke-width', dmSel === k ? 2 : 0.8);
+        p.on('mousemove', (ev) => tipShow(ev, l.n, k)).on('mouseleave', () => { dmTip.style.display = 'none'; });
+        if (n) p.style('cursor', 'pointer').on('click', () => { dmSel = dmSel === k ? null : k; paint(); }); });
+      svg.selectAll('path').each(function (d, i) { const l = MAP.locations[i], n = (by.get(normSt(l.n)) || []).length; if (!n) return; const bb = this.getBBox(); if (bb.width < 14) return;
+        svg.append('text').attr('x', bb.x + bb.width / 2).attr('y', bb.y + bb.height / 2 + 4).attr('text-anchor', 'middle').style('font-size', '12px').style('font-weight', 700).style('pointer-events', 'none').style('fill', n > mx * 0.5 ? '#fff' : '#1b2a41').text(n); });
+      const noSt = inL(dmLayer).filter((it) => !normSt(it.st)).length, off = Array.from(by.keys()).filter((k) => !names.has(k));
+      const bits = []; if (noSt) bits.push(noSt + (noSt === 1 ? ' CSO has' : ' CSOs have') + ' no State recorded, so ' + (noSt === 1 ? 'it is' : 'they are') + ' not on the map.'); if (off.length) bits.push('Not drawn on the map: ' + off.join(', ') + '.'); bits.push('Map: svg-maps/india, CC BY 4.0.');
+      card.appendChild(el$('p', 'ln-note', bits.join(' ')));
+      const pn = el$('div', 'dm-panel'); card.appendChild(pn);
+      if (dmSel && by.get(dmSel)) { const list = by.get(dmSel).slice().sort((a, b) => a.n.localeCompare(b.n)); const nm = (MAP.locations.find((l) => normSt(l.n) === dmSel) || { n: dmSel }).n;
+        pn.appendChild(el$('b', null, nm + ' \u00b7 ' + list.length + (list.length === 1 ? ' CSO' : ' CSOs'))); const pl = el$('div', 'pl');
+        list.forEach((it) => { const b = el$('button', 'dm-c', it.n); b.type = 'button'; b.appendChild(el$('small', null, ' \u00b7 ' + it.tag)); if (it.code) b.addEventListener('click', () => dirOpen(it.code)); else b.disabled = true; pl.appendChild(b); }); pn.appendChild(pl); }
+      else pn.appendChild(el$('span', null, 'Click a State to list its CSOs here.'));
+    };
+    paint();
   };
   const dirAll = (open) => { dirClosed.clear(); document.querySelectorAll('#dir-out details').forEach((d) => { d.open = open; }); if (!open) document.querySelectorAll('#dir-out details').forEach((d) => dirClosed.add(d.dataset.k)); };
   
@@ -1991,6 +2084,34 @@ window.__griXlsx=function(sheets,fname){
   const fm = (v, d) => v == null ? '—' : (d ? v.toFixed(d) : String(Math.round(v)));
   const lnTile = (box, v, l) => { const t = el$('div', 'c6-tile'); t.appendChild(el$('span', 'n', v)); t.appendChild(el$('span', 'l', l)); box.appendChild(t); };
   const lnBar = (box, label, pct, valTxt, alt) => { const r = el$('div', 'ln-bar'); r.appendChild(el$('span', null, label)); const t = el$('span', 't'); const i = el$('i', alt ? 'b' : ''); i.style.width = Math.max(0, Math.min(100, pct || 0)) + '%'; t.appendChild(i); r.appendChild(t); r.appendChild(el$('span', 'v', valTxt)); box.appendChild(r); };
+  const bcState = {};
+  const bcWrap = (box, key, skipFirst) => {
+    if (!box) return; const f0 = skipFirst ? box.querySelector('.c6-card') : null; const top = (c) => { let a = c; while (a.parentElement && a.parentElement !== box) a = a.parentElement; return a; };
+    const cards = Array.from(box.querySelectorAll('.c6-card')).filter((c) => !c.parentElement.closest('.c6-card') && c !== f0 && Array.from(c.children).some((x) => x.tagName !== 'H2' && !x.classList.contains('ln-note')));
+    if (cards.length < 2) return;
+    const st = bcState[box.id] && bcState[box.id].key === key ? bcState[box.id] : (bcState[box.id] = { key: key, open: null });
+    box.style.position = 'relative'; box.style.setProperty('--bcw', box.clientWidth + 'px');
+    const ttl = (c) => c.querySelector('h2') ? c.querySelector('h2').textContent : '';
+    const list = el$('div', 'bc-list'), bar = el$('div', 'bc-back');
+    cards.forEach((c) => c.classList.add('bc-off'));
+    const first = top(cards[0]); box.insertBefore(bar, first); box.insertBefore(list, first);
+    const show = () => {
+      list.replaceChildren(); bar.replaceChildren();
+      cards.forEach((c) => c.classList.toggle('bc-off', ttl(c) !== st.open)); cards.forEach((c) => c.classList.toggle('bc-open', ttl(c) === st.open));
+      if (st.open != null && cards.some((c) => ttl(c) === st.open)) {
+        const b = el$('button', null, '\u2190 All sections'); b.type = 'button'; b.addEventListener('click', () => { st.open = null; show(); }); bar.appendChild(b); bar.style.display = 'flex'; list.style.display = 'none'; return; }
+      st.open = null; bar.style.display = 'none'; list.style.display = '';
+      cards.forEach((c) => {
+        const t = ttl(c), nt = c.querySelector(':scope > .ln-note'), d = c._bc ? c._bc.d : (nt ? nt.textContent : '');
+        const b = el$('div', 'bc'); b.tabIndex = 0; b.setAttribute('role', 'button'); const tx = el$('div', 'bt'); tx.appendChild(el$('h4', null, t)); if (d) tx.appendChild(el$('p', null, d.length > 150 ? d.slice(0, 147).trim() + '\u2026' : d)); b.appendChild(tx);
+        const m = el$('div', 'bm'); const tiles = c._bc ? [] : Array.from(c.querySelectorAll('.c6-tile')).slice(0, 3); if (c._bc) c._bc.m.forEach((q) => { const sp = el$('span'); sp.appendChild(el$('b', null, q[0])); sp.appendChild(document.createTextNode(' ' + q[1])); m.appendChild(sp); });
+        tiles.forEach((x) => { const n = x.querySelector('.n'), l = x.querySelector('.l'); if (n && l) { const sp = el$('span'); sp.appendChild(el$('b', null, n.textContent)); sp.appendChild(document.createTextNode(' ' + l.textContent)); m.appendChild(sp); } });
+        if (!tiles.length && !c._bc) { const rows = c.querySelectorAll('tbody tr').length, bars = c.querySelectorAll('.ln-bar').length, sv = c.querySelectorAll('svg').length; const bit = rows ? rows + ' rows' : bars ? bars + ' items' : sv ? 'Chart' : ''; if (bit) m.appendChild(el$('span', null, bit)); }
+        b.appendChild(m); b.appendChild(el$('span', 'bo', 'Open \u2192'));
+        const go = () => { st.open = t; show(); window.scrollTo(0, 0); }; b.addEventListener('click', go); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); list.appendChild(b); });
+    };
+    show();
+  };
   const lnCard = (title) => { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, title)); lnOut.appendChild(c); return c; };
   const csoName = (code) => { const d = (DIR || []).find((x) => x.code === code); return d ? d.name : code; };
   const sesOf = (t) => LRN.sessions.filter((s) => s.team === t).sort((a, b) => a.no - b.no);
@@ -2000,8 +2121,8 @@ window.__griXlsx=function(sheets,fname){
     landEl.hidden = lnMode !== null; barEl.hidden = lnMode === null; teamCard.hidden = lnMode !== 'team';
     if (lnMode === null) { lnOut.replaceChildren(); lnLand(); return; }
     lnBarDraw();
-    if (lnMode === 'cohort') { lnOut.replaceChildren(); lnCohortPage(); return; }
-    if (lnMode === 'nb') { lnOut.replaceChildren(); lnNbPage(); return; }
+    if (lnMode === 'cohort') { lnOut.replaceChildren(); lnCohortPage(); bcWrap(lnOut, 'c:' + lnCoh + lnCohView, true); return; }
+    if (lnMode === 'nb') { lnOut.replaceChildren(); lnNbPage(); bcWrap(lnOut, 'nb:' + lnNbGrp, true); return; }
     lnTeams.replaceChildren();
     LRN.teams.forEach((t) => { const b = el$('button', null, LRN.teamNames[t] || t); b.type = 'button'; b.setAttribute('aria-selected', String(t === lnTeam)); b.addEventListener('click', () => { lnTeam = t; lnSid = null; lnDraw(); }); lnTeams.appendChild(b); });
     lnViews.replaceChildren();
@@ -2016,6 +2137,7 @@ window.__griXlsx=function(sheets,fname){
     lnOut.replaceChildren();
     if (!S.length) { lnCard('No sessions yet').appendChild(el$('p', 'ln-note', 'No sessions have been recorded for this team.')); return; }
     if (lnView === 'agg') lnAgg(S); else lnOne(S.find((s) => s.id === lnSid));
+    bcWrap(lnOut, 't:' + lnTeam + lnView + (lnView === 'ses' ? lnSid : ''));
   };
   const tracked = (S) => S.filter((s) => !s.attOnly);
   const tStats = (t) => {
@@ -2039,20 +2161,55 @@ window.__griXlsx=function(sheets,fname){
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (n, a) => { const e = document.createElementNS(NS, n); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); return e; };
   const lnTrend = (box, T) => {
-    const W = 900, H = 240, L = 36, R = 12, Tp = 12, B = 34;
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Trend across sessions' }); svg.style.maxWidth = W + 'px';
-    [0, 25, 50, 75, 100].forEach((g) => { const y = Tp + (H - Tp - B) * (1 - g / 100); svg.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: 'var(--cds-chart-grid,#dbe6f3)', 'stroke-width': 1 })); const t = svgEl('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--color-fg-muted)' }); t.textContent = g + '%'; svg.appendChild(t); });
-    const xs = (i) => T.length === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (T.length - 1), ys = (v) => Tp + (H - Tp - B) * (1 - v / 100);
-    T.forEach((s, i) => { const t = svgEl('text', { x: xs(i), y: H - 14, 'text-anchor': (T.length > 1 && i === T.length - 1) ? 'end' : (T.length > 1 && i === 0 ? 'start' : 'middle'), 'font-size': 10, fill: 'var(--color-fg-muted)' }); t.textContent = 'S' + s.no + ' · ' + s.dateLabel.replace(/ 2026$/, ''); svg.appendChild(t); });
-    [['Attendance rate', sRate, 'var(--b1)', ''], ['Engagement', (s) => s.engPct, '#e0a526', '']].forEach((se) => {
-      const pts = T.map((s, i) => [xs(i), se[1](s), s]).filter((p) => p[1] != null); if (!pts.length) return;
-      const pl = svgEl('polyline', { points: pts.map((p) => p[0] + ',' + ys(p[1])).join(' '), fill: 'none', stroke: se[2], 'stroke-width': 2.5, 'stroke-dasharray': se[3] }); svg.appendChild(pl);
-      pts.forEach((p) => { const c = svgEl('circle', { cx: p[0], cy: ys(p[1]), r: 4.5, fill: se[2], stroke: 'var(--color-panel)', 'stroke-width': 2 }); const tt = svgEl('title'); tt.textContent = se[0] + ' · S' + p[2].no + ': ' + Math.round(p[1]) + '%'; c.appendChild(tt); svg.appendChild(c); });
-    });
-    box.appendChild(svg);
-    const lg = el$('div', 'ln-note'); lg.textContent = 'Dark blue: attendance rate (attended ÷ registered) · Amber: engagement (platform score, the share of the session people stayed online)'; box.appendChild(lg);
-    const fb = T.filter((s) => s.avgRating != null);
-    box.appendChild(el$('div', 'ln-note', 'Feedback score: ' + (fb.length ? T.map((s) => 'S' + s.no + ' ' + (s.avgRating == null ? '—' : s.avgRating.toFixed(1))).join(' · ') + ' (out of 5)' : 'no feedback responses yet')));
+    if (!T.length) return;
+    const W = 900, H = 262, L = 44, R = 26, Tp = 14, PH = 190, SER = [
+      { k: 'rate', l: 'Attendance rate', sub: 'attended \u00f7 registered', c: '#1f4e8c', sh: 'circle', dash: '', v: sRate, f: (s) => Math.round(sRate(s)) + '%' },
+      { k: 'eng', l: 'Engagement', sub: 'share of the session people stayed online', c: '#d98e04', sh: 'square', dash: '', v: (s) => s.engPct, f: (s) => Math.round(s.engPct) + '%' },
+      { k: 'fb', l: 'Feedback score', sub: 'out of 5, drawn as % of 5', c: '#2a8f7b', sh: 'diamond', dash: '6 4', v: (s) => s.avgRating == null ? null : s.avgRating * 20, f: (s) => s.avgRating.toFixed(1) + ' / 5' }];
+    const vis = { rate: 1, eng: 1, fb: 1 }; let hi = null, hv = null, pin = null;
+    const wrap = el$('div', 'ln-trend'); wrap.style.position = 'relative'; box.appendChild(wrap);
+    wrap.appendChild(el$('p', 'ln-note', 'Click a legend button to show or hide a line. Hover a session for the numbers; click it to pin the details underneath.'));
+    const lg = el$('div', 'ln-leg'), host = el$('div'), det = el$('div', 'ln-pin'), tip = el$('div', 'ln-tip'); wrap.appendChild(lg); wrap.appendChild(host); wrap.appendChild(det); wrap.appendChild(tip);
+    const xs = (i) => T.length === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (T.length - 1), ys = (v) => Tp + PH * (1 - v / 100);
+    const mark = (sh, x, y, c, r) => {
+      if (sh === 'circle') return svgEl('circle', { cx: x, cy: y, r: r, fill: c, stroke: '#fff', 'stroke-width': 1.5 });
+      if (sh === 'square') return svgEl('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, fill: c, stroke: '#fff', 'stroke-width': 1.5 });
+      return svgEl('path', { d: 'M' + x + ' ' + (y - r - 1) + 'L' + (x + r + 1) + ' ' + y + 'L' + x + ' ' + (y + r + 1) + 'L' + (x - r - 1) + ' ' + y + 'Z', fill: c, stroke: '#fff', 'stroke-width': 1.5 }); };
+    const cnt = (s) => s.reg != null && s.reg >= s.att ? s.att + ' of ' + s.reg + ' attended' : s.att + ' attended';
+    const swatch = (m) => { const v = svgEl('svg', { viewBox: '0 0 30 12', width: 30, height: 12 }); v.appendChild(svgEl('line', { x1: 0, y1: 6, x2: 30, y2: 6, stroke: m.c, 'stroke-width': 2.5, 'stroke-dasharray': m.dash })); v.appendChild(mark(m.sh, 15, 6, m.c, 4)); return v; };
+    const draw = () => {
+      const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Trend across sessions: ' + T.map((s) => 'S' + s.no + ' ' + cnt(s)).join(', ') }); svg.style.maxWidth = W + 'px'; svg.style.display = 'block';
+      [0, 25, 50, 75, 100].forEach((g) => { const y = ys(g); svg.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: '#dbe6f3', 'stroke-width': 1 })); const t = svgEl('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--color-fg-muted)' }); t.textContent = g + '%'; svg.appendChild(t); });
+      const sel = hv != null ? hv : pin; if (sel != null) svg.appendChild(svgEl('rect', { x: xs(sel) - 30, y: Tp, width: 60, height: PH, rx: 6, fill: '#3a7fd5', opacity: 0.08 }));
+      T.forEach((s, i) => { const on = sel === i, an = T.length > 1 && i === 0 ? 'start' : (T.length > 1 && i === T.length - 1 ? 'end' : 'middle'), dx = an === 'start' ? -18 : (an === 'end' ? 18 : 0);
+        const t = svgEl('text', { x: xs(i) + dx, y: Tp + PH + 20, 'text-anchor': an, 'font-size': 10.5, fill: on ? '#1f4e8c' : 'var(--color-fg-muted)', 'font-weight': on ? 700 : 400 }); t.textContent = 'S' + s.no + ' \u00b7 ' + s.dateLabel.replace(/ 2026$/, ''); svg.appendChild(t);
+        const t2 = svgEl('text', { x: xs(i) + dx, y: Tp + PH + 37, 'text-anchor': an, 'font-size': 11, fill: '#3a7fd5', 'font-weight': 700 }); t2.textContent = cnt(s); svg.appendChild(t2); });
+      if (hv != null) svg.appendChild(svgEl('line', { x1: xs(hv), x2: xs(hv), y1: Tp, y2: Tp + PH, stroke: '#9db6d8', 'stroke-dasharray': '3 3' }));
+      SER.forEach((m) => { if (!vis[m.k]) return; const dim = hi && hi !== m.k, pts = T.map((s, i) => [xs(i), m.v(s), s, i]).filter((p) => p[1] != null); if (!pts.length) return;
+        svg.appendChild(svgEl('polyline', { points: pts.map((p) => p[0] + ',' + ys(p[1])).join(' '), fill: 'none', stroke: m.c, 'stroke-width': hi === m.k ? 3.6 : 2.5, 'stroke-dasharray': m.dash, 'stroke-linejoin': 'round', opacity: dim ? 0.25 : 1 }));
+        pts.forEach((p) => { const e = mark(m.sh, p[0], ys(p[1]), m.c, (hv === p[3] || pin === p[3]) ? 7 : 5); if (dim) e.setAttribute('opacity', 0.25); svg.appendChild(e); }); });
+      host.replaceChildren(svg);
+      svg.addEventListener('mousemove', (ev) => { const i = idx(svg, ev); if (i !== hv) { hv = i; draw(); return; } place(ev); });
+      svg.addEventListener('mouseleave', () => { hv = null; tip.style.display = 'none'; draw(); });
+      svg.addEventListener('click', (ev) => { const i = idx(svg, ev); pin = pin === i ? null : i; draw(); });
+      if (hv != null) showTip(null);
+      SER.forEach((m) => { chips[m.k].classList.toggle('off', !vis[m.k]); chips[m.k].setAttribute('aria-pressed', String(!!vis[m.k])); });
+      det.replaceChildren(); det.style.display = pin == null ? 'none' : 'block';
+      if (pin != null) { const s = T[pin]; det.appendChild(el$('b', null, 'S' + s.no + ' \u00b7 ' + s.name + ' \u00b7 ' + s.dateLabel)); const tl = el$('div', 'ln-pt');
+        [['Registered', s.reg == null ? '\u2014' : String(s.reg)], ['Attended', String(s.att)], ['Attendance rate', sRate(s) == null ? '\u2014' : Math.round(sRate(s)) + '%'], ['Engagement', s.engPct == null ? '\u2014' : Math.round(s.engPct) + '%'], ['Feedback (of 5)', s.avgRating == null ? '\u2014' : s.avgRating.toFixed(1)], ['Avg time online', s.avgMin == null ? '\u2014' : Math.round(s.avgMin) + ' min']].forEach((q) => { const c = el$('span'); c.appendChild(el$('small', null, q[0])); c.appendChild(el$('b', null, q[1])); tl.appendChild(c); }); det.appendChild(tl); }
+    };
+    const idx = (svg, ev) => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W; let b = 0, bd = 1e9; T.forEach((s, i) => { const d = Math.abs(px - xs(i)); if (d < bd) { bd = d; b = i; } }); return bd < 70 * (r.width / W > 0 ? 1 : 1) ? b : null; };
+    const showTip = () => { const s = T[hv]; tip.replaceChildren(); tip.appendChild(el$('div', 't', 'S' + s.no + ' \u00b7 ' + s.dateLabel));
+      const row = (c, l, v) => { const r = el$('div', 'r'); const a = el$('span'); const d = el$('i', 'd'); d.style.background = c; a.appendChild(d); a.appendChild(document.createTextNode(l)); r.appendChild(a); r.appendChild(el$('b', null, v)); tip.appendChild(r); };
+      row('#3a7fd5', 'Attended / registered', s.reg != null && s.reg >= s.att ? s.att + ' / ' + s.reg : String(s.att));
+      SER.forEach((m) => { if (vis[m.k] && m.v(s) != null) row(m.c, m.l, m.f(s)); }); tip.style.display = 'block'; };
+    const place = (ev) => { const r = wrap.getBoundingClientRect(); let x = ev.clientX - r.left + 16; if (x > r.width - 240) x = ev.clientX - r.left - 236; tip.style.left = Math.max(0, x) + 'px'; tip.style.top = (ev.clientY - r.top - 10) + 'px'; };
+    const chips = {}; SER.forEach((m) => {
+        const b = el$('button', 'ln-chip'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!vis[m.k])); b.appendChild(swatch(m));
+        const tx = el$('span'); tx.appendChild(document.createTextNode(m.l)); tx.appendChild(el$('small', null, m.sub)); b.appendChild(tx);
+        const last = T.slice().reverse().find((s) => m.v(s) != null); const lt = el$('span', 'lt'); lt.appendChild(el$('small', null, 'latest')); lt.appendChild(el$('b', null, last ? m.f(last) : '\u2014')); b.appendChild(lt);
+        b.addEventListener('click', () => { vis[m.k] = !vis[m.k]; draw(); }); b.addEventListener('mouseenter', () => { hi = m.k; draw(); }); b.addEventListener('mouseleave', () => { hi = null; draw(); }); chips[m.k] = b; lg.appendChild(b); });
+    draw();
   };
   const lnAgg = (S) => {
     const tn = LRN.teamNames[lnTeam] || lnTeam, A = tStats(lnTeam), T = A.T;
@@ -2088,6 +2245,11 @@ window.__griXlsx=function(sheets,fname){
     tb2.appendChild(tb2d); sc2.appendChild(tb2); c4.appendChild(sc2);
     c4.appendChild(el$('p', 'ln-note', 'Click a row to open that session. “New” CSOs had not attended an earlier session of this team; “other attendees” are not matched to a directory CSO and are counted, not named.'));
     S.filter((s) => s.quirk).forEach((s) => c4.appendChild(el$('p', 'ln-note', 'S' + s.no + ': ' + s.quirk)));
+    const lastT = T[T.length - 1], fbk = T.filter((x) => x.avgRating != null).pop();
+    c1._bc = { d: 'How attendance, engagement and feedback moved from session to session.', m: [[A.attRate == null ? '\u2014' : Math.round(A.attRate) + '%', 'attendance'], [A.eng == null ? '\u2014' : Math.round(A.eng) + '%', 'engagement'], [A.score == null ? '\u2014' : A.score.toFixed(1) + ' / 5', 'feedback'], [String(T.length), 'sessions']] };
+    c2._bc = { d: 'How many of the team\u2019s sessions each CSO attended.', m: [[A.repeat + ' of ' + A.reached, 'CSOs came back'], [String(all.length), 'attended every session']] };
+    c3._bc = { d: 'Attendance rate, time online, engagement and feedback for each team, side by side.', m: [[String(LRN.teams.length), 'teams']] };
+    c4._bc = { d: 'Every session of this team with its numbers. Click a row to open that session.', m: [[String(S.length), 'sessions'], [S.length ? S[0].dateLabel.replace(/ 2026$/, '') + ' \u2192 ' + S[S.length - 1].dateLabel.replace(/ 2026$/, '') : '', 'dates']] };
   };
   const newRet = (s) => {
     const prior = sesOf(s.team).filter((x) => x.no < s.no); let n = 0, r = 0; const tag = {};
@@ -2266,9 +2428,11 @@ window.__griXlsx=function(sheets,fname){
     const mx = Math.max.apply(null, Object.keys(A.rep).map(Number).concat([1])), cats = [], vals = []; for (let k = 1; k <= mx; k++) { cats.push(String(k)); vals.push(A.rep[k] || 0); }
     const c3 = lnCard('How many sessions did each CSO attend?'); c3.appendChild(el$('p', 'ln-note', 'CSOs of this cohort by number of sessions attended. Click a bar.'));
     lmCols(c3, null, null, cats, [{ n: 'CSOs', v: vals, c: LC[0] }], (ci) => lnCsoDrill(tn + ' \u00b7 attended ' + (ci + 1) + ' session' + (ci ? 's' : ''), null, A.reached.filter((k) => A.per[k][0] === ci + 1), (code) => A.per[code]));
-    const c4 = lnCard('Sessions \u00b7 most attended first'); c4.appendChild(el$('p', 'ln-note', 'Every session, with the attendances from ' + (lnCoh === 'All' ? 'all cohorts' : lnCoh) + ' and the number of CSOs behind them. Click a row to see the CSOs.')); const m4 = A.top.length ? (A.sesAtt[A.top[0]] || 1) : 1;
-    A.top.forEach((id) => { const s = A.sb[id], n = A.sesAtt[id] || 0, k = (A.sesCso[id] || []).length; lnBar(c4, tn1(s.team) + ' \u00b7 ' + s.name + ' (' + s.dateLabel.replace(/ 2026$/, '') + ')', 100 * n / m4, n ? n + ' att. \u00b7 ' + k + ' CSOs' : 'None attended'); const r = c4.lastChild; if (!n) { r.style.opacity = '.6'; return; } r.style.cursor = 'pointer'; r.addEventListener('click', () => lnCsoDrill(s.name, tn1(s.team) + ' \u00b7 CSOs at this session.', A.sesCso[id], (code) => { const e = LRN.cso[code][id]; return [1, e ? e.n : 0]; })); });
-    if (A.noCso.length) c4.appendChild(el$('p', 'ln-note', A.noCso.map((x) => '\u201c' + x.name + '\u201d (' + x.att + ' attended in total)').join(', ') + ' is not shown: its attendance report has no email addresses to match with CSOs.'));
+    const c4 = lnCard('Sessions \u00b7 most attended first'); c4.appendChild(el$('p', 'ln-note', 'Every session, with the attendances from ' + (lnCoh === 'All' ? 'all cohorts' : lnCoh) + ' and the number of CSOs behind them. Click a row to see the CSOs.')); const all = lnCoh === 'All', T = A.top.map((id) => ({ id: id, n: A.sesAtt[id] || 0 })).concat(all ? A.noCso.map((x) => ({ x: x, n: x.att || 0 })) : []).sort((u, v) => v.n - u.n), m4 = T.length ? (T[0].n || 1) : 1;
+    T.forEach((u) => {
+      if (u.x) { const x = u.x; lnBar(c4, tn1(x.team) + ' \u00b7 ' + x.name + ' (' + x.dateLabel.replace(/ 2026$/, '') + ')', 100 * u.n / m4, u.n + ' att. \u00b7 CSOs not matched'); c4.lastChild.querySelector('i').style.background = '#8a63c9'; return; }
+      const id = u.id, s = A.sb[id], n = u.n, k = (A.sesCso[id] || []).length; lnBar(c4, tn1(s.team) + ' \u00b7 ' + s.name + ' (' + s.dateLabel.replace(/ 2026$/, '') + ')', 100 * n / m4, n ? n + ' att. \u00b7 ' + k + ' CSOs' : 'None attended'); const r = c4.lastChild; if (!n) { r.style.opacity = '.6'; return; } r.style.cursor = 'pointer'; r.addEventListener('click', () => lnCsoDrill(s.name, tn1(s.team) + ' \u00b7 CSOs at this session.', A.sesCso[id], (code) => { const e = LRN.cso[code][id]; return [1, e ? e.n : 0]; })); });
+    if (A.noCso.length) c4.appendChild(el$('p', 'ln-note', all ? A.noCso.map((x) => '\u201c' + x.name + '\u201d was held on MS Teams, not the LMS portal, so it has no email addresses to match with CSOs: its ' + x.att + ' attendances are shown as a total and are not split by cohort.').join(' ') : A.noCso.map((x) => '\u201c' + x.name + '\u201d (' + x.att + ' attended in total) is not shown for a single cohort: it was held on MS Teams, so its attendance cannot be matched to CSOs or cohorts.').join(' ')));
     if (lnCoh !== 'All') { const c5 = lnCard('Compare with the other cohorts'); c5.appendChild(el$('p', 'ln-note', 'Share of each cohort\u2019s CSOs reached by at least one session.')); cl.forEach((k) => { const X = cohAgg(k); lnBar(c5, k + (k === lnCoh ? ' (selected)' : ''), 100 * X.reached.length / X.total, pctT(X.reached.length, X.total) + ' \u00b7 ' + X.reached.length + ' of ' + X.total, k !== lnCoh); }); }
     const c6 = lnCard('Not yet reached'); const nr = A.dirs.map((d) => d.code).filter((k) => !A.per[k]); const rw = el$('div', 'ln-bar'); rw.style.gridTemplateColumns = '1fr auto'; rw.appendChild(el$('span', null, nr.length + ' CSOs of ' + (lnCoh === 'All' ? 'all cohorts' : 'this cohort') + ' have not attended any session yet.'));
     const bt = el$('button', 'c6-chip', 'Show the list'); bt.type = 'button'; bt.addEventListener('click', () => lnCsoDrill('Not yet reached \u00b7 ' + tn, 'No session attendance matched to these CSOs.', nr, () => [0, 0])); rw.appendChild(bt); c6.appendChild(rw);
@@ -2645,7 +2809,7 @@ window.__griXlsx=function(sheets,fname){
     document.getElementById('lm-upd').textContent = LMS.updated ? 'Data updated ' + LMS.updated + '.' : '';
     const dl = document.getElementById('lm-dl'); dl.replaceChildren();
     [['Download Excel', lmExcel], ['Download Word report', lmWord]].forEach((x) => { const b = el$('button', null, x[0]); b.type = 'button'; b.addEventListener('click', x[1]); dl.appendChild(b); });
-    lmOut.replaceChildren(); if (lmView === 'overall') lmOverall(); else lmEnrol();
+    lmOut.replaceChildren(); if (lmView === 'overall') lmOverall(); else lmEnrol(); bcWrap(lmOut, 'lm:' + lmView);
   };
   const buildDirX = () => {
     if (!LMS || !DIR) return; const dm = lmDirByName(); let n = 0; DIRX = [];
