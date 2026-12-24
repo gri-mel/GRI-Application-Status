@@ -98,7 +98,7 @@ li.st.done::before{background:var(--b1)}
 .err{color:#a33b2c;margin:8px 0 0;font-size:.9rem}
 .sheet h3.s{font-size:.95rem;color:#2f5f9a;margin:18px 0 6px;font-family:var(--head)}
 .bd{font-size:.76rem;font-weight:700;border-radius:99px;padding:3px 11px;display:inline-block}.E1{background:#fde7d0;color:#7a4410}.E2{background:#dce9fa;color:#1b4a85}.E3{background:#d9f0e2;color:#1d6a41}
-.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#f4f8fc;border-radius:12px;padding:14px 18px;margin:8px 0}
+.rhero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#f4f8fc;border-radius:12px;padding:14px 18px;margin:8px 0}
 .ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center}.ring div{width:78px;height:78px;border-radius:50%;background:#f4f8fc;display:grid;place-items:center;font-size:1.7rem;font-weight:700;color:#1f4e8c;line-height:1;text-align:center}.ring small{display:block;font-size:.62rem;font-weight:400;color:#6b7a90}
 .strip{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:8px 0 4px;font-size:.76rem;font-weight:700}.strip span{display:grid;place-items:center;white-space:nowrap}.strip .s1{background:#fde7d0;color:#7a4410}.strip .s2{background:#dce9fa;color:#1b4a85}.strip .s3{background:#d9f0e2;color:#1d6a41}
 .lg{display:flex;gap:14px;font-size:.76rem;color:#4b5f78;margin:6px 0;flex-wrap:wrap}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
@@ -109,6 +109,12 @@ li.st.done::before{background:var(--b1)}
 .sheet table,.prt table{width:100%;border-collapse:collapse;font-size:.82rem}.sheet th,.prt th{background:#1f4e8c;color:#fff;text-align:left;padding:6px 8px}.sheet td,.prt td{padding:6px 8px;border-bottom:1px solid #d3e0f0;vertical-align:top}.sheet tr:nth-child(even) td,.prt tr:nth-child(even) td{background:#f4f8fc}
 .sheet details{border:1px solid #d3e0f0;border-radius:8px;margin:6px 0}.sheet summary{padding:9px 12px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}.sheet summary .n{margin-left:auto;color:#4b5f78;font-weight:400}
 .qa div{padding:8px 12px;border-top:1px solid #e6edf6;font-size:.84rem}.qa i{display:block;margin-top:3px;padding:6px 10px;border-left:4px solid #7fb1e6;background:#f4f8fc;border-radius:0 6px 6px 0;font-style:normal}.qa .un{color:#a33b2c;font-style:italic;border-color:#e0b4ab}
+.rp{background:#eef3f9;margin:0 -22px;padding:4px 22px 6px}
+.cd{background:#fff;border:1px solid #bcd0e6;border-radius:12px;margin:14px 0;overflow:hidden}
+.cdh{background:#e8f1fb;border-bottom:1px solid #bcd0e6;padding:9px 14px;font-family:var(--head);font-weight:700;font-size:.95rem;color:#1f3a5f}
+.cdb{padding:14px 16px}.cdb>.rhero{margin:0 0 10px;background:#fff;padding:0}
+.cdb p{margin:0 0 10px;line-height:1.55;font-size:.9rem}.cdb p:last-child{margin-bottom:0}
+.tw{overflow-x:auto}.cdb .bx{background:#f9fbfe}.cdb details{background:#fff}
 .prt{display:none}
 .prt .pg{width:794px;height:1123px;overflow:hidden;padding:64px;position:relative;font-family:Calibri,Carlito,Arial,sans-serif;font-size:11pt;color:#14243a;background:#fff;box-sizing:border-box}
 .prt h1{font-weight:400;font-size:24pt;color:#1f3a5f;margin:0 0 6px;border-bottom:2px solid #3d78b8;padding-bottom:6px}.prt h2{font-size:14pt;color:#2f5f9a;margin:16px 0 8px}.prt p{line-height:1.45;margin:0 0 8px}
@@ -183,7 +189,7 @@ function pinSheet(e){
     try{report(p,d)}catch(x){er.textContent='The report could not be shown. Please contact the GRI team.';er.hidden=false;go.disabled=false;go.textContent='Open report'}})}
 /* ---- shared pieces ---- */
 function cnt(d){var c=[0,0,0];d.t.forEach(function(t){if(t.s!=null)c[t.s<=2?0:t.s<=3.2?1:2]++});return c}
-function ringHtml(d,big){var b=band(d.o),sz=big?124:104,r=sz/2-9,c=2*Math.PI*r,f=c*d.o/4;return '<div class="hero"><div style="position:relative;width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="#e3eaf3" stroke-width="14"/><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+b[2]+'" stroke-width="14" stroke-linecap="butt" stroke-dasharray="'+f+' '+c+'" transform="rotate(-90 '+sz/2+' '+sz/2+')"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:'+(big?'2rem':'1.7rem')+';font-weight:700;color:#1f4e8c;line-height:1"><span>'+d.o.toFixed(1)+'<small style="display:block;font-size:.62rem;font-weight:400;color:#6b7a90;margin-top:3px">out of 4</small></span></div></div><div><div style="margin-bottom:6px"><span class="bd '+b[1]+'">'+b[0]+'</span></div><div class="sm" style="margin:0">Average of the ten area scores.</div></div></div>'}
+function ringHtml(d,big){var b=band(d.o),sz=big?124:104,r=sz/2-9,c=2*Math.PI*r,f=c*d.o/4;return '<div class="rhero"><div style="position:relative;width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="#e3eaf3" stroke-width="14"/><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+b[2]+'" stroke-width="14" stroke-linecap="butt" stroke-dasharray="'+f+' '+c+'" transform="rotate(-90 '+sz/2+' '+sz/2+')"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:'+(big?'2rem':'1.7rem')+';font-weight:700;color:#1f4e8c;line-height:1"><span>'+d.o.toFixed(1)+'<small style="display:block;font-size:.62rem;font-weight:400;color:#6b7a90;margin-top:3px">out of 4</small></span></div></div><div><div style="margin-bottom:6px"><span class="bd '+b[1]+'">'+b[0]+'</span></div><div class="sm" style="margin:0">Average of the ten area scores.</div></div></div>'}
 function stripHtml(d){var c=cnt(d);return '<div class="strip">'+(c[0]?'<span class="s1" style="flex:'+c[0]+'">'+c[0]+' Emerging</span>':'')+(c[1]?'<span class="s2" style="flex:'+c[1]+'">'+c[1]+' Evolving</span>':'')+(c[2]?'<span class="s3" style="flex:'+c[2]+'">'+c[2]+' Established</span>':'')+'</div><div class="sm" style="margin:0">Number of the ten areas in each band</div>'}
 function legHtml(){return '<div class="lg"><span><i style="background:#e9a35f"></i>Emerging</span><span><i style="background:#4f95dc"></i>Evolving</span><span><i style="background:#3aa06b"></i>Established</span></div>'}
 function barsHtml(d){return d.t.filter(function(t){return t.s!=null}).map(function(t){return '<div class="brow"><span>'+esc(t.n)+'</span><div class="trk" style="background:linear-gradient(90deg,#fdf0e1 0 50%,#e8f0fb 50% 80%,#e6f5ec 80%)"><div class="f" style="width:'+(t.s/4*100)+'%;background:'+band(t.s)[2]+'"></div></div><b>'+t.s.toFixed(1)+'</b></div>'}).join('')+legHtml()}
@@ -208,7 +214,14 @@ function annexView(d){return d.t.map(function(t,i){var rows=QL.q.map(function(q,
 function report(p,d){
   p.replaceChildren();var hd=el('div','ph'),tt=el('div');tt.appendChild(el('h2',null,'Your needs assessment report'));tt.appendChild(el('div','sm',(d.org||'')+' · Needs Assessment'));hd.appendChild(tt);
   var bt=el('div','bt'),dl=el('button','dl','Download report');dl.type='button';dl.title='Saves your report as a PDF';dl.addEventListener('click',function(){downloadPdf(d,dl)});var x=el('button','x','Close');x.type='button';x.addEventListener('click',p._close);bt.appendChild(dl);bt.appendChild(x);hd.appendChild(bt);p.appendChild(hd);
-  var w=el('div');w.innerHTML=ringHtml(d)+stripHtml(d)+'<h3 class="s">Summary</h3>'+summHtml(d)+'<h3 class="s">Your ten areas at a glance</h3>'+radarHtml(d)+twoHtml(d)+'<h3 class="s">Scores by area</h3>'+barsHtml(d)+'<h3 class="s">How your answers were spread</h3><div class="sm">Each bar shows how many scored answers in that area sit at each step.</div>'+profHtml(d)+'<h3 class="s">Area by area</h3>'+tblHtml(d)+melHtml(d)+'<h3 class="s">Your responses</h3><div class="sm">Your answers, exactly as submitted. Open an area to read them.</div>'+annexView(d);p.appendChild(w)}
+  function cd(t,inner,sub){return '<section class="cd"><div class="cdh">'+t+'</div><div class="cdb">'+(sub?'<div class="sm">'+sub+'</div>':'')+inner+'</div></section>'}
+  var w=el('div','rp');w.innerHTML='<section class="cd"><div class="cdb">'+ringHtml(d)+stripHtml(d)+'</div></section>'
+    +cd('Summary',summHtml(d))
+    +cd('Your ten areas at a glance',radarHtml(d)+twoHtml(d))
+    +cd('Scores by area',barsHtml(d))
+    +cd('How your answers were spread',profHtml(d),'Each bar shows how many scored answers in that area sit at each step.')
+    +cd('Area by area','<div class="tw">'+tblHtml(d)+'</div>'+melHtml(d))
+    +cd('Your responses',annexView(d),'Your answers, exactly as submitted. Open an area to read them.');p.appendChild(w)}
 /* ---- PDF download (G1 front page, page 2, annex) ---- */
 function pf(){return '<div class="ftr"><span>Grassroots Resilience Institute · Needs Assessment scorecard</span><span class="pn"></span></div>'}
 function lib(u){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
