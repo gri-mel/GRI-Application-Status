@@ -410,6 +410,9 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .nq-q2{padding:8px 0;border-top:1px solid #eef2f7}.nq-q2:first-of-type{border-top:0}
 .nr-lad{display:flex;gap:3px;margin-top:6px}.nr-lad i{flex:1;height:16px;border-radius:3px;background:#eef1f5;font-style:normal;color:#fff;font-size:.65rem;font-weight:700;line-height:16px;text-align:center}.nr-lad i.pass{background:#a9c6e8}.nr-lad i.on{background:#1f4e8c}
 .nr-ll{display:flex;justify-content:space-between;font-size:.68rem;color:#5b6777;margin-top:2px}
+.nc-ch{border-top:1px solid #e1e7ef}.nc-hd{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:10px 2px;font:inherit;cursor:pointer;text-align:left;color:#1b2a3d}.nc-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;border:1px solid rgba(0,0,0,.06)}.nc-lb{font-weight:600}.nc-n{color:#5b6777}.nc-cv{margin-left:auto;color:#5b6777;transition:transform .15s}.nc-ch.open .nc-cv{transform:rotate(180deg)}
+.nc-bd{padding:0 0 10px 20px}.nc-q{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;width:100%;background:none;border:0;padding:6px 0;font:inherit;font-size:.88rem;cursor:pointer;text-align:left;color:#1b2a3d}.nc-pm{color:#5b6777;flex:0 0 auto}
+.nc-a{border-left:3px solid #c3ccd8;padding:2px 0 2px 12px;margin:2px 0 8px;display:flex;gap:12px;justify-content:space-between;font-size:.88rem}.nc-a[hidden]{display:none}.nc-bd[hidden]{display:none}.nc-at{flex:1}.nc-cd{font-size:.72rem;color:#7a8696;font-weight:700;letter-spacing:.03em;white-space:nowrap}
 </style>
 
 </head><body>
@@ -3204,10 +3207,19 @@ window.__griXlsx=function(sheets,fname){
       if (!z) { panH.appendChild(el$('p', 'ln-note', 'Question answers are not available for ' + lbl + ' (' + cy[cur][1] + '). Scores and bands come from the MEL analysis files.')); return; }
       const ks = []; z.q.forEach((q, k) => { if (q[0] === th) ks.push(k); });
       const sc = ks.some((k) => z.e[k] && z.e[k][0] != null);
-      panH.appendChild(el$('p', 'ln-note', 'Exact answers given in ' + lbl + ', in English.' + (sc ? ' The bar shows where each answer sits on the 4-step scale.' : ' Question scores are not shown for this theme: they were not recorded for this cycle, or they do not add up to the theme score in the MEL analysis files.')));
-      ks.forEach((k) => { const q = z.q[k], e = z.e[k]; const r = el$('div', 'nq-q2'); r.appendChild(el$('div', 'nq-qt', q[1])); r.appendChild(el$('div', 'nq-a', e && e[1] ? e[1] : (e && e[0] != null ? 'Answer text not recorded' : 'Not answered')));
-        if (e && e[0] != null) { const ld = el$('div', 'nr-lad'); for (let s2 = 1; s2 <= 4; s2++) { const b = el$('i', s2 === e[0] ? 'on' : (s2 < e[0] ? 'pass' : null)); if (s2 === e[0]) b.textContent = String(s2); ld.appendChild(b); } r.appendChild(ld); const ll = el$('div', 'nr-ll'); ll.appendChild(el$('span', null, 'Lowest')); ll.appendChild(el$('span', null, 'Highest')); r.appendChild(ll); }
-        panH.appendChild(r); });
+      panH.appendChild(el$('p', 'ln-note', 'Exact answers given in ' + lbl + ', in English.' + (sc ? ' Answers are grouped by how far along they are: Starting, Growing, Good, Strong.' : ' Question scores are not shown for this theme: they were not recorded for this cycle, or they do not add up to the theme score in the MEL analysis files.')));
+      const CH = [['Starting', '#fde7d0'], ['Growing', '#a9c6e8'], ['Good', '#5f93d1'], ['Strong', '#1f4e8c'], ['Written answers', '#eef1f5']], grp = [[], [], [], [], []];
+      ks.forEach((k) => { const e = z.e[k]; grp[e && e[0] != null ? Math.min(Math.max(e[0], 1), 4) - 1 : 4].push(k); });
+      grp.forEach((arr, gi) => { if (!arr.length) return;
+        const ch = el$('div', 'nc-ch'), hd = el$('button', 'nc-hd'); hd.type = 'button'; hd.setAttribute('aria-expanded', 'false');
+        const dot = el$('i', 'nc-dot'); dot.style.background = CH[gi][1]; hd.appendChild(dot); hd.appendChild(el$('span', 'nc-lb', CH[gi][0])); hd.appendChild(el$('span', 'nc-n', String(arr.length))); const cv = el$('span', 'nc-cv', '\u2304'); hd.appendChild(cv);
+        const bd = el$('div', 'nc-bd'); bd.hidden = true;
+        arr.forEach((k) => { const q = z.q[k], e = z.e[k]; const qb = el$('button', 'nc-q'); qb.type = 'button'; qb.setAttribute('aria-expanded', 'false'); qb.appendChild(el$('span', null, q[1])); const pm = el$('span', 'nc-pm', '+'); qb.appendChild(pm);
+          const an = el$('div', 'nc-a'); an.hidden = true; an.style.borderLeftColor = CH[gi][1] === '#eef1f5' ? '#c3ccd8' : CH[gi][1]; an.appendChild(el$('div', 'nc-at', e && e[1] ? e[1] : (e && e[0] != null ? 'Answer text not recorded' : 'Not answered'))); an.appendChild(el$('span', 'nc-cd', code || ''));
+          qb.addEventListener('click', () => { const o = an.hidden; an.hidden = !o; pm.textContent = o ? '\u2212' : '+'; qb.setAttribute('aria-expanded', String(o)); });
+          bd.appendChild(qb); bd.appendChild(an); });
+        hd.addEventListener('click', () => { const o = bd.hidden; bd.hidden = !o; ch.classList.toggle('open', o); hd.setAttribute('aria-expanded', String(o)); });
+        ch.appendChild(hd); ch.appendChild(bd); panH.appendChild(ch); });
     };
     const draw = () => { lab.innerHTML = ''; lab.appendChild(el$('b', null, cy[cur][0])); lab.appendChild(document.createTextNode(' ' + cy[cur][1])); tiles(); radar(); panel(); };
     rng.addEventListener('input', () => { cur = +rng.value; if (n.s[th][cur] == null) { const b = lowest(cur); if (b >= 0) th = b; } draw(); });
