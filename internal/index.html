@@ -362,6 +362,12 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .ln-thead h4{margin:0;flex:0 0 170px;font-size:.9rem;color:#1f4e8c;display:flex;align-items:center;gap:8px}.ln-thead .m{display:flex;gap:20px;flex:1;flex-wrap:wrap;font-size:.72rem;color:var(--color-fg-muted)}.ln-thead .m b{display:block;font-size:1rem;color:var(--color-fg)}.ln-thead .c{color:#3a7fd5;font-size:.78rem;white-space:nowrap}
 .ln-tsess{padding:4px 16px 12px;background:var(--color-panel,#fff)}
 .ln-key{margin-bottom:8px}.ln-key .tms{flex:1 1 100%;gap:6px 14px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--color-border-line,#dbe6f4)}
+
+.ps-cal{display:flex;flex-wrap:wrap;gap:6px 18px;padding:6px 4px}.ps-mo{width:218px}.ps-mh{font:inherit;font-weight:700;color:var(--b1);background:none;border:1px solid transparent;border-radius:6px;padding:2px 6px;cursor:pointer;margin-bottom:4px}.ps-mh:hover{border-color:var(--b1)}.ps-mh.on{background:var(--b1);color:#fff}
+.ps-g{display:grid;grid-template-columns:repeat(7,28px);gap:3px}.ps-wd{font-size:.7rem;text-align:center;color:var(--color-fg-muted)}
+.ps-day{width:28px;height:28px;border-radius:5px;border:0;font:inherit;font-size:.68rem;display:flex;align-items:center;justify-content:center;color:#14233a;padding:0}button.ps-day{cursor:pointer}button.ps-day:hover,button.ps-day:focus-visible{outline:2px solid #14233a}
+.l0{background:#eef2f8;color:#9aa8bb}.l1{background:#d6e6f7}.l2{background:#a9cdee}.l3{background:#6aa6e0;color:#fff}.l4{background:#3a82d4;color:#fff}.l5{background:#1f4e8c;color:#fff}
+.ps-leg{display:flex;gap:4px;align-items:center;font-size:.75rem;color:var(--color-fg-muted);padding:6px 4px}.ps-leg i{width:16px;height:12px;border-radius:3px;display:inline-block}
 </style>
 
 </head><body>
@@ -3058,6 +3064,27 @@ window.__griXlsx=function(sheets,fname){
     left.appendChild(el$('p', 'ln-note', 'Darker = more ' + label + '. Click a State to filter the page. Map: svg-maps/india, CC BY 4.0.'));
     return left;
   };
+  // calendar of days: one small calendar per month, each day coloured by hours of support
+  const prtCal = (host, rows, selMon, onMonth, onDay) => {
+    const by = {}; rows.filter((r) => r.d).forEach((r) => { const x = by[r.d] = by[r.d] || { m: 0, n: 0 }; x.m += r.min; x.n++; });
+    const ds = Object.keys(by).sort(); if (!ds.length) { host.appendChild(el$('p', 'c6-note', 'No dated sessions to show.')); return; }
+    const lvl = (h) => h <= 0 ? 0 : h < 1.5 ? 1 : h < 3 ? 2 : h < 5 ? 3 : h < 8 ? 4 : 5;
+    const y0 = +ds[0].slice(0, 4), m0 = +ds[0].slice(5, 7) - 1, y1 = +ds[ds.length - 1].slice(0, 4), m1 = +ds[ds.length - 1].slice(5, 7) - 1;
+    const wrap = el$('div', 'ps-cal'); host.appendChild(wrap);
+    for (let y = y0, m = m0; y < y1 || (y === y1 && m <= m1); m++) {
+      if (m > 11) { m = 0; y++; if (y > y1 || (y === y1 && m > m1)) break; }
+      const key = y + '-' + String(m + 1).padStart(2, '0'); const mt = pSum(Object.keys(by).filter((k) => k.slice(0, 7) === key), (k) => by[k].m);
+      const box = el$('div', 'ps-mo'); const hb = el$('button', 'ps-mh' + (selMon === key ? ' on' : ''), pMon(key) + ' \u00b7 ' + pHn(mt) + ' h'); hb.type = 'button'; hb.setAttribute('aria-pressed', selMon === key ? 'true' : 'false'); hb.addEventListener('click', () => onMonth(key)); box.appendChild(hb);
+      const g = el$('div', 'ps-g'); ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach((d) => g.appendChild(el$('span', 'ps-wd', d)));
+      const f = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(); for (let i = 0; i < f; i++) g.appendChild(el$('span'));
+      for (let d = 1; d <= n; d++) { const iso = key + '-' + String(d).padStart(2, '0'), x = by[iso]; const c = el$(x ? 'button' : 'span', 'ps-day l' + lvl(x ? x.m / 60 : 0), String(d));
+        if (x) { c.type = 'button'; c.setAttribute('aria-label', pDate(iso) + ': ' + pH(x.m) + ', ' + x.n + ' session' + (x.n === 1 ? '' : 's')); c.addEventListener('click', () => onDay(iso, rows)); c.addEventListener('mousemove', (ev) => lmTip.show(ev, pDate(iso) + ': ' + pH(x.m) + ' \u00b7 ' + x.n + ' session' + (x.n === 1 ? '' : 's') + ' (click for details)')); c.addEventListener('mouseleave', lmTip.hide); }
+        g.appendChild(c); }
+      box.appendChild(g); wrap.appendChild(box);
+    }
+    const lg = el$('div', 'ps-leg'); lg.appendChild(document.createTextNode('Less ')); for (let i = 0; i <= 5; i++) lg.appendChild(el$('i', 'l' + i)); lg.appendChild(document.createTextNode(' More \u00b7 hours of support on the day')); host.appendChild(lg);
+    const nd = rows.filter((r) => !r.d).length; if (nd) host.appendChild(el$('p', 'ln-note', nd + ' session' + (nd === 1 ? ' has' : 's have') + ' no date in the sheet and cannot be placed on the calendar.'));
+  };
   // ---------- 1:1 Partner support ----------
   const prtO2O = (host) => {
     const ALL = PRT.o2o.slice(); const F = { mon: 'All', coh: 'All', svc: 'All', med: 'All' };
@@ -3087,6 +3114,14 @@ window.__griXlsx=function(sheets,fname){
     };
     const orgRows = (R) => { const m = new Map(); R.forEach((r) => { const x = m.get(r.org) || { org: r.org, coh: r.coh, state: r.state, dist: r.dist, n: 0, min: 0, last: '', svcs: new Set() }; x.n++; x.min += r.min; if (r.d && r.d > x.last) x.last = r.d; x.svcs.add(r.svc); m.set(r.org, x); }); return Array.from(m.values()).sort((a, b) => b.min - a.min); };
     const sessList = (R) => ({ name: 'Sessions', h: 'Sessions', head: ['Date', 'Organisation', 'Cohort / Need based', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes', 'Status'], rows: R.slice().sort((a, b) => (a.d || '') < (b.d || '') ? -1 : 1).map((r) => [r.d || '', r.org, r.coh, r.svc, r.who, r.med, r.typ, r.min, r.st]) });
+    const dayPanel = (iso, R0) => {
+      const R = R0.filter((r) => r.d === iso), b = lmSide.body(); b.replaceChildren(); const hd = el$('div', 'lm-drh'); const dt = new Date(iso + 'T00:00:00');
+      hd.appendChild(el$('h4', null, pDate(iso))); const x = el$('button', 'lm-x', 'Close'); x.type = 'button'; x.addEventListener('click', () => lmSide.hide()); hd.appendChild(x); b.appendChild(hd);
+      b.appendChild(el$('div', 'lm-sub', ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()]));
+      const kp = el$('div', 'lm-kpis'); [[pH(pSum(R, (r) => r.min)), 'Time spent'], [R.length, 'Sessions'], [new Set(R.map((r) => r.org)).size, 'Organisations']].forEach((k) => { const d = el$('div'); d.appendChild(el$('b', null, String(k[0]))); d.appendChild(document.createTextNode(k[1])); kp.appendChild(d); }); b.appendChild(kp);
+      const act = el$('div', 'ps-bar'); pBtn(act, 'Download this day (Excel)', () => pExcel([{ name: 'Sessions', head: ['Organisation', 'Cohort / Need based', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes'], rows: R.map((r) => [r.org, r.coh, r.svc, r.who, r.med, r.typ, r.min]) }], 'GRI_partner_support_' + iso + '.xlsx'), false); b.appendChild(act);
+      lmTable(b, ['Organisation', 'Team', 'Resource person', 'Medium', 'Min'], R.map((r) => [r.org, r.svc, r.who, r.med, r.min]), 4); b.appendChild(el$('div', 'lm-sub', 'Session remarks are not shown on the dashboard.')); lmSide.show(); lmSide.top();
+    };
     const orgPanel = (name) => {
       const R = ALL.filter((r) => r.org === name).sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1), b = lmSide.body(); b.replaceChildren(); const hd = el$('div', 'lm-drh'); hd.appendChild(el$('h4', null, name)); const x = el$('button', 'lm-x', 'Close'); x.type = 'button'; x.addEventListener('click', () => lmSide.hide()); hd.appendChild(x); b.appendChild(hd);
       b.appendChild(el$('div', 'lm-sub', R[0].coh + (R[0].state ? ' \u00b7 ' + R[0].state : '') + (R[0].dist ? ' \u00b7 ' + R[0].dist : '')));
@@ -3103,10 +3138,9 @@ window.__griXlsx=function(sheets,fname){
       pBtn(bar, 'Download data (Excel)', () => pExcel(secs(R).concat([sessList(R)]), 'GRI_partner_support_1to1_' + new Date().toISOString().slice(0, 10) + '.xlsx'));
       if (!R.length) { out.appendChild(el$('p', 'c6-note', 'No sessions match this selection.')); return; }
       const tot = pSum(R, (r) => r.min); pTiles(out, [[R.length, 'sessions'], [pH(tot), 'time spent'], [new Set(R.map((r) => r.org)).size, 'organisations supported'], [Math.round(tot / R.length) + ' min', 'average session'], [new Set(R.map((r) => r.who)).size, 'resource persons']]);
-      const nd = R.filter((r) => !r.d).length; if (nd) out.appendChild(el$('p', 'ln-note', nd + ' session' + (nd === 1 ? ' has' : 's have') + ' no date in the sheet, so they are left out of the month chart only.'));
-      const two = pTwo(out); const mon = pGroup(Rm.filter((r) => r.d), (r) => r.d.slice(0, 7), (r) => r.min).sort((a, b) => a.n < b.n ? -1 : 1);
-      lmCols(two, 'Time spent by month (hours)', 'Click a bar to filter by month.', mon.map((x) => pMon(x.n)), [{ n: 'Hours', v: mon.map((x) => pHn(x.v)), c: LC[0] }], (ci) => { F.mon = mon[ci].n; draw(); });
-      const sv = pGroup(R, (r) => r.svc, (r) => r.min).sort((a, b) => b.v - a.v); lmHBars(two, 'Time spent by team (hours)', 'The team is the OD area. Click a bar to filter.', sv.map((x) => ({ n: x.n + ' (' + x.c + ' sessions)', v: [pHn(x.v)] })), ['Hours'], [LC[0]], (ri) => { F.svc = sv[ri].n; draw(); }, null, (v) => v + ' h');
+      const calc = pCard(out, 'Support given, day by day (hours)', 'Each square is one day. Darker = more hours of support that day. Click a day to see its sessions. Click a month name to filter the whole page to that month.');
+      prtCal(calc, Rm, F.mon, (m) => { F.mon = F.mon === m ? 'All' : m; draw(); }, dayPanel);
+      const sv = pGroup(R, (r) => r.svc, (r) => r.min).sort((a, b) => b.v - a.v); lmHBars(out, 'Time spent by team (hours)', 'The team is the OD area. Click a bar to filter.', sv.map((x) => ({ n: x.n + ' (' + x.c + ' sessions)', v: [pHn(x.v)] })), ['Hours'], [LC[0]], (ri) => { F.svc = sv[ri].n; draw(); }, null, (v) => v + ' h');
       const hc = pCard(out, 'Hours by team and cohort / need based', 'Darker = more hours. Click a cell to filter both. \u201cNot set\u201d = no cohort in the sheet.');
       const cl = Array.from(new Set(R.map((r) => r.coh))).sort((a, b) => cohOrder(a) < cohOrder(b) ? -1 : 1);
       pHeatTable(hc, sv.map((x) => x.n), cl, sv.map((x) => cl.map((c) => pSum(R.filter((r) => r.svc === x.n && r.coh === c), (r) => r.min))), (t, c) => { F.svc = t; F.coh = c; draw(); });
