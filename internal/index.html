@@ -185,6 +185,10 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-dd1 > summary:focus-visible, .c6-dd2 > summary:focus-visible { outline: 2px solid var(--b2); outline-offset: 2px; }
 .c6-dd2 > .c6-dg { margin: 8px 0 4px; }
 .rt-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 12px}.rt-t{background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:12px;padding:10px 12px}.rt-t b{font-size:1.35rem;color:#1f4e8c}.rt-t div{font-size:.8rem;color:var(--cds-text-secondary)}.c6 td.heat span{white-space:nowrap}
+
+.ps-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.ps-sp{flex:1}.ps-f{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--color-fg-muted)}
+.ps-btn{font:inherit;border:1px solid var(--b1);background:var(--b1);color:#fff;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer}.ps-btn.o{background:var(--color-panel);color:var(--b1)}.ps-btn:disabled{opacity:.6;cursor:default}
+.ps-h{font-family:var(--font-anthropic-serif);font-size:1.5rem;margin:8px 0 2px;color:var(--b2)}.ps-heat td.n{min-width:70px}.ps-map{text-align:center}
 </style>
 <style>#trk-card[hidden]{display:none}#trk-card a{color:var(--color-link,inherit);text-decoration:underline}</style>
 <style>#trk-tile.on{cursor:pointer;outline:2px solid var(--b2,#3b82d0);outline-offset:-2px}#trk-tile .trk-h{display:block;font-size:12px;color:var(--b1,#1f4e8c);margin-top:4px}#trk-tile .trk-h[hidden]{display:none}
@@ -915,6 +919,26 @@ window.__griLearnReport=function(m){
   });
   b+=para('Report created '+today+(as?' from dashboard data last updated '+as:'')+'. Figures are a snapshot and may have changed since. Only confident matches with the CSO directory are named; other attendees are counted only.',{color:'7A8AA0',sz:18,before:240});
   save(pack(b,[],false),m.file+'_'+today+'.docx');
+};
+
+// partner support / helpline reports: tables plus optional SVG pictures (the map)
+window.__griPartnerReport=async function(m){
+  var today=new Date().toISOString().slice(0,10),asof=document.getElementById('asof'),as=asof&&asof.textContent&&asof.textContent.trim()!=='\u2014'?asof.textContent.trim():'';
+  var imgs=[];
+  for(var i=0;i<(m.charts||[]).length;i++){var c=m.charts[i];if(c[0]&&c[0].querySelector&&c[0].querySelector('svg')){var im=await window.__chartRender(c[0],c[1]);if(im)imgs.push(im);}}
+  var b='';
+  b+=para('Internal and confidential \u2013 for GRI team use only',{color:'7A8AA0',sz:18,after:60});
+  b+=para(m.title,{style:'Title'});
+  b+=para(m.sub,{color:'4B5F78',sz:24,after:120});
+  (m.intro||[]).forEach(function(t){b+=para(t,{color:'4B5F78',sz:20,after:80});});
+  imgs.forEach(function(im,i){var EMU=9525,MAX=5400000,cx=Math.min(MAX,Math.round(im.cssW*EMU)),cy=Math.round(cx*im.h/im.w);b+=para(im.title,{style:'Heading1'})+picture(i+1,cx,cy,im.title);});
+  m.sections.forEach(function(sec){
+    b+=para(sec.h,{style:'Heading1',keep:1});
+    (sec.notes||[]).forEach(function(t){b+=para(t,{color:'4B5F78',sz:18,after:60});});
+    if(sec.rows&&sec.rows.length){b+=table(sec);b+=para('',{after:60});}
+  });
+  b+=para('Report created '+today+(as?' from dashboard data last updated '+as:'')+'. Figures are a snapshot and may have changed since.',{color:'7A8AA0',sz:18,before:240});
+  save(pack(b,imgs,false),m.file+'_'+today+'.docx');
 };
 
 // plain Excel workbook: sheets=[{name,head:[..],rows:[[..]],pct:[colIdx]}]
@@ -2995,24 +3019,205 @@ window.__griXlsx=function(sheets,fname){
       const seg = el$('span', 'c6-seg'); [['master', 'Master dashboard'], ['backend', 'Backend 360 dashboard']].forEach((v) => { const x = el$('button', null, v[1]); x.type = 'button'; x.setAttribute('aria-selected', String(('sec-' + v[0]) === sid)); x.addEventListener('click', () => show(v[0])); seg.appendChild(x); }); bar.appendChild(seg); sc.insertBefore(bar, sc.firstChild); });
     document.getElementById('tab-cohort').addEventListener('click', () => show('cohort'));
   })();
-  // Partner Support: landing with three cards (Field visit, Monthly call data, 1:1 Partner support)
+  window.__griDirList = () => (DIR || []).filter((d) => d.eng === 'Cohort');
+  // ===== Partner Support pages: 1:1 Partner support and Helpline CMS record =====
+  let PRT = null;
+  const pFile = (s) => String(s).replace(/[^A-Za-z0-9_-]+/g, '_');
+  const pH = (m) => { const h = m / 60; return (h >= 100 ? Math.round(h) : Math.round(h * 10) / 10).toLocaleString('en-IN') + ' h'; };
+  const pHn = (m) => Math.round(m / 6) / 10;
+  const pMon = (m) => LM_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4);
+  const pDate = (iso) => iso ? iso.slice(8, 10) + ' ' + LM_MON[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4) : '\u2014';
+  const pSum = (a, f) => a.reduce((x, r) => x + f(r), 0);
+  const pGroup = (rows, key, val) => { const m = new Map(); rows.forEach((r) => { const k = key(r); const x = m.get(k) || { n: k, c: 0, v: 0 }; x.c++; x.v += val ? val(r) : 1; m.set(k, x); }); return Array.from(m.values()); };
+  const pPct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const pCard = (host, title, note) => { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, title)); if (note) c.appendChild(el$('p', 'ln-note', note)); host.appendChild(c); return c; };
+  const pTiles = (host, arr) => { const t = el$('div', 'c6-tiles'); arr.forEach((x) => { const d = el$('div', 'c6-tile'); d.appendChild(el$('span', 'n', String(x[0]))); d.appendChild(el$('span', 'l', x[1])); if (x[2]) d.appendChild(el$('span', 'l', x[2])).style.display = 'block'; t.appendChild(d); }); host.appendChild(t); };
+  const pSelect = (bar, label, opts, get, set) => { const w = el$('label', 'ps-f'); w.appendChild(el$('span', null, label)); const s = el$('select', 'dash-select'); opts.forEach((o) => { const x = el$('option', null, o); x.value = o; s.appendChild(x); }); s.value = get(); s.addEventListener('change', () => set(s.value)); w.appendChild(s); bar.appendChild(w); };
+  const pBtn = (bar, text, fn, solid) => { const b = el$('button', 'ps-btn' + (solid ? '' : ' o'), text); b.type = 'button'; b.addEventListener('click', async () => { const old = b.textContent; b.disabled = true; b.textContent = 'Preparing\u2026'; try { await fn(); } catch (e) { b.textContent = 'Not available'; await new Promise((r) => setTimeout(r, 2000)); } b.disabled = false; b.textContent = old; }); bar.appendChild(b); return b; };
+  const pTwo = (host) => { const t = el$('div', 'lm-two'); host.appendChild(t); return t; };
+  const pSec = (head, rows, extra) => Object.assign({ head, rows }, extra || {});
+  // Word report: one table per section; widths add up to the page width
+  const pWidths = (n) => { const first = n > 4 ? 2600 : 3400, rest = Math.floor((9638 - first) / (n - 1)); return [first].concat(Array(n - 1).fill(rest)); };
+  const pWord = (title, sub, intro, secs, file, charts) => window.__griPartnerReport({ title, sub, intro, file, charts: charts || [], sections: secs.filter((s) => s.rows.length).map((s) => ({ h: s.h, head: s.head, rows: s.rows.map((r) => r.map((x) => typeof x === 'number' ? x.toLocaleString('en-IN') : String(x == null ? '' : x))), widths: pWidths(s.head.length), sz: 18, notes: s.notes })) });
+  const pExcel = (sheets, file) => window.__griXlsx(sheets.filter((s) => s.rows.length).map((s) => ({ name: s.name || s.h, head: s.head, rows: s.rows })), file);
+  const pOpts = (arr, all) => [all || 'All'].concat(arr);
+  const pHeatTable = (host, rowN, colN, M, onCell, unit) => {
+    const mx = Math.max(1, Math.max.apply(null, M.map((r) => Math.max.apply(null, r)))); const wrap = el$('div', 'c6-scroll'); const t = el$('table', 'ln-tbl ps-heat'); t.style.width = '100%';
+    const hr = el$('tr'); hr.appendChild(el$('th', '', 'Team')); colN.forEach((c) => hr.appendChild(el$('th', 'n', c))); hr.appendChild(el$('th', 'n', 'Total')); t.appendChild(hr);
+    rowN.forEach((rn, ri) => { const tr = el$('tr'); tr.appendChild(el$('td', '', rn)); M[ri].forEach((v, ci) => { const td = el$('td', 'n', v ? pHn(v) + ' h' : '\u2013'); if (v) { const a = 0.12 + 0.78 * v / mx; td.style.background = 'rgba(31,78,140,' + a.toFixed(2) + ')'; td.style.color = a > 0.5 ? '#fff' : ''; td.style.cursor = 'pointer'; td.title = rn + ' \u00b7 ' + colN[ci] + ': ' + pH(v) + ' (click to filter)'; td.addEventListener('click', () => onCell(rn, colN[ci])); } tr.appendChild(td); }); const tot = pSum(M[ri], (x) => x); tr.appendChild(el$('td', 'n', pH(tot))).style.fontWeight = '600'; t.appendChild(tr); });
+    wrap.appendChild(t); host.appendChild(wrap);
+  };
+  const pMapDraw = (host, byState, selState, onPick, label) => {
+    const MAP = window.__griMap; const left = el$('div', 'ps-map'); host.appendChild(left);
+    if (!MAP || !window.d3) { left.appendChild(el$('p', 'ln-note', 'Map not available.')); return left; }
+    const mx = Math.max.apply(null, [1].concat(Object.keys(byState).map((k) => byState[k].v))); const col = d3.scaleLinear().domain([1, mx]).range(['#c3d9f2', '#1f4e8c']).clamp(true); const w = Math.min(520, Math.max(260, host.clientWidth * 0.9 || 420));
+    const svg = d3.select(left).append('svg').attr('viewBox', MAP.viewBox).style('display', 'block').style('margin', '0 auto').attr('width', w).attr('height', w * 696 / 612).attr('role', 'img').attr('aria-label', 'Map of India: ' + label + ' by State. Click a State to filter.');
+    MAP.locations.forEach((l) => { const k = normSt(l.n), x = byState[k]; const pth = svg.append('path').attr('d', l.p).style('fill', x ? col(x.v) : 'var(--color-border-line)').style('stroke', k === selState ? '#14233a' : 'var(--color-panel)').style('stroke-width', k === selState ? 2 : 0.8);
+      pth.on('mousemove', (ev) => lmTip.show(ev, l.n + ': ' + (x ? x.v + ' ' + label + ' (click to filter)' : 'none'))).on('mouseleave', lmTip.hide); if (x) pth.style('cursor', 'pointer').on('click', () => { lmTip.hide(); onPick(x.n); }); });
+    svg.selectAll('path').each(function (d, i) { const l = MAP.locations[i]; const x = byState[normSt(l.n)]; if (!x) return; const bb = this.getBBox(); if (bb.width < 14) return; svg.append('text').attr('x', bb.x + bb.width / 2).attr('y', bb.y + bb.height / 2 + 4).attr('text-anchor', 'middle').style('font-size', '12px').style('font-weight', 600).style('pointer-events', 'none').style('fill', x.v / mx > 0.45 ? '#fff' : '#14233a').text(x.v); });
+    left.appendChild(el$('p', 'ln-note', 'Darker = more ' + label + '. Click a State to filter the page. Map: svg-maps/india, CC BY 4.0.'));
+    return left;
+  };
+  // ---------- 1:1 Partner support ----------
+  const prtO2O = (host) => {
+    const ALL = PRT.o2o.slice(); const F = { mon: 'All', coh: 'All', svc: 'All', med: 'All' };
+    const months = Array.from(new Set(ALL.filter((r) => r.d).map((r) => r.d.slice(0, 7)))).sort();
+    const cohOrder = (c) => /^Cohort/.test(c) ? c : c === 'Need based' ? 'Z1' : 'Z2';
+    const cohs = Array.from(new Set(ALL.map((r) => r.coh))).sort((a, b) => cohOrder(a) < cohOrder(b) ? -1 : 1);
+    const svcs = Array.from(new Set(ALL.map((r) => r.svc))).sort(); const meds = Array.from(new Set(ALL.map((r) => r.med))).sort();
+    const bar = el$('div', 'c6-ctl ps-bar'); host.appendChild(bar); const out = el$('div', 'c6-stack'); host.appendChild(out);
+    const rowsF = (skip) => ALL.filter((r) => (skip === 'mon' || F.mon === 'All' || (r.d && r.d.slice(0, 7) === F.mon)) && (F.coh === 'All' || r.coh === F.coh) && (F.svc === 'All' || r.svc === F.svc) && (F.med === 'All' || r.med === F.med));
+    const desc = () => { const p = []; if (F.mon !== 'All') p.push(pMon(F.mon)); if (F.coh !== 'All') p.push(F.coh); if (F.svc !== 'All') p.push('Team: ' + F.svc); if (F.med !== 'All') p.push('Medium: ' + F.med); return p.length ? p.join(' \u00b7 ') : 'All sessions'; };
+    const secs = (R) => {
+      const tot = pSum(R, (r) => r.min), orgs = new Set(R.map((r) => r.org)).size, who = new Set(R.map((r) => r.who)).size;
+      const mon = pGroup(R.filter((r) => r.d), (r) => r.d.slice(0, 7), (r) => r.min).sort((a, b) => a.n < b.n ? -1 : 1);
+      const sv = pGroup(R, (r) => r.svc, (r) => r.min).sort((a, b) => b.v - a.v);
+      const cl = Array.from(new Set(R.map((r) => r.coh))).sort((a, b) => cohOrder(a) < cohOrder(b) ? -1 : 1);
+      const md = pGroup(R, (r) => r.med, (r) => r.min).sort((a, b) => b.v - a.v), ty = pGroup(R, (r) => r.typ, (r) => r.min).sort((a, b) => b.v - a.v), wk = pGroup(R, (r) => r.who, (r) => r.min).sort((a, b) => b.v - a.v);
+      const og = orgRows(R);
+      return [
+        { h: 'Summary', name: 'Summary', head: ['Measure', 'Value'], rows: [['Sessions', R.length], ['Time spent (hours)', pHn(tot)], ['Organisations supported', orgs], ['Average session (minutes)', R.length ? Math.round(tot / R.length) : 0], ['Resource persons', who], ['Selection', desc()]] },
+        { h: 'Time spent by month', name: 'By month', head: ['Month', 'Sessions', 'Hours'], rows: mon.map((x) => [pMon(x.n), x.c, pHn(x.v)]) },
+        { h: 'Time spent by team', name: 'By team', head: ['Team', 'Sessions', 'Hours', 'Share of hours (%)'], rows: sv.map((x) => [x.n, x.c, pHn(x.v), pPct(x.v, tot)]) },
+        { h: 'Hours by team and cohort / need based', name: 'Team by cohort', head: ['Team'].concat(cl, ['Total']), rows: sv.map((x) => { const v = cl.map((c) => pHn(pSum(R.filter((r) => r.svc === x.n && r.coh === c), (r) => r.min))); return [x.n].concat(v, [pHn(x.v)]); }) },
+        { h: 'Medium of engagement', name: 'Medium', head: ['Medium', 'Sessions', 'Hours'], rows: md.map((x) => [x.n, x.c, pHn(x.v)]) },
+        { h: 'Type of support', name: 'Type of support', head: ['Type', 'Sessions', 'Hours'], rows: ty.map((x) => [x.n, x.c, pHn(x.v)]) },
+        { h: 'Resource person workload', name: 'Resource persons', head: ['Resource person', 'Sessions', 'Hours'], rows: wk.map((x) => [x.n, x.c, pHn(x.v)]) },
+        { h: 'Organisations', name: 'Organisations', head: ['Organisation', 'Cohort / Need based', 'State', 'District', 'Sessions', 'Hours', 'Last support'], rows: og.map((o) => [o.org, o.coh, o.state || '\u2014', o.dist || '\u2014', o.n, pHn(o.min), pDate(o.last)]) }];
+    };
+    const orgRows = (R) => { const m = new Map(); R.forEach((r) => { const x = m.get(r.org) || { org: r.org, coh: r.coh, state: r.state, dist: r.dist, n: 0, min: 0, last: '', svcs: new Set() }; x.n++; x.min += r.min; if (r.d && r.d > x.last) x.last = r.d; x.svcs.add(r.svc); m.set(r.org, x); }); return Array.from(m.values()).sort((a, b) => b.min - a.min); };
+    const sessList = (R) => ({ name: 'Sessions', h: 'Sessions', head: ['Date', 'Organisation', 'Cohort / Need based', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes', 'Status'], rows: R.slice().sort((a, b) => (a.d || '') < (b.d || '') ? -1 : 1).map((r) => [r.d || '', r.org, r.coh, r.svc, r.who, r.med, r.typ, r.min, r.st]) });
+    const orgPanel = (name) => {
+      const R = ALL.filter((r) => r.org === name).sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1), b = lmSide.body(); b.replaceChildren(); const hd = el$('div', 'lm-drh'); hd.appendChild(el$('h4', null, name)); const x = el$('button', 'lm-x', 'Close'); x.type = 'button'; x.addEventListener('click', () => lmSide.hide()); hd.appendChild(x); b.appendChild(hd);
+      b.appendChild(el$('div', 'lm-sub', R[0].coh + (R[0].state ? ' \u00b7 ' + R[0].state : '') + (R[0].dist ? ' \u00b7 ' + R[0].dist : '')));
+      const kp = el$('div', 'lm-kpis'); [[R.length, 'Sessions'], [pH(pSum(R, (r) => r.min)), 'Time spent'], [new Set(R.map((r) => r.svc)).size, 'Teams']].forEach((k) => { const d = el$('div'); d.appendChild(el$('b', null, String(k[0]))); d.appendChild(document.createTextNode(k[1])); kp.appendChild(d); }); b.appendChild(kp);
+      const act = el$('div', 'ps-bar'); pBtn(act, 'Download report (Word)', () => pWord('Partner support \u00b7 ' + name, R[0].coh + ' \u00b7 ' + R.length + ' session' + (R.length === 1 ? '' : 's') + ' \u00b7 ' + pH(pSum(R, (r) => r.min)), [], [pSec(['Date', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes'], R.map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, r.min]), { h: 'Sessions' })], 'GRI_partner_support_' + pFile(name)), true); b.appendChild(act);
+      lmTable(b, ['Date', 'Team', 'Resource person', 'Medium', 'Type', 'Min'], R.map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, r.min]), 5); b.appendChild(el$('div', 'lm-sub', 'Session remarks are not shown on the dashboard.')); lmSide.show(); lmSide.top();
+    };
+    const draw = () => {
+      bar.replaceChildren(); out.replaceChildren(); const R = rowsF(), Rm = rowsF('mon');
+      pSelect(bar, 'Month', pOpts(months.map(pMon)), () => F.mon === 'All' ? 'All' : pMon(F.mon), (v) => { F.mon = v === 'All' ? 'All' : months.find((m) => pMon(m) === v); draw(); });
+      pSelect(bar, 'Cohort / Need based', pOpts(cohs), () => F.coh, (v) => { F.coh = v; draw(); }); pSelect(bar, 'Team', pOpts(svcs), () => F.svc, (v) => { F.svc = v; draw(); }); pSelect(bar, 'Medium', pOpts(meds), () => F.med, (v) => { F.med = v; draw(); });
+      el$('span', 'ps-sp'); bar.appendChild(el$('span', 'ps-sp'));
+      pBtn(bar, 'Download report (Word)', () => pWord('1:1 Partner support report', desc(), ['Support given to partners one to one, from the Partner Support Tracker (data updated ' + PRT.updated + ').', 'Session remarks are not included.'], secs(R), 'GRI_partner_support_1to1'), true);
+      pBtn(bar, 'Download data (Excel)', () => pExcel(secs(R).concat([sessList(R)]), 'GRI_partner_support_1to1_' + new Date().toISOString().slice(0, 10) + '.xlsx'));
+      if (!R.length) { out.appendChild(el$('p', 'c6-note', 'No sessions match this selection.')); return; }
+      const tot = pSum(R, (r) => r.min); pTiles(out, [[R.length, 'sessions'], [pH(tot), 'time spent'], [new Set(R.map((r) => r.org)).size, 'organisations supported'], [Math.round(tot / R.length) + ' min', 'average session'], [new Set(R.map((r) => r.who)).size, 'resource persons']]);
+      const nd = R.filter((r) => !r.d).length; if (nd) out.appendChild(el$('p', 'ln-note', nd + ' session' + (nd === 1 ? ' has' : 's have') + ' no date in the sheet, so they are left out of the month chart only.'));
+      const two = pTwo(out); const mon = pGroup(Rm.filter((r) => r.d), (r) => r.d.slice(0, 7), (r) => r.min).sort((a, b) => a.n < b.n ? -1 : 1);
+      lmCols(two, 'Time spent by month (hours)', 'Click a bar to filter by month.', mon.map((x) => pMon(x.n)), [{ n: 'Hours', v: mon.map((x) => pHn(x.v)), c: LC[0] }], (ci) => { F.mon = mon[ci].n; draw(); });
+      const sv = pGroup(R, (r) => r.svc, (r) => r.min).sort((a, b) => b.v - a.v); lmHBars(two, 'Time spent by team (hours)', 'The team is the OD area. Click a bar to filter.', sv.map((x) => ({ n: x.n + ' (' + x.c + ' sessions)', v: [pHn(x.v)] })), ['Hours'], [LC[0]], (ri) => { F.svc = sv[ri].n; draw(); }, null, (v) => v + ' h');
+      const hc = pCard(out, 'Hours by team and cohort / need based', 'Darker = more hours. Click a cell to filter both. \u201cNot set\u201d = no cohort in the sheet.');
+      const cl = Array.from(new Set(R.map((r) => r.coh))).sort((a, b) => cohOrder(a) < cohOrder(b) ? -1 : 1);
+      pHeatTable(hc, sv.map((x) => x.n), cl, sv.map((x) => cl.map((c) => pSum(R.filter((r) => r.svc === x.n && r.coh === c), (r) => r.min))), (t, c) => { F.svc = t; F.coh = c; draw(); });
+      const three = el$('div', 'lm-two'); out.appendChild(three);
+      const md = pGroup(R, (r) => r.med, (r) => r.min).sort((a, b) => b.v - a.v), ty = pGroup(R, (r) => r.typ, (r) => r.min).sort((a, b) => b.v - a.v), wk = pGroup(R, (r) => r.who, (r) => r.min).sort((a, b) => b.v - a.v);
+      lmHBars(three, 'Medium of engagement (hours)', 'Click a bar to filter.', md.map((x) => ({ n: x.n + ' (' + x.c + ')', v: [pHn(x.v)] })), ['Hours'], [LC[2]], (ri) => { F.med = md[ri].n; draw(); }, null, (v) => v + ' h');
+      lmHBars(three, 'Type of support (hours)', null, ty.map((x) => ({ n: x.n + ' (' + x.c + ')', v: [pHn(x.v)] })), ['Hours'], [LC[3]], null, null, (v) => v + ' h');
+      const wp = el$('div', 'c6-stack'); out.appendChild(wp);
+      lmHBars(wp, 'Resource person workload (hours)', 'Sessions in brackets.', wk.map((x) => ({ n: x.n + ' (' + x.c + ')', v: [pHn(x.v)] })), ['Hours'], [LC[1]], null, null, (v) => v + ' h');
+      const oc = pCard(out, 'Organisations', 'Click a row to see its sessions in a side panel. State and district come from the CSO directory where the organisation is matched.');
+      const q = el$('input', 'dash-select'); q.type = 'search'; q.placeholder = 'Search organisation'; q.setAttribute('aria-label', 'Search organisation'); const tb = el$('div'); const cb = el$('div', 'ps-bar'); cb.appendChild(q); oc.appendChild(cb); oc.appendChild(tb); let all = false;
+      const og = orgRows(R); const drawT = () => { const s = q.value.trim().toLowerCase(); const L = og.filter((o) => !s || o.org.toLowerCase().indexOf(s) >= 0); tb.replaceChildren();
+        lmTable(tb, ['Organisation', 'Cohort / Need based', 'State', 'District', 'Teams', 'Sessions', 'Hours', 'Last support'], (all ? L : L.slice(0, 25)).map((o) => [o.org, o.coh, o.state || '\u2014', o.dist || '\u2014', Array.from(o.svcs).join(', '), o.n, pHn(o.min), pDate(o.last)]), 5, (i) => orgPanel((all ? L : L.slice(0, 25))[i].org));
+        if (L.length > 25 && !all) { const m = el$('a', 'lm-more', 'Show all ' + L.length + ' organisations'); m.tabIndex = 0; m.addEventListener('click', () => { all = true; drawT(); }); tb.appendChild(m); } };
+      q.addEventListener('input', () => { all = false; drawT(); }); drawT();
+      const DX = (window.__griDirList && window.__griDirList()) || [];
+      if (DX.length) { const have = new Set(ALL.map((r) => r.code).filter(Boolean)); const miss = DX.filter((d) => !have.has(d.code)); const dc = pCard(out, 'Cohort CSOs with no 1:1 session yet (' + miss.length + ' of ' + DX.length + ')', 'Based on all sessions in the sheet, whatever the filters above. Organisations are matched by name, so a missing match may only be a spelling difference.');
+        const by = {}; miss.forEach((d) => { (by[d.cohort] = by[d.cohort] || []).push(d.name); }); Object.keys(by).sort().forEach((k) => { const dt = el$('details'); dt.appendChild(el$('summary', null, k + ' (' + by[k].length + ')')); dt.appendChild(el$('p', 'ln-note', by[k].sort().join('; '))); dc.appendChild(dt); }); }
+    };
+    draw();
+  };
+  // ---------- Helpline CMS record ----------
+  const prtHel = (host) => {
+    const ALL = PRT.hel.slice(); const F = { mon: 'All', state: 'All', vert: 'All', coh: 'All' };
+    const months = Array.from(new Set(ALL.map((r) => r.mon))).sort(); const states = Array.from(new Set(ALL.map((r) => r.state).filter(Boolean))).sort(); const verts = Array.from(new Set(ALL.map((r) => r.vert))).sort(); const cohs = Array.from(new Set(ALL.map((r) => r.coh))).sort();
+    const bar = el$('div', 'c6-ctl ps-bar'); host.appendChild(bar); const out = el$('div', 'c6-stack'); host.appendChild(out);
+    const rowsF = (skip) => ALL.filter((r) => (skip === 'mon' || F.mon === 'All' || r.mon === F.mon) && (skip === 'state' || F.state === 'All' || r.state === F.state) && (F.vert === 'All' || r.vert === F.vert) && (F.coh === 'All' || r.coh === F.coh));
+    const desc = () => { const p = []; if (F.mon !== 'All') p.push(pMon(F.mon)); if (F.state !== 'All') p.push(F.state); if (F.vert !== 'All') p.push(F.vert); if (F.coh !== 'All') p.push(F.coh); return p.length ? p.join(' \u00b7 ') : 'All calls'; };
+    const top = (arr, n) => arr.slice(0, n);
+    const secs = (R) => {
+      const mon = Array.from(new Set(R.map((r) => r.mon))).sort(); const esc = R.filter((r) => r.esc === 'Yes').length, answered = R.filter((r) => r.esc).length;
+      const vt = pGroup(R, (r) => r.vert).sort((a, b) => b.c - a.c), stt = pGroup(R.filter((r) => r.state), (r) => r.state).sort((a, b) => b.c - a.c), ds = pGroup(R.filter((r) => r.dist), (r) => r.dist + '|' + r.state).sort((a, b) => b.c - a.c);
+      const tp = pGroup(R, (r) => r.topic).sort((a, b) => b.c - a.c), ch = pGroup(R, (r) => r.coh).sort((a, b) => b.c - a.c), hr = pGroup(R.filter((r) => r.hr != null), (r) => r.hr).sort((a, b) => a.n - b.n);
+      const hd = pGroup(R, (r) => r.who).sort((a, b) => b.c - a.c); const sm = pGroup(R.filter((r) => r.sme), (r) => r.sme).sort((a, b) => b.c - a.c);
+      const rep = pGroup(R.filter((r) => r.org), (r) => r.org).filter((x) => x.c >= 3).sort((a, b) => b.c - a.c);
+      return [
+        { h: 'Summary', name: 'Summary', head: ['Measure', 'Value'], rows: [['Calls logged', R.length], ['Incoming', R.filter((r) => r.cat === 'Incoming').length], ['Outgoing', R.filter((r) => r.cat === 'Outgoing').length], ['Organisations', new Set(R.map((r) => r.org).filter(Boolean)).size], ['Escalated to an expert (%)', pPct(esc, answered)], ['Queries closed', R.filter((r) => r.status === 'Closed').length], ['Hung-up calls', R.filter((r) => r.sub === 'Hung-up').length], ['Need further support', R.filter((r) => r.more === 'Yes').length], ['Time spent', 'Not recorded in the sheet'], ['Selection', desc()]] },
+        { h: 'Calls per month', name: 'By month', head: ['Month', 'Incoming', 'Outgoing', 'Total'], rows: mon.map((m) => { const x = R.filter((r) => r.mon === m); return [pMon(m), x.filter((r) => r.cat === 'Incoming').length, x.filter((r) => r.cat === 'Outgoing').length, x.length]; }) },
+        { h: 'Calls by OD area (Vertical)', name: 'OD area', head: ['OD area', 'Calls', 'Share (%)'], rows: vt.map((x) => [x.n, x.c, pPct(x.c, R.length)]) },
+        { h: 'Calls by state', name: 'State', head: ['State', 'Calls'], rows: stt.map((x) => [x.n, x.c]), notes: R.filter((r) => !r.state).length ? [R.filter((r) => !r.state).length + ' call(s) have no state in the sheet.'] : [] },
+        { h: 'Top districts', name: 'District', head: ['District', 'State', 'Calls'], rows: top(ds, 25).map((x) => [x.n.split('|')[0], x.n.split('|')[1] || '\u2014', x.c]) },
+        { h: 'Top topics (sub-category)', name: 'Topics', head: ['Topic', 'Calls'], rows: top(tp, 25).map((x) => [x.n, x.c]) },
+        { h: 'Cohort / Need based (matched from the lists)', name: 'Cohort match', head: ['Group', 'Calls'], rows: ch.map((x) => [x.n, x.c]) },
+        { h: 'When calls come in (hour of day)', name: 'Hour of day', head: ['Hour', 'Calls'], rows: hr.map((x) => [x.n + ':00', x.c]) },
+        { h: 'Call handler workload', name: 'Call handlers', head: ['Call handler', 'Calls'], rows: hd.map((x) => [x.n, x.c]) },
+        { h: 'Experts (SMEs) workload', name: 'Experts', head: ['Expert', 'Calls escalated', 'Average response (days)'], rows: sm.map((x) => { const d = R.filter((r) => r.sme === x.n && r.days != null).map((r) => r.days); return [x.n, x.c, d.length ? Math.round(pSum(d, (z) => z) / d.length * 10) / 10 : '\u2014']; }) },
+        { h: 'Organisations with 3 or more calls', name: 'Repeat callers', head: ['Organisation', 'State', 'Calls'], rows: rep.map((x) => [x.n, (R.find((r) => r.org === x.n) || {}).state || '\u2014', x.c]) }];
+    };
+    const callList = (R) => ({ name: 'Calls', h: 'Calls', head: ['Date', 'Month', 'Direction', 'Call outcome', 'Organisation', 'State', 'District', 'Call handler', 'OD area (Vertical)', 'Topic', 'Escalated to expert', 'Expert', 'Response (days)', 'Further support needed', 'Status', 'Cohort / Need based'], rows: R.slice().sort((a, b) => (a.d || '') < (b.d || '') ? -1 : 1).map((r) => [r.d || '', r.mon, r.cat, r.sub, r.org || '', r.state || '', r.dist || '', r.who, r.vert, r.topic, r.esc, r.sme, r.days == null ? '' : r.days, r.more, r.status, r.coh]) });
+    let mapHost = null;
+    const draw = () => {
+      bar.replaceChildren(); out.replaceChildren(); const R = rowsF(), Rs = rowsF('state'), Rm = rowsF('mon');
+      pSelect(bar, 'Month', pOpts(months.map(pMon)), () => F.mon === 'All' ? 'All' : pMon(F.mon), (v) => { F.mon = v === 'All' ? 'All' : months.find((m) => pMon(m) === v); draw(); });
+      pSelect(bar, 'State', pOpts(states), () => F.state, (v) => { F.state = v; draw(); }); pSelect(bar, 'OD area (Vertical)', pOpts(verts), () => F.vert, (v) => { F.vert = v; draw(); }); pSelect(bar, 'Cohort / Need based', pOpts(cohs), () => F.coh, (v) => { F.coh = v; draw(); });
+      bar.appendChild(el$('span', 'ps-sp'));
+      pBtn(bar, 'Download report (Word)', () => pWord('Helpline CMS record report', desc(), ['Calls to the GRI helpline, from the Partner Support Tracker (data updated ' + PRT.updated + ').', 'Caller names, phone numbers and call notes are not included.'], secs(R), 'GRI_helpline_report', mapHost ? [[mapHost, 'Calls by state']] : []), true);
+      pBtn(bar, 'Download data (Excel)', () => pExcel(secs(R).concat([callList(R)]), 'GRI_helpline_data_' + new Date().toISOString().slice(0, 10) + '.xlsx'));
+      if (!R.length) { out.appendChild(el$('p', 'c6-note', 'No calls match this selection.')); return; }
+      const esc = R.filter((r) => r.esc === 'Yes').length, ans = R.filter((r) => r.esc).length, hung = R.filter((r) => r.sub === 'Hung-up').length;
+      pTiles(out, [[R.length, 'calls logged'], [R.filter((r) => r.cat === 'Incoming').length + ' / ' + R.filter((r) => r.cat === 'Outgoing').length, 'incoming / outgoing'], [new Set(R.map((r) => r.org).filter(Boolean)).size, 'organisations'], [pPct(esc, ans) + '%', 'escalated to an expert'], [R.filter((r) => r.status === 'Closed').length, 'queries closed'], [pPct(hung, R.length) + '%', 'hung-up calls'], ['\u2014', 'time spent', 'not recorded in the sheet']]);
+      const two = pTwo(out); const mon = Array.from(new Set(Rm.map((r) => r.mon))).sort();
+      lmCols(two, 'Calls per month', 'Click a month to filter.', mon.map(pMon), [{ n: 'Incoming', v: mon.map((m) => Rm.filter((r) => r.mon === m && r.cat === 'Incoming').length), c: LC[0] }, { n: 'Outgoing', v: mon.map((m) => Rm.filter((r) => r.mon === m && r.cat === 'Outgoing').length), c: '#9bc3ee' }], (ci) => { F.mon = mon[ci]; draw(); }, true);
+      const vt = pGroup(R, (r) => r.vert).sort((a, b) => b.c - a.c); lmHBars(two, 'Calls by OD area (Vertical)', 'Click a bar to filter.', vt.map((x) => ({ n: x.n, v: [x.c] })), ['Calls'], [LC[0]], (ri) => { F.vert = vt[ri].n; draw(); });
+      const mc = pCard(out, 'Calls by state', 'The map follows the other filters. Calls with no state in the sheet are not on the map.'); const by = {}; Rs.filter((r) => r.state).forEach((r) => { const k = normSt(r.state); const x = by[k] = by[k] || { n: r.state, v: 0 }; x.v++; });
+      mapHost = el$('div'); mc.appendChild(mapHost); requestAnimationFrame(() => {}); pMapDraw(mapHost, by, F.state === 'All' ? null : normSt(F.state), (n) => { F.state = n; draw(); }, 'calls');
+      const miss = Rs.filter((r) => !r.state).length; if (miss) mc.appendChild(el$('p', 'ln-note', miss + ' call' + (miss === 1 ? ' has' : 's have') + ' no state in the sheet.'));
+      const t3 = pTwo(out); const tp = pGroup(R, (r) => r.topic).sort((a, b) => b.c - a.c).slice(0, 10); lmHBars(t3, 'Top topics', 'Sub-category as written in the sheet.', tp.map((x) => ({ n: x.n, v: [x.c] })), ['Calls'], [LC[3]]);
+      const ch = pGroup(R, (r) => r.coh).sort((a, b) => b.c - a.c); lmHBars(t3, 'Cohort / Need based', 'Matched from the CSO directory and the need-based list. \u201cNot matched\u201d = the organisation is in neither list. Click a bar to filter.', ch.map((x) => ({ n: x.n, v: [x.c] })), ['Calls'], [LC[5]], (ri) => { F.coh = ch[ri].n; draw(); });
+      const t4 = pTwo(out); const hrs = Array.from({ length: 24 }, (_, i) => i).filter((h) => R.some((r) => r.hr === h)); lmCols(t4, 'When calls come in (hour of day)', null, hrs.map((h) => h + ':00'), [{ n: 'Calls', v: hrs.map((h) => R.filter((r) => r.hr === h).length), c: LC[0] }]);
+      const hd = pGroup(R, (r) => r.who).sort((a, b) => b.c - a.c), sm = pGroup(R.filter((r) => r.sme), (r) => r.sme).sort((a, b) => b.c - a.c);
+      const wl = el$('div', 'c6-stack'); t4.appendChild(wl); lmHBars(wl, 'Call handler workload (calls)', null, hd.map((x) => ({ n: x.n, v: [x.c] })), ['Calls'], [LC[1]]); if (sm.length) lmHBars(wl, 'Experts (SMEs): calls escalated', null, sm.map((x) => ({ n: x.n, v: [x.c] })), ['Calls'], [LC[2]]);
+      const dd = R.filter((r) => r.days != null).map((r) => r.days); const rep = pGroup(R.filter((r) => r.org), (r) => r.org).filter((x) => x.c >= 3).sort((a, b) => b.c - a.c);
+      const fu = pCard(out, 'Follow-up', 'Expert response time uses only calls where both dates in the sheet add up.'); pTiles(fu, [[esc, 'escalated to an expert'], [R.filter((r) => r.more === 'Yes').length, 'need further support'], [rep.length, 'organisations with 3 or more calls'], [dd.length ? (Math.round(pSum(dd, (x) => x) / dd.length * 10) / 10) + ' days' : '\u2014', 'average expert response', dd.length ? 'from ' + dd.length + ' calls' : 'dates not usable yet']]);
+      if (rep.length) lmTable(fu, ['Organisation (3 or more calls)', 'State', 'Calls'], rep.slice(0, 20).map((x) => [x.n, (R.find((r) => r.org === x.n) || {}).state || '\u2014', x.c]), 2);
+    };
+    draw();
+  };
+  // Partner Support: landing with four cards (Field visit, Monthly call data, 1:1 Partner support, Helpline CMS record)
   (() => {
     const land = document.getElementById('ps-land'), soon = document.getElementById('ps-soon');
     let psMode = null;
     const fig = (n) => { const e = document.querySelector('[data-draw="' + n + '"]'); return e ? e.textContent : '\u2014'; };
-    const PS = { mcall: ['Monthly call data', 'Numbers from the monthly calls with partners.'], o2o: ['1:1 Partner support', 'Support given to each partner one to one.'] };
+    const PS = { mcall: ['Monthly call data', 'Numbers from the monthly calls with partners.'], o2o: ['1:1 Partner support', 'Support given to each partner one to one: time spent, teams, cohorts and type of support.'], hel: ['Helpline CMS record', 'Calls to the GRI helpline: topics, states, escalation to experts and follow-up.'] };
+    const nf = (v) => Number(v).toLocaleString('en-IN');
+    const figs = (id) => {
+      if (!PRT) return [['\u2014', 'coming soon']];
+      if (id === 'o2o') { const R = PRT.o2o; return [[nf(R.length), 'sessions'], [nf(Math.round(R.reduce((a, r) => a + r.min, 0) / 60)), 'hours of support'], [nf(new Set(R.map((r) => r.org)).size), 'organisations']]; }
+      if (id === 'hel') { const R = PRT.hel, ans = R.filter((r) => r.esc).length; return [[nf(R.length), 'calls logged'], [nf(new Set(R.map((r) => r.org).filter(Boolean)).size), 'organisations'], [(ans ? Math.round(R.filter((r) => r.esc === 'Yes').length / ans * 100) : 0) + '%', 'escalated to an expert']]; }
+      return [['\u2014', 'coming soon']];
+    };
+    const open = (id) => {
+      psMode = id; soon.replaceChildren();
+      const bar = el$('div', 'c6-ctl'); const bk = el$('button', 'lm-back', '\u2190 Partner Support'); bk.type = 'button'; bk.addEventListener('click', () => { psMode = null; window.__psLand(); }); bar.appendChild(bk); soon.appendChild(bar);
+      soon.appendChild(el$('h2', 'ps-h', PS[id][0]));
+      if (id === 'o2o' && PRT) { try { prtO2O(soon); } catch (e) { soon.appendChild(el$('p', 'c6-note', 'This page could not be drawn.')); console.error('PRT', e); } }
+      else if (id === 'hel' && PRT) { try { prtHel(soon); } catch (e) { soon.appendChild(el$('p', 'c6-note', 'This page could not be drawn.')); console.error('PRT', e); } }
+      else { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, PS[id][0])); c.appendChild(el$('p', 'c6-note', 'This page is being set up. Nothing to show yet.')); soon.appendChild(c); }
+      window.__psLand();
+    };
     window.__psLand = () => {
       if (document.getElementById('sec-partner').hidden) return;
       if (psMode) { land.hidden = true; soon.hidden = false; return; }
       land.hidden = false; soon.hidden = true;
       landCards(land, [
         { id: 'visits', t: 'Field visit', d: 'Field visits by the GRI team: the visit report form, visits logged, CSOs visited and concerns to follow up.', f: [[fig('v_total'), 'visits logged'], [fig('v_cso'), 'CSOs visited'], [fig('v_flag'), 'with a concern']] },
-        { id: 'mcall', t: PS.mcall[0], d: PS.mcall[1], f: [['\u2014', 'coming soon']] },
-        { id: 'o2o', t: PS.o2o[0], d: PS.o2o[1], f: [['\u2014', 'coming soon']] }],
-        (id) => { if (id === 'visits') { show('visits'); window.scrollTo(0, 0); return; } psMode = id; soon.replaceChildren();
-          const bar = el$('div', 'c6-ctl'); const bk = el$('button', 'lm-back', '\u2190 Partner Support'); bk.type = 'button'; bk.addEventListener('click', () => { psMode = null; window.__psLand(); }); bar.appendChild(bk); soon.appendChild(bar);
-          const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, PS[id][0])); c.appendChild(el$('p', 'c6-note', 'This page is being set up. Nothing to show yet.')); soon.appendChild(c); window.__psLand(); });
+        { id: 'mcall', t: PS.mcall[0], d: PS.mcall[1], f: figs('mcall') },
+        { id: 'o2o', t: PS.o2o[0], d: PS.o2o[1], f: figs('o2o') },
+        { id: 'hel', t: PS.hel[0], d: PS.hel[1], f: figs('hel') }],
+        (id) => { if (id === 'visits') { show('visits'); window.scrollTo(0, 0); return; } open(id); });
     };
+    window.__griPrtInit = (o) => { if (o && Array.isArray(o.o2o) && Array.isArray(o.hel)) { PRT = o; if (psMode) open(psMode); else window.__psLand(); } };
     document.getElementById('tab-partner').addEventListener('click', () => { psMode = null; show('partner'); });
     document.getElementById('vis-back').addEventListener('click', () => { psMode = null; show('partner'); window.scrollTo(0, 0); });
   })();
@@ -3076,6 +3281,7 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     try{var r4=await fetch('engagement.enc.json?'+Date.now(),{cache:'no-store'});if(r4.ok){var d4=await r4.json();var k4=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d4.salt),iterations:d4.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p4=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d4.iv)},k4,b64(d4.ct));if(window.__griEngInit)window.__griEngInit(JSON.parse(new TextDecoder().decode(p4)))}}catch(x4){console.error("ENG",x4.message)}
     try{var r5=await fetch('learning.enc.json?'+Date.now(),{cache:'no-store'});if(r5.ok){var d5=await r5.json();var k5=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d5.salt),iterations:d5.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p5=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d5.iv)},k5,b64(d5.ct));if(window.__griLrnInit)window.__griLrnInit(JSON.parse(new TextDecoder().decode(p5)))}}catch(x5){console.error("LRN",x5.message)}
     try{var r6=await fetch('lms.enc.json?'+Date.now(),{cache:'no-store'});if(r6.ok){var d6=await r6.json();var k6=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d6.salt),iterations:d6.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p6=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d6.iv)},k6,b64(d6.ct));if(window.__griLmsInit)window.__griLmsInit(JSON.parse(new TextDecoder().decode(p6)))}}catch(x6){console.error("LMS",x6.message)}
+    try{var r7=await fetch('partner.enc.json?'+Date.now(),{cache:'no-store'});if(r7.ok){var d7=await r7.json();var k7=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d7.salt),iterations:d7.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p7=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d7.iv)},k7,b64(d7.ct));if(window.__griPrtInit)window.__griPrtInit(JSON.parse(new TextDecoder().decode(p7)))}}catch(x7){console.error("PRT",x7.message)}
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
