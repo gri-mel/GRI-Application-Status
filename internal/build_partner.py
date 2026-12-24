@@ -10,7 +10,7 @@ from build_internal import enc_obj, dec
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--xlsx', required=True); ap.add_argument('--out'); ap.add_argument('--pass-env', default='INTERNAL_PASS')
-ap.add_argument('--directory'); ap.add_argument('--lms'); ap.add_argument('--json-out')
+ap.add_argument('--directory'); ap.add_argument('--lms'); ap.add_argument('--aliases'); ap.add_argument('--json-out')
 a = ap.parse_args()
 pw = os.environ.get(a.pass_env, '')
 warn = collections.Counter()
@@ -70,17 +70,19 @@ if a.lms and os.path.exists(a.lms) and pw:
     except Exception: warn['LMS list not readable'] += 1
 PN = [(norm(p['name']), toks(p['name']), p) for p in POOL]
 _cache = {}
+ALI = {}; IGN = set()
+if a.aliases and os.path.exists(a.aliases):
+    try:
+        _j = json.load(open(a.aliases, encoding='utf8')); ALI = {norm(k): norm(v) for k, v in _j.get('match', {}).items()}; IGN = {norm(x) for x in _j.get('ignore', [])}
+    except Exception: warn['alias file not readable'] += 1
+BYN = {}
+for pn, pt, p in PN: BYN.setdefault(pn, p)
 def match(org):
+    # accuracy first: confirmed alias list, else exact name (after tidying); no guessing
     n = norm(org)
-    if not n: return None
-    if n in _cache: return _cache[n]
-    t = toks(org); best = []
-    for pn, pt, p in PN:
-        r = difflib.SequenceMatcher(None, n, pn).ratio(); eq = bool(t) and t == pt
-        if r >= 0.88 or eq: best.append((max(r, .9) if eq else r, id(p), p))
-    best.sort(key=lambda x: -x[0])
-    res = best[0][2] if best and (len(best) == 1 or best[0][0] - best[1][0] > 0.05) else None
-    _cache[n] = res; return res
+    if not n or n in IGN: return None
+    if n in ALI: return BYN.get(ALI[n])
+    return BYN.get(n)
 
 STATE_FIX = {'maharasthra': 'Maharashtra', 'gujrat': 'Gujarat', 'chattisgarh': 'Chhattisgarh', 'orissa': 'Odisha', 'jharkhand ': 'Jharkhand', 'new delhi': 'Delhi'}
 def state(v):
@@ -126,7 +128,7 @@ for r in table(sheet('1 on 1'), ['Org Name', 'Cohort/Need Based', 'Medium of Eng
     if mi is None: warn['1:1 rows without minutes'] += 1; mi = 0
     m = match(org); lab = cohort_label(r('Cohort/Need Based'))
     d = d_iso(r('Date')); warn['1:1 rows without a readable date'] += 0 if d else 1
-    row = {'d': d, 'org': org, 'coh': lab or 'Not set', 'svc': svc(r('Service')), 'who': txt(r('Resource Name')) or 'Not set', 'med': medium(r('Medium of Engagement')),
+    row = {'d': d, 'org': m['name'] if m else org, 'coh': lab or 'Not set', 'svc': svc(r('Service')), 'who': txt(r('Resource Name')) or 'Not set', 'med': medium(r('Medium of Engagement')),
            'typ': txt(r('Type of Support/Input')) or 'Not set', 'min': int(round(mi)), 'st': status(r('Status')),
            'code': m['code'] if m else None, 'state': m['state'] if m else '', 'dist': m['district'] if m else ''}
     if not lab and m: row['coh'] = m['cohort']; warn['1:1 cohort filled from lists'] += 1
@@ -149,7 +151,7 @@ for r in table(sheet('helpline'), need):
     cc = txt(r('Call Category')).lower(); cs = txt(r('Call Sub-Category'))
     st_ = state(r('State')) or (m['state'] if m else '')
     H.append({'d': dt, 'mon': mo[:7], 'cat': 'Incoming' if cc.startswith('inc') else ('Outgoing' if cc.startswith('out') else 'Other'), 'sub': cs or 'Not set',
-              'org': org, 'state': st_, 'dist': txt(r('District')) or (m['district'] if m else ''), 'who': txt(r('Name of Call Handler')) or 'Not set',
+              'org': m['name'] if m else org, 'state': st_, 'dist': txt(r('District')) or (m['district'] if m else ''), 'who': txt(r('Name of Call Handler')) or 'Not set',
               'vert': txt(r('Category (Vertical)')) or 'Not set', 'topic': txt(r('Sub-Category')) or 'Not set',
               'esc': yn(r('Escalated to SME (Yes/No)')), 'sme': txt(r('SME Name')) if txt(r('SME Name')).lower() != 'not applicable' else '', 'days': days,
               'more': yn(r('Further Support Required (Yes/No)')), 'status': status(r('Query Status (Open/Closed)')), 'hr': hour(r('Time')),

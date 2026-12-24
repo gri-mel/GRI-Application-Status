@@ -189,6 +189,8 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .ps-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.ps-sp{flex:1}.ps-f{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--color-fg-muted)}
 .ps-btn{font:inherit;border:1px solid var(--b1);background:var(--b1);color:#fff;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer}.ps-btn.o{background:var(--color-panel);color:var(--b1)}.ps-btn:disabled{opacity:.6;cursor:default}
 .ps-h{font-family:var(--font-anthropic-serif);font-size:1.5rem;margin:8px 0 2px;color:var(--b2)}.ps-heat td.n{min-width:70px}.ps-map{text-align:center}
+.dp-tabs{display:flex;gap:4px;border-bottom:2px solid var(--color-border-line);margin:12px 0 4px}.dp-tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 14px;color:var(--color-fg-muted);cursor:pointer}.dp-tabs button.on{color:#1f4e8c;border-bottom-color:#1f4e8c}.dp-tabs small{background:#e8eef8;color:#1f4e8c;border-radius:10px;padding:1px 8px;margin-left:6px;font-weight:600;font-size:.7rem}
+.dp-ti{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 12px}.dp-ti>div{background:#f4f7fb;border-radius:8px;padding:8px 10px}.dp-ti b{display:block;font-size:1.25rem;line-height:1.2;color:#1f2a37}.dp-ti span{font-size:.74rem;color:var(--color-fg-muted)}
 </style>
 <style>#trk-card[hidden]{display:none}#trk-card a{color:var(--color-link,inherit);text-decoration:underline}</style>
 <style>#trk-tile.on{cursor:pointer;outline:2px solid var(--b2,#3b82d0);outline-offset:-2px}#trk-tile .trk-h{display:block;font-size:12px;color:var(--b1,#1f4e8c);margin-top:4px}#trk-tile .trk-h[hidden]{display:none}
@@ -2162,6 +2164,18 @@ window.__griXlsx=function(sheets,fname){
   };
   window.__griEngInit = (o) => { if (o && Array.isArray(o.sessions)) ENGD = o; };
   const dirClose = () => { dov.hidden = true; };
+  const dirTabify = (d) => {
+    const F = (typeof prtFor === 'function') ? prtFor(d.code, d.name, !!d.x) : null;
+    if (!F) return;
+    const kids = Array.from(dpanel.children).slice(1); const t1 = el$('div'), t2 = el$('div'); t2.hidden = true; kids.forEach((k) => t1.appendChild(k));
+    const bar = el$('div', 'dp-tabs'); const b1 = el$('button', 'on', 'Profile and engagement'); const b2 = el$('button', null, 'Partner support'); b1.type = b2.type = 'button';
+    const cnt = el$('small', null, (F.o.length || F.h.length) ? F.o.length + (F.o.length === 1 ? ' session' : ' sessions') + ' \u00b7 ' + F.h.length + (F.h.length === 1 ? ' call' : ' calls') : 'No support yet'); b2.appendChild(cnt);
+    let drawn = false;
+    const pick = (two) => { t1.hidden = two; t2.hidden = !two; b1.classList.toggle('on', !two); b2.classList.toggle('on', two); if (two && !drawn) { drawn = true; try { prtPane(t2, F); } catch (e) { t2.appendChild(el$('p', 'c6-note', 'This tab could not be drawn.')); console.error('PRT pane', e); } } };
+    b1.addEventListener('click', () => pick(false)); b2.addEventListener('click', () => pick(true)); bar.appendChild(b1); bar.appendChild(b2);
+    dpanel.appendChild(bar); dpanel.appendChild(t1); dpanel.appendChild(t2);
+  };
+
   const dirOpen = (code) => {
     const d = DIR.find((x) => x.code === code) || DIRX.find((x) => x.code === code); if (!d) return;
     dpanel.replaceChildren();
@@ -2175,7 +2189,7 @@ window.__griXlsx=function(sheets,fname){
       r.forEach((q) => { kv.appendChild(lab(q[0])); kv.appendChild(el$('span', null, q[1])); }); b.appendChild(kv); dpanel.appendChild(b);
     };
     const st = (a) => a[0] ? a[0] + (a[1] ? ' · valid till ' + a[1] : '') : (a[1] ? 'Valid till ' + a[1] : '');
-    if (d.x) { kvBlock('Profile', [['Type', d.typeOne], ['State', d.state], ['Learners on the LMS', d.o.L.length + ' (not named)'], ['CSO directory profile', 'Not available yet']]); lmsBlock(null, [d.o]); dov.hidden = false; return; }
+    if (d.x) { kvBlock('Profile', [['Type', d.typeOne], ['State', d.state], ['Learners on the LMS', d.o.L.length + ' (not named)'], ['CSO directory profile', 'Not available yet']]); lmsBlock(null, [d.o]); dirTabify(d); dov.hidden = false; return; }
     kvBlock('Profile', [['Engagement type', d.eng], ['Cohort', d.cohort], ['Individual or organisation', d.kind], ['District', d.district], ['State', d.state], ['Rural or urban', d.ru], ['Tier of city', d.tier], ['Year of registration', d.year], ['Led by', d.led]]);
     if (d.comm.length) { dpanel.appendChild(sec('Communities served')); const b = el$('div', 'blk'); d.comm.forEach((c) => b.appendChild(pill(c, 'var(--b4)'))); dpanel.appendChild(b); }
     if (d.themes.length) { dpanel.appendChild(sec('Thematic areas')); const b = el$('div', 'blk'); d.themes.forEach((c) => b.appendChild(pill(c, 'var(--b5)'))); dpanel.appendChild(b); }
@@ -2184,6 +2198,7 @@ window.__griXlsx=function(sheets,fname){
     engBlock(d.code);
     lrnBlock(d.code);
     lmsBlock(d.code);
+    dirTabify(d);
     dov.hidden = false;
   };
   dov.addEventListener('click', (e) => { if (e.target === dov) dirClose(); });
@@ -3100,6 +3115,53 @@ window.__griXlsx=function(sheets,fname){
     const nd = rows.filter((r) => !r.d).length; if (nd && !cfg) host.appendChild(el$('p', 'ln-note', nd + ' session' + (nd === 1 ? ' has' : 's have') + ' no date in the sheet and cannot be placed on the calendar.'));
   };
   // ---------- 1:1 Partner support ----------
+  // ---------- Partner support tab inside the CSO directory pop-out ----------
+  const pnorm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const prtFor = (code, name, isX) => {
+    if (!PRT) return null; const n = pnorm(name);
+    const mine = (r) => (!isX && code) ? r.code === code : (!r.code && pnorm(r.org) === n);
+    return { o: PRT.o2o.filter(mine), h: PRT.hel.filter(mine) };
+  };
+  const PTEAMS = ['Program', 'Communication', 'Finance', 'Fundraising', 'MEL'], PTCOL = ['#1f4e8c', '#3a82d4', '#6aa6e0', '#2a9d8f', '#e08a2c', '#8e6bbf', '#c0504d', '#7f8c8d', '#b8a400'];
+  const dpTiles = (host, arr) => { const t = el$('div', 'dp-ti'); arr.forEach((x) => { const d = el$('div'); d.appendChild(el$('b', null, String(x[0]))); d.appendChild(el$('span', null, x[1])); t.appendChild(d); }); host.appendChild(t); };
+  const prtPane = (host, F) => {
+    const O = F.o, H = F.h;
+    const c1 = pCard(host, '1:1 partner support', 'From the Partner Support Tracker (data updated ' + PRT.updated + '). Session remarks are not shown.');
+    if (!O.length) c1.appendChild(el$('p', 'c6-note', 'No 1:1 support recorded yet.'));
+    else {
+      const tot = pSum(O, (r) => r.min), dated = O.filter((r) => r.d).map((r) => r.d).sort();
+      dpTiles(c1, [[O.length, 'sessions'], [pH(tot), 'total time'], [new Set(O.map((r) => r.svc)).size, 'teams'], [dated.length ? pDs(dated[dated.length - 1]) : '\u2014', 'last 1:1 support']]);
+      const teams = Array.from(new Set(O.map((r) => r.svc))).sort(); const tcol = (t) => PTCOL[Math.max(0, PTEAMS.indexOf(t) < 0 ? PTEAMS.length + teams.indexOf(t) : PTEAMS.indexOf(t)) % PTCOL.length];
+      c1.appendChild(el$('h3', null, 'Hours by team')); const bar = el$('div', 'ps-st'); bar.style.height = '16px';
+      pGroup(O, (r) => r.svc, (r) => r.min).sort((a, b) => b.v - a.v).forEach((g) => { const i = el$('i'); i.style.flex = String(g.v); i.style.background = tcol(g.n); i.title = g.n + ': ' + pH(g.v); bar.appendChild(i); }); c1.appendChild(bar);
+      const lg = el$('div', 'ps-tl'); pGroup(O, (r) => r.svc, (r) => r.min).sort((a, b) => b.v - a.v).forEach((g) => { const x = el$('span'); const i = el$('i'); i.style.background = tcol(g.n); x.appendChild(i); x.appendChild(document.createTextNode(g.n + ' ' + pH(g.v))); lg.appendChild(x); }); c1.appendChild(lg);
+      const med = pGroup(O, (r) => r.med).sort((a, b) => b.c - a.c); c1.appendChild(el$('p', 'ln-note', 'Medium: ' + med.map((m) => m.n + ' ' + m.c).join(' \u00b7 ')));
+      const mon = pGroup(O.filter((r) => r.d), (r) => r.d.slice(0, 7), (r) => r.min);
+      if (mon.length) {
+        const ks = mon.map((x) => x.n).sort(); const seq = []; let y = +ks[0].slice(0, 4), m = +ks[0].slice(5, 7); const ye = +ks[ks.length - 1].slice(0, 4), me = +ks[ks.length - 1].slice(5, 7);
+        while (y < ye || (y === ye && m <= me)) { seq.push(y + '-' + String(m).padStart(2, '0')); m++; if (m > 12) { m = 1; y++; } }
+        const mm = {}; O.filter((r) => r.d).forEach((r) => { const k = r.d.slice(0, 7); (mm[k] = mm[k] || {})[r.svc] = (mm[k][r.svc] || 0) + r.min; });
+        const tt = (k) => pSum(Object.keys(mm[k] || {}), (x) => mm[k][x]); const mx = Math.max.apply(null, seq.map(tt));
+        c1.appendChild(el$('h3', null, 'Hours by month'));
+        const cols = el$('div', 'ps-cols'); cols.style.height = '130px';
+        seq.forEach((k) => { const c = el$('div'); const t = tt(k); c.appendChild(el$('span', 'tv', t ? pHn(t) : '')); const st = el$('span', 's');
+          Object.keys(mm[k] || {}).sort().forEach((tn) => { const i = el$('i'); i.style.height = Math.max(3, mm[k][tn] / mx * 90) + 'px'; i.style.background = tcol(tn); i.title = tn + ': ' + pH(mm[k][tn]); st.appendChild(i); });
+          c.appendChild(st); c.appendChild(el$('span', 'ml', pMon(k).slice(0, 3) + (k.slice(5) === '01' || k === seq[0] ? ' ' + k.slice(2, 4) : ''))); cols.appendChild(c); });
+        c1.appendChild(cols);
+      }
+      c1.appendChild(el$('h3', null, 'Latest sessions'));
+      lmTable(c1, ['Date', 'Team', 'Resource person', 'Medium', 'Type of support', 'Hours'], O.slice().sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1).slice(0, 10).map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, pHn(r.min)]), 5);
+      if (O.length > 10) c1.appendChild(el$('p', 'ln-note', 'Showing the latest 10 of ' + O.length + ' sessions. The full list is on the CSO support page.'));
+      const go = el$('button', 'lm-back', 'Open full CSO support page'); go.type = 'button'; go.style.marginTop = '8px'; go.addEventListener('click', () => { if (window.__psGoCso) window.__psGoCso(O[0].org); }); c1.appendChild(go);
+    }
+    const c2 = pCard(host, 'Helpline', 'Caller names, phone numbers and call notes are not shown.');
+    if (!H.length) c2.appendChild(el$('p', 'c6-note', 'No helpline calls recorded.'));
+    else {
+      dpTiles(c2, [[H.length, 'helpline calls'], [H.filter((r) => r.esc === 'Yes').length, 'escalated to an expert'], [H.filter((r) => r.more === 'Yes').length, 'need further support'], [H.filter((r) => r.status !== 'Closed').length, 'not closed yet']]);
+      lmTable(c2, ['Date', 'Call', 'Topic', 'Expert', 'Status'], H.slice().sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1).slice(0, 10).map((r) => [r.d ? pDate(r.d) : pMon(r.mon), r.cat, r.vert + ' \u2192 ' + r.topic, r.sme ? r.sme + (r.days != null ? (r.days === 0 ? ' (same day)' : ' (' + r.days + (r.days === 1 ? ' day)' : ' days)')) : '') : '\u2014', r.status]), 5);
+      if (H.length > 10) c2.appendChild(el$('p', 'ln-note', 'Showing the latest 10 of ' + H.length + ' calls.'));
+    }
+  };
   const prtO2O = (host) => {
     const ALL = PRT.o2o.slice(); const F = { mon: 'All', coh: 'All', svc: 'All', med: 'All' };
     const months = Array.from(new Set(ALL.filter((r) => r.d).map((r) => r.d.slice(0, 7)))).sort();
@@ -3188,6 +3250,7 @@ window.__griXlsx=function(sheets,fname){
       const sc = pCard(out, 'Sessions (latest first)', 'Session remarks are not shown on the dashboard.');
       lmTable(sc, ['Date', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes'], R.slice().sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1).map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, r.min]), 5);
     };
+    window.__prtView = (n) => { view = n; draw(); window.scrollTo(0, 0); };
     const draw = () => {
       if (view) { prof(); return; }
       bar.replaceChildren(); out.replaceChildren(); const R = rowsF(), Rm = rowsF('mon');
@@ -3377,6 +3440,7 @@ window.__griXlsx=function(sheets,fname){
       else { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, PS[id][0])); c.appendChild(el$('p', 'c6-note', 'This page is being set up. Nothing to show yet.')); soon.appendChild(c); }
       window.__psLand();
     };
+    window.__psGoCso = (name) => { const ov = document.getElementById('dir-ov'); if (ov) ov.hidden = true; const t = document.getElementById('tab-partner'); if (t) t.click(); open('o2o'); if (window.__prtView) window.__prtView(name); };
     window.__psLand = () => {
       if (document.getElementById('sec-partner').hidden) return;
       if (psMode) { land.hidden = true; soon.hidden = false; return; }
