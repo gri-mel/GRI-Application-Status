@@ -70,6 +70,7 @@ if a.lms and os.path.exists(a.lms) and pw:
     except Exception: warn['LMS list not readable'] += 1
 PN = [(norm(p['name']), toks(p['name']), p) for p in POOL]
 _cache = {}
+UNM = set(); MC = collections.Counter()
 ALI = {}; IGN = set()
 if a.aliases and os.path.exists(a.aliases):
     try:
@@ -126,7 +127,9 @@ for r in table(sheet('1 on 1'), ['Org Name', 'Cohort/Need Based', 'Medium of Eng
     org = txt(r('Org Name')); mi = num(r('Duration of Support (min)'))
     if not org: warn['1:1 rows without organisation'] += 1; continue
     if mi is None: warn['1:1 rows without minutes'] += 1; mi = 0
-    m = match(org); lab = cohort_label(r('Cohort/Need Based'))
+    m = match(org); MC['o2o'] += 1 if m else 0
+    if not m: UNM.add(norm(org))
+    lab = cohort_label(r('Cohort/Need Based'))
     d = d_iso(r('Date')); warn['1:1 rows without a readable date'] += 0 if d else 1
     row = {'d': d, 'org': m['name'] if m else org, 'coh': lab or 'Not set', 'svc': svc(r('Service')), 'who': txt(r('Resource Name')) or 'Not set', 'med': medium(r('Medium of Engagement')),
            'typ': txt(r('Type of Support/Input')) or 'Not set', 'min': int(round(mi)), 'st': status(r('Status')),
@@ -142,7 +145,8 @@ need = ['Call Category', 'Call Sub-Category', 'Org. Name', 'District', 'State', 
 for r in table(sheet('helpline'), need):
     dt = d_iso(r('Date')); mo = d_iso(r('Month')) or dt
     if not mo: warn['helpline rows without a readable month'] += 1; continue
-    org = txt(r('Org. Name')); m = match(org) if org else None
+    org = txt(r('Org. Name')); m = match(org) if org else None; MC['hel'] += 1 if m else 0
+    if org and not m: UNM.add(norm(org))
     e, s_ = d_iso(r('Date of Escalation to SME')), d_iso(r('SME Response Date')); days = None
     if e and s_:
         dd = (datetime.date.fromisoformat(s_) - datetime.date.fromisoformat(e)).days
@@ -167,7 +171,7 @@ except SystemExit: warn['monthly group calls sheet columns changed'] += 1
 
 D = {'updated': datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'), 'o2o': O, 'hel': H, 'grp': G}
 print('1:1 sessions', len(O), '| helpline calls', len(H), '| group-call rows', len(G), '| matching list size', len(POOL), '(need-based', nb, ')')
-print('1:1 matched to a CSO/need-based org:', sum(1 for x in O if x['code'] or x['state']), '| helpline matched:', sum(1 for x in H if x['coh'] not in ('Not matched', 'No organisation')))
+print('1:1 sessions matched to an organisation:', MC['o2o'], '| helpline calls matched:', MC['hel'], '| organisation names not matched:', len(UNM))
 for k, v in sorted(warn.items()): print('NOTE', k + ':', v)
 if a.json_out: json.dump(D, open(a.json_out, 'w'), ensure_ascii=False)
 if a.out:
