@@ -189,8 +189,9 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .ps-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.ps-sp{flex:1}.ps-f{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--color-fg-muted)}
 .ps-btn{font:inherit;border:1px solid var(--b1);background:var(--b1);color:#fff;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer}.ps-btn.o{background:var(--color-panel);color:var(--b1)}.ps-btn:disabled{opacity:.6;cursor:default}
 .ps-h{font-family:var(--font-anthropic-serif);font-size:1.5rem;margin:8px 0 2px;color:var(--b2)}.ps-heat td.n{min-width:70px}.ps-map{text-align:center}
-.dp-tabs{display:flex;gap:4px;border-bottom:2px solid var(--color-border-line);margin:12px 0 4px}.dp-tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 14px;color:var(--color-fg-muted);cursor:pointer}.dp-tabs button.on{color:#1f4e8c;border-bottom-color:#1f4e8c}.dp-tabs small{background:#e8eef8;color:#1f4e8c;border-radius:10px;padding:1px 8px;margin-left:6px;font-weight:600;font-size:.7rem}
+.dp-tabs{display:flex;gap:4px;border-bottom:2px solid var(--color-border-line);margin:12px 0 4px}.dp-tabs button{display:flex;flex-direction:column;align-items:center;white-space:nowrap;font:inherit;font-size:.84rem;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 10px;color:var(--color-fg-muted);cursor:pointer}.dp-tabs button.on{color:#1f4e8c;border-bottom-color:#1f4e8c}.dp-tabs small{display:block;margin:3px 0 0 !important;background:#e8eef8;color:#1f4e8c;border-radius:10px;padding:1px 8px;margin-left:6px;font-weight:600;font-size:.7rem}
 .dp-ti{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 12px}.dp-ti>div{background:#f4f7fb;border-radius:8px;padding:8px 10px}.dp-ti b{display:block;font-size:1.25rem;line-height:1.2;color:#1f2a37}.dp-ti span{font-size:.74rem;color:var(--color-fg-muted)}
+.dp-two{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.dp-bx{flex:1;min-width:200px;background:#f4f7fb;border-radius:8px;padding:8px 12px;font-size:.8rem}.dp-bx h4{margin:0 0 4px;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#1f4e8c}
 </style>
 <style>#trk-card[hidden]{display:none}#trk-card a{color:var(--color-link,inherit);text-decoration:underline}</style>
 <style>#trk-tile.on{cursor:pointer;outline:2px solid var(--b2,#3b82d0);outline-offset:-2px}#trk-tile .trk-h{display:block;font-size:12px;color:var(--b1,#1f4e8c);margin-top:4px}#trk-tile .trk-h[hidden]{display:none}
@@ -2166,16 +2167,17 @@ window.__griXlsx=function(sheets,fname){
   const dirClose = () => { dov.hidden = true; };
   const dirTabify = (d) => {
     const F = (typeof prtFor === 'function') ? prtFor(d.code, d.name, !!d.x) : null;
-    if (!F) return;
-    const kids = Array.from(dpanel.children).slice(1); const t1 = el$('div'), t2 = el$('div'); t2.hidden = true; kids.forEach((k) => t1.appendChild(k));
-    const bar = el$('div', 'dp-tabs'); const b1 = el$('button', 'on', 'Profile and engagement'); const b2 = el$('button', null, 'Partner support'); b1.type = b2.type = 'button';
-    const cnt = el$('small', null, (F.o.length || F.h.length) ? F.o.length + (F.o.length === 1 ? ' session' : ' sessions') + ' \u00b7 ' + F.h.length + (F.h.length === 1 ? ' call' : ' calls') : 'No support yet'); b2.appendChild(cnt);
-    let drawn = false;
-    const pick = (two) => { t1.hidden = two; t2.hidden = !two; b1.classList.toggle('on', !two); b2.classList.toggle('on', two); if (two && !drawn) { drawn = true; try { prtPane(t2, F); } catch (e) { t2.appendChild(el$('p', 'c6-note', 'This tab could not be drawn.')); console.error('PRT pane', e); } } };
-    b1.addEventListener('click', () => pick(false)); b2.addEventListener('click', () => pick(true)); bar.appendChild(b1); bar.appendChild(b2);
-    dpanel.appendChild(bar); dpanel.appendChild(t1); dpanel.appendChild(t2);
+    const N = (typeof naFor === 'function' && !d.x) ? naFor(d.code) : null;
+    if (!F && !N) return;
+    const kids = Array.from(dpanel.children).slice(1); const t1 = el$('div'); kids.forEach((k) => t1.appendChild(k));
+    const bar = el$('div', 'dp-tabs'); const tabs = [];
+    const add = (label, badge, draw) => { const b = el$('button', null, label); b.type = 'button'; if (badge) b.appendChild(el$('small', null, badge)); const pane = el$('div'); pane.hidden = true; tabs.push({ b, pane, draw, done: false }); bar.appendChild(b); };
+    tabs.push({ b: el$('button', 'on', 'Profile and engagement'), pane: t1, draw: null, done: true }); tabs[0].b.type = 'button'; bar.appendChild(tabs[0].b);
+    if (N) { const li = naLast(N.o); add('Needs assessment', li >= 0 ? N.cy[li][0] + ' \u00b7 ' + naBand(N.o[li]) : 'No scores yet', (p) => naPane(p, N)); }
+    if (F) add('Partner support', (F.o.length || F.h.length) ? F.o.length + (F.o.length === 1 ? ' session' : ' sessions') + ' \u00b7 ' + F.h.length + (F.h.length === 1 ? ' call' : ' calls') : 'No support yet', (p) => prtPane(p, F));
+    tabs.forEach((t, i) => t.b.addEventListener('click', () => { tabs.forEach((u, j) => { u.pane.hidden = j !== i; u.b.classList.toggle('on', j === i); }); if (!t.done) { t.done = true; try { t.draw(t.pane); } catch (e) { t.pane.appendChild(el$('p', 'c6-note', 'This tab could not be drawn.')); console.error('DIR tab', e); } } }));
+    dpanel.appendChild(bar); tabs.forEach((t) => dpanel.appendChild(t.pane));
   };
-
   const dirOpen = (code) => {
     const d = DIR.find((x) => x.code === code) || DIRX.find((x) => x.code === code); if (!d) return;
     dpanel.replaceChildren();
@@ -3115,6 +3117,45 @@ window.__griXlsx=function(sheets,fname){
     const nd = rows.filter((r) => !r.d).length; if (nd && !cfg) host.appendChild(el$('p', 'ln-note', nd + ' session' + (nd === 1 ? ' has' : 's have') + ' no date in the sheet and cannot be placed on the calendar.'));
   };
   // ---------- 1:1 Partner support ----------
+  // ---------- Needs assessment tab inside the CSO directory pop-out ----------
+  let NAD = null;
+  window.__griNaInit = (o) => { if (o && o.cso && Array.isArray(o.themes)) NAD = o; };
+  const naBand = (x) => x == null ? '' : (x <= 2.0 ? 'Emerging' : (x <= 3.0 ? 'Evolving' : 'Established'));
+  const NA_BG = { Emerging: '#fde7d0', Evolving: '#dce9fa', Established: '#d9f0e2' }, NA_FG = { Emerging: '#9a4d00', Evolving: '#1f4e8c', Established: '#1d6b3a' };
+  const naChip = (b) => { const s = el$('span', null, b); s.style.cssText = 'padding:1px 8px;border-radius:10px;font-size:.7rem;font-weight:600;margin-left:6px;background:' + NA_BG[b] + ';color:' + NA_FG[b]; return s; };
+  const naFor = (code) => (NAD && code && NAD.cso[code]) || null;
+  const naLast = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
+  const naFirst = (arr) => arr.findIndex((v) => v != null);
+  const naPane = (host, n) => {
+    const cy = n.cy, nc = cy.length, T = NAD.themes;
+    const li = naLast(n.o), fi = naFirst(n.o);
+    const c = pCard(host, 'Needs assessment', 'Scores are out of 4, from the CSO\u2019s own Needs Assessment answers. Bands follow the cut-offs used in the MEL analysis files: Emerging up to 2.0, Evolving 2.1 to 3.0, Established 3.1 to 4.0. They show reported systems, not independence or effectiveness. From the MEL analysis files (data updated ' + NAD.updated + ').');
+    if (li < 0) { c.appendChild(el$('p', 'c6-note', 'No Needs Assessment scores recorded yet.')); return; }
+    const lastC = cy[li][0] + ' ' + cy[li][1];
+    const chg = (fi >= 0 && li > fi) ? Math.round((n.o[li] - n.o[fi]) * 10) / 10 : null;
+    const imp = [], dn = []; T.forEach((t, k) => { const a = n.s[k]; const f = naFirst(a), l = naLast(a); if (f >= 0 && l > f) { const d = a[l] - a[f]; if (d > 0.04) imp.push(k); else if (d < -0.04) dn.push(k); } });
+    const tiles = [[n.o[li].toFixed(1), 'Overall, ' + (nc > 1 ? 'latest cycle (' + cy[li][0] + ')' : cy[li][0] + ' (' + cy[li][1] + ')') + ' \u00b7 ' + naBand(n.o[li])]];
+    if (chg != null) tiles.push([(chg > 0 ? '+' : '') + chg.toFixed(1), 'Change since ' + cy[fi][0]], [imp.length + ' of ' + T.length, 'themes improved']);
+    tiles.push([T.filter((t, k) => naBand(n.s[k][li]) === 'Emerging').length, 'themes still Emerging']);
+    dpTiles(c, tiles);
+    c.appendChild(el$('h3', null, 'Score and band by theme and cycle'));
+    const wrap = el$('div', 'c6-scroll'); const tb = el$('table', 'ln-tbl'); tb.style.width = '100%';
+    const hr = el$('tr'); hr.appendChild(el$('th', null, 'Theme')); cy.forEach((x) => { const th = el$('th', null, x[0]); th.appendChild(el$('small', null, ' ' + x[1])); th.title = x[1]; hr.appendChild(th); });
+    if (nc > 1) hr.appendChild(el$('th', 'n', 'Change')); hr.appendChild(el$('th', null, 'Latest')); tb.appendChild(hr);
+    T.forEach((t, k) => {
+      const tr = el$('tr'); tr.appendChild(el$('td', null, t)); const a = n.s[k];
+      cy.forEach((x, ci) => { const td = el$('td'); if (a[ci] == null) { td.appendChild(el$('span', null, 'not assessed')).style.color = '#9aa5b5'; } else { td.appendChild(el$('b', null, a[ci].toFixed(1))); td.appendChild(naChip(naBand(a[ci]))); } tr.appendChild(td); });
+      const f = naFirst(a), l = naLast(a);
+      if (nc > 1) { const td = el$('td', 'n'); if (f >= 0 && l > f) { const d = Math.round((a[l] - a[f]) * 10) / 10; td.textContent = (d > 0 ? '\u25b2 ' : d < 0 ? '\u25bc ' : '\u2013 ') + Math.abs(d).toFixed(1); td.style.color = d > 0 ? '#1d6b3a' : d < 0 ? '#a12828' : '#5b6777'; td.style.fontWeight = '600'; } else td.textContent = '\u2014'; tr.appendChild(td); }
+      const bt = el$('td'); if (l >= 0) { const b = el$('span'); b.style.cssText = 'display:inline-block;height:8px;border-radius:4px;background:#2f6db5;width:' + Math.round(a[l] / 4 * 60) + 'px'; b.title = a[l].toFixed(1) + ' of 4'; bt.appendChild(b); } tr.appendChild(bt);
+      tb.appendChild(tr);
+    });
+    wrap.appendChild(tb); c.appendChild(wrap);
+    const rk = T.map((t, k) => [t, n.s[k][li]]).filter((x) => x[1] != null).sort((x, y) => y[1] - x[1]);
+    const bx = (ttl, arr) => { const d = el$('div', 'dp-bx'); d.appendChild(el$('h4', null, ttl)); d.appendChild(el$('div', null, arr.map((x) => x[0] + ' ' + x[1].toFixed(1)).join(' \u00b7 '))); return d; };
+    const two = el$('div', 'dp-two'); two.appendChild(bx('Where this CSO is strongest', rk.slice(0, 3))); two.appendChild(bx('Where it needs most support', rk.slice(-3).reverse())); c.appendChild(two);
+    c.appendChild(el$('p', 'ln-note', 'Latest cycle: ' + lastC + '. Question answers behind each theme are not shown yet.'));
+  };
   // ---------- Partner support tab inside the CSO directory pop-out ----------
   const pnorm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const prtFor = (code, name, isX) => {
@@ -3517,6 +3558,7 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     try{var r5=await fetch('learning.enc.json?'+Date.now(),{cache:'no-store'});if(r5.ok){var d5=await r5.json();var k5=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d5.salt),iterations:d5.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p5=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d5.iv)},k5,b64(d5.ct));if(window.__griLrnInit)window.__griLrnInit(JSON.parse(new TextDecoder().decode(p5)))}}catch(x5){console.error("LRN",x5.message)}
     try{var r6=await fetch('lms.enc.json?'+Date.now(),{cache:'no-store'});if(r6.ok){var d6=await r6.json();var k6=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d6.salt),iterations:d6.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p6=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d6.iv)},k6,b64(d6.ct));if(window.__griLmsInit)window.__griLmsInit(JSON.parse(new TextDecoder().decode(p6)))}}catch(x6){console.error("LMS",x6.message)}
     try{var r7=await fetch('partner.enc.json?'+Date.now(),{cache:'no-store'});if(r7.ok){var d7=await r7.json();var k7=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d7.salt),iterations:d7.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p7=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d7.iv)},k7,b64(d7.ct));if(window.__griPrtInit)window.__griPrtInit(JSON.parse(new TextDecoder().decode(p7)))}}catch(x7){console.error("PRT",x7.message)}
+    try{var r8=await fetch('na.enc.json?'+Date.now(),{cache:'no-store'});if(r8.ok){var d8=await r8.json();var k8=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d8.salt),iterations:d8.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p8=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d8.iv)},k8,b64(d8.ct));if(window.__griNaInit)window.__griNaInit(JSON.parse(new TextDecoder().decode(p8)))}}catch(x8){console.error("NA",x8.message)}
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
