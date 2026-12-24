@@ -82,6 +82,41 @@ li.st.done::before{background:var(--b1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .help a{color:var(--b3)}}
 .help .n{display:block;color:var(--muted);font-size:.9rem;margin-top:3px}
 @media (max-width:520px){.help .r{grid-template-columns:78px 1fr}.help .u{font-size:.72rem;letter-spacing:-.03em}}
+
+.rpt{align-self:flex-start;margin-top:6px;background:none;border:1px solid var(--b3);color:var(--b1);border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:600}
+.rpt:hover{background:var(--b5)}
+:root[data-theme="dark"] .rpt{color:var(--b3)}
+.shade{position:fixed;inset:0;background:rgba(10,25,50,.45);z-index:20}
+.sheet{position:fixed;z-index:21;top:0;right:0;bottom:0;width:min(600px,100%);background:#fff;color:#14243a;box-shadow:-8px 0 30px rgba(10,25,50,.25);overflow:auto;padding:20px 22px 40px}
+.sheet h2{font-family:var(--head);font-size:1.25rem;margin:0}
+.sheet .sm{color:#4b5f78;font-size:.88rem;line-height:1.5;margin:4px 0 10px}
+.sheet .x{background:#e8f1fb;color:#0b2545;border:1px solid #c3d9f2;padding:6px 12px;font-size:.82rem}
+.sheet .dl{background:#1f4e8c;color:#fff;padding:6px 12px;font-size:.82rem}
+.sheet .ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;position:sticky;top:-20px;background:#fff;padding:10px 0;z-index:3}
+.sheet .ph .bt{display:flex;gap:6px}
+.pinrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.pinrow input{flex:1;min-width:180px;letter-spacing:.12em;text-transform:uppercase}
+.err{color:#a33b2c;margin:8px 0 0;font-size:.9rem}
+.sheet h3.s{font-size:.95rem;color:#2f5f9a;margin:18px 0 6px;font-family:var(--head)}
+.bd{font-size:.76rem;font-weight:700;border-radius:99px;padding:3px 11px;display:inline-block}.E1{background:#fde7d0;color:#7a4410}.E2{background:#dce9fa;color:#1b4a85}.E3{background:#d9f0e2;color:#1d6a41}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#f4f8fc;border-radius:12px;padding:14px 18px;margin:8px 0}
+.ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center}.ring div{width:78px;height:78px;border-radius:50%;background:#f4f8fc;display:grid;place-items:center;font-size:1.7rem;font-weight:700;color:#1f4e8c;line-height:1;text-align:center}.ring small{display:block;font-size:.62rem;font-weight:400;color:#6b7a90}
+.strip{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:8px 0 4px;font-size:.76rem;font-weight:700}.strip span{display:grid;place-items:center;white-space:nowrap}.strip .s1{background:#fde7d0;color:#7a4410}.strip .s2{background:#dce9fa;color:#1b4a85}.strip .s3{background:#d9f0e2;color:#1d6a41}
+.lg{display:flex;gap:14px;font-size:.76rem;color:#4b5f78;margin:6px 0;flex-wrap:wrap}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.brow{display:grid;grid-template-columns:118px 1fr 30px;gap:8px;align-items:center;margin:5px 0;font-size:.82rem}.trk{position:relative;height:16px;border-radius:3px;overflow:hidden}.f{position:absolute;left:0;top:3px;bottom:3px;border-radius:2px}.brow b{text-align:right}
+.stk{display:flex;height:14px;border-radius:3px;overflow:hidden;background:#eef1f5}.stk i{display:block}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bx{border:1px solid #d3e0f0;border-radius:8px;padding:8px 12px;font-size:.84rem}.bx h4{margin:0 0 4px;font-size:.84rem}.bx ul{margin:0;padding-left:16px}
+.nt{background:#eef6ee;border-left:4px solid #43a047;padding:8px 11px;margin:8px 0;font-size:.85rem}
+.sheet table,.prt table{width:100%;border-collapse:collapse;font-size:.82rem}.sheet th,.prt th{background:#1f4e8c;color:#fff;text-align:left;padding:6px 8px}.sheet td,.prt td{padding:6px 8px;border-bottom:1px solid #d3e0f0;vertical-align:top}.sheet tr:nth-child(even) td,.prt tr:nth-child(even) td{background:#f4f8fc}
+.sheet details{border:1px solid #d3e0f0;border-radius:8px;margin:6px 0}.sheet summary{padding:9px 12px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}.sheet summary .n{margin-left:auto;color:#4b5f78;font-weight:400}
+.qa div{padding:8px 12px;border-top:1px solid #e6edf6;font-size:.84rem}.qa i{display:block;margin-top:3px;padding:6px 10px;border-left:4px solid #7fb1e6;background:#f4f8fc;border-radius:0 6px 6px 0;font-style:normal}.qa .un{color:#a33b2c;font-style:italic;border-color:#e0b4ab}
+.prt{display:none}
+.prt .pg{width:794px;height:1123px;overflow:hidden;padding:64px;position:relative;font-family:Calibri,Carlito,Arial,sans-serif;font-size:11pt;color:#14243a;background:#fff;box-sizing:border-box}
+.prt h1{font-weight:400;font-size:24pt;color:#1f3a5f;margin:0 0 6px;border-bottom:2px solid #3d78b8;padding-bottom:6px}.prt h2{font-size:14pt;color:#2f5f9a;margin:16px 0 8px}.prt p{line-height:1.45;margin:0 0 8px}
+.prt .sm{color:#4b5f78;font-size:.9rem}.prt .ftr{position:absolute;bottom:34px;left:64px;right:64px;font-size:8.5pt;color:#8a96a6;display:flex;justify-content:space-between}
+.prt .brow{grid-template-columns:150px 1fr 30px;font-size:10pt}.prt table{font-size:9.5pt}
+.ah{display:flex;align-items:center;gap:10px;background:#eaf2fb;border-left:5px solid #1f4e8c;padding:6px 12px;margin:14px 0 4px;font-weight:700;font-size:11.5pt;color:#1f3a5f}.ah .r{margin-left:auto;font-weight:400;font-size:9.5pt;color:#44566c}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:9px;height:9px;border-radius:50%;background:#e3eaf3}.dots i.on{background:#1f4e8c}.stp{font-size:8.5pt;color:#4b5f78;white-space:nowrap}
+.prt .hi{display:block;color:#6b7a90;font-size:8.5pt;margin-bottom:2px}.prt .un{color:#a33b2c;font-style:italic}
 </style>
 </head>
 <body>
@@ -116,20 +151,125 @@ var DATA={"747420dfa9363271ecf434f3c974bb66cb577be96d3b077de99dfc7325b2196b":{"a
 var res=document.getElementById('res'),out=document.getElementById('out');
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 async function hash(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+s.trim().toLowerCase()));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+
+var QL=null;
+function rget(u){return fetch(u,{cache:'no-cache'}).then(function(x){return x.ok?x.json():null}).catch(function(){return null})}
+async function attach(li,code){
+  var h=await hash(code),e=await rget('reports/'+h+'.json');if(!e)return;
+  var b=el('button','rpt','View your report');b.type='button';b.addEventListener('click',function(){pinSheet(e)});li.querySelector('.txt').appendChild(b)}
+var TH=['Governance','Staff and Culture','Finance','Policies','Control System','Legal Compliances','Program Systems','MEL','Fundraising','Communication'];
+function band(v){return v<=2.0?['Emerging','E1','#e9a35f']:v<=3.2?['Evolving','E2','#4f95dc']:['Established','E3','#3aa06b']}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function openRpt(e,pin,k){
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin.toUpperCase().replace(/[^A-Z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
+  var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:k,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.i)},key,b64(e.c));
+  return JSON.parse(new TextDecoder().decode(pt))}
+var DEVR=/[\u0900-\u097F]/;
+function lang(t){t=String(t||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();var sg=t.split(/\s*\/\s*/);return[sg.filter(function(x){return DEVR.test(x)}).join(' / '),sg.filter(function(x){return!DEVR.test(x)}).join(' / ')||t]}
+function sheet(){var o=document.querySelector('.shade'),p=document.querySelector('.sheet');if(o)o.remove();if(p)p.remove();
+  o=el('div','shade');p=el('div','sheet');p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
+  function close(){o.remove();p.remove();var t=document.getElementById('prt');if(t)t.remove();document.removeEventListener('keydown',kd)}function kd(ev){if(ev.key==='Escape')close()}
+  document.addEventListener('keydown',kd);o.addEventListener('click',close);p._close=close;document.body.appendChild(o);document.body.appendChild(p);return p}
+function pinSheet(e){
+  var p=sheet(),hd=el('div','ph');hd.appendChild(el('h2',null,'Your needs assessment report'));var x=el('button','x','Close');x.type='button';x.addEventListener('click',p._close);hd.appendChild(x);p.appendChild(hd);
+  p.appendChild(el('p','sm','Enter the PIN GRI sent you. It is different from your application code and opens only your own report.'));
+  var row=el('form','pinrow'),inp=el('input');inp.type='text';inp.placeholder='PIN, for example K7QM-X4RD';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('aria-label','PIN');
+  var go=el('button',null,'Open report');go.type='submit';row.appendChild(inp);row.appendChild(go);p.appendChild(row);var er=el('p','err');er.hidden=true;p.appendChild(er);inp.focus();
+  row.addEventListener('submit',async function(ev){ev.preventDefault();er.hidden=true;if(!inp.value.trim())return;go.disabled=true;go.textContent='Opening…';
+    var d=null;try{if(!QL)QL=await rget('reports/q.json');d=await openRpt(e,inp.value,QL.k)}catch(x){d=null}
+    if(!d||!QL){er.textContent='That PIN does not match. Please check it and try again, or contact the GRI team.';er.hidden=false;go.disabled=false;go.textContent='Open report';return}
+    try{report(p,d)}catch(x){er.textContent='The report could not be shown. Please contact the GRI team.';er.hidden=false;go.disabled=false;go.textContent='Open report'}})}
+/* ---- shared pieces ---- */
+function cnt(d){var c=[0,0,0];d.t.forEach(function(t){if(t.s!=null)c[t.s<=2?0:t.s<=3.2?1:2]++});return c}
+function ringHtml(d,big){var b=band(d.o),sz=big?124:104,r=sz/2-9,c=2*Math.PI*r,f=c*d.o/4;return '<div class="hero"><div style="position:relative;width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="#e3eaf3" stroke-width="14"/><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+b[2]+'" stroke-width="14" stroke-linecap="butt" stroke-dasharray="'+f+' '+c+'" transform="rotate(-90 '+sz/2+' '+sz/2+')"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:'+(big?'2rem':'1.7rem')+';font-weight:700;color:#1f4e8c;line-height:1"><span>'+d.o.toFixed(1)+'<small style="display:block;font-size:.62rem;font-weight:400;color:#6b7a90;margin-top:3px">out of 4</small></span></div></div><div><div style="margin-bottom:6px"><span class="bd '+b[1]+'">'+b[0]+'</span></div><div class="sm" style="margin:0">Average of the ten area scores.</div></div></div>'}
+function stripHtml(d){var c=cnt(d);return '<div class="strip">'+(c[0]?'<span class="s1" style="flex:'+c[0]+'">'+c[0]+' Emerging</span>':'')+(c[1]?'<span class="s2" style="flex:'+c[1]+'">'+c[1]+' Evolving</span>':'')+(c[2]?'<span class="s3" style="flex:'+c[2]+'">'+c[2]+' Established</span>':'')+'</div><div class="sm" style="margin:0">Number of the ten areas in each band</div>'}
+function legHtml(){return '<div class="lg"><span><i style="background:#e9a35f"></i>Emerging</span><span><i style="background:#4f95dc"></i>Evolving</span><span><i style="background:#3aa06b"></i>Established</span></div>'}
+function barsHtml(d){return d.t.filter(function(t){return t.s!=null}).map(function(t){return '<div class="brow"><span>'+esc(t.n)+'</span><div class="trk" style="background:linear-gradient(90deg,#fdf0e1 0 50%,#e8f0fb 50% 80%,#e6f5ec 80%)"><div class="f" style="width:'+(t.s/4*100)+'%;background:'+band(t.s)[2]+'"></div></div><b>'+t.s.toFixed(1)+'</b></div>'}).join('')+legHtml()}
+function radarHtml(d){var N=10,cx=160,cy=140,R=96;function pt(i,v){var a=-Math.PI/2+i*2*Math.PI/N;return[cx+Math.cos(a)*R*v/4,cy+Math.sin(a)*R*v/4]}function ring(v){return d.t.map(function(t,i){return pt(i,v).join(',')}).join(' ')}
+  var g='<polygon points="'+ring(4)+'" fill="#e6f5ec"/><polygon points="'+ring(3.2)+'" fill="#e8f0fb"/><polygon points="'+ring(2)+'" fill="#fdf0e1"/>';
+  [1,2,3,4].forEach(function(v){g+='<polygon points="'+ring(v)+'" fill="none" stroke="#fff" stroke-width="1.2"/>'});
+  d.t.forEach(function(t,i){var p=pt(i,4);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#fff"/>'});
+  g+='<polygon points="'+d.t.map(function(t,i){return pt(i,t.s==null?0:t.s).join(',')}).join(' ')+'" fill="rgba(31,78,140,.25)" stroke="#1f4e8c" stroke-width="2"/>';
+  d.t.forEach(function(t,i){var l=pt(i,4.75),a=l[0]<cx-6?'end':l[0]>cx+6?'start':'middle';if(t.s!=null){var p=pt(i,t.s);g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.2" fill="'+band(t.s)[2]+'" stroke="#fff" stroke-width="1.6"/>'}g+='<text x="'+l[0]+'" y="'+(l[1]+3)+'" font-size="8.5" text-anchor="'+a+'" fill="#44566c">'+esc(t.n)+'</text>'});
+  return '<svg viewBox="-50 0 420 280" width="100%" role="img" aria-label="Radar chart of your ten area scores">'+g+'</svg>'}
+function ranked(d){return d.t.filter(function(t){return t.s!=null}).sort(function(a,b){return b.s-a.s})}
+function twoHtml(d){var r=ranked(d),hi=r.slice(0,3),lo=r.slice(-3).reverse();function li(a){return a.map(function(t){return '<li>'+esc(t.n)+' <b>'+t.s.toFixed(1)+'</b></li>'}).join('')}
+  return '<div class="cols2"><div class="bx"><h4 style="color:#1d6a41">Where you are strongest</h4><ul>'+li(hi)+'</ul></div><div class="bx"><h4 style="color:#b5671a">Where support would add most value</h4><ul>'+li(lo)+'</ul></div></div>'}
+var SC=['#fbd3ae','#a9c6e8','#5f93d1','#1f4e8c'];
+function profHtml(d){return d.t.map(function(t){var tt=t.d.reduce(function(x,y){return x+y},0);if(!tt)return '';return '<div class="brow" style="grid-template-columns:118px 1fr 30px"><span>'+esc(t.n)+'</span><div class="stk">'+t.d.map(function(n,i){return '<i style="width:'+(n/tt*100)+'%;background:'+SC[i]+'"></i>'}).join('')+'</div><b style="font-size:.74rem;color:#4b5f78">'+tt+'</b></div>'}).join('')+'<div class="lg"><span><i style="background:'+SC[0]+'"></i>Starting</span><span><i style="background:'+SC[1]+'"></i>Growing</span><span><i style="background:'+SC[2]+'"></i>Good</span><span><i style="background:'+SC[3]+'"></i>Strong</span><span style="margin-left:auto">number = scored answers</span></div>'}
+function tblHtml(d){return '<table><tr><th>Area</th><th>Score</th><th>Band</th><th>Answered</th><th>Remarks</th></tr>'+d.t.map(function(t){var b=t.s==null?null:band(t.s);return '<tr><td><b>'+esc(t.n)+'</b></td><td>'+(t.s==null?'–':t.s.toFixed(1))+'</td><td>'+(b?'<span class="bd '+b[1]+'">'+b[0]+'</span>':'Not scored')+'</td><td>'+t.a+'/'+t.b+'</td><td>'+esc(t.r)+'</td></tr>'}).join('')+'</table>'}
+function melHtml(d){var m=d.t[7],n=/(\d+) answered as local/.exec(m.r);if(!n)return '';return '<div class="nt"><b>On '+n[1]+' of the '+m.b+' MEL questions, your organisation described community-rooted ways of working rather than a formal documented system.</b> Village and community meetings, field registers and shared team responsibility are real monitoring practice, and an asset to build on.</div>'}
+function summHtml(d){var r=ranked(d),b=band(d.o);return '<p>Thank you for completing the Needs Assessment. This is a snapshot of where your organisation stands today, a starting point for planning support together, not a judgement of your work.</p><p>Overall, your organisation scored '+d.o.toFixed(1)+' out of 4, in the '+b[0]+' band. This is the average of the ten area scores. Your strongest areas are '+r.slice(0,3).map(function(t){return esc(t.n)}).join(', ')+'. The areas where strengthening would add the most value next are '+r.slice(-3).reverse().map(function(t){return esc(t.n)}).join(', ')+'. The systems already working elsewhere in your organisation are a good base to build from.</p><p>Scores are out of 4, across '+d.ans+' of '+d.tot+' questions answered. \u2018Not applicable\u2019 answers are excluded from the score rather than counted against your organisation.</p>'}
+var STEPN=['Starting','Growing','Good','Strong'];
+function annexView(d){return d.t.map(function(t,i){var rows=QL.q.map(function(q,k){return[q,d.a[k]]}).filter(function(x){return x[0][1]===i});if(!rows.length)return '';
+  return '<details><summary>'+esc(t.n)+'<span class="n">'+rows.length+' questions</span></summary><div class="qa">'+rows.map(function(x){var a=x[1][1];return '<div>'+esc(lang(x[0][3]||x[0][2])[1])+(a==null?'<i class="un">Left unanswered</i>':'<i>'+esc(lang(a)[1])+'</i>')+'</div>'}).join('')+'</div></details>'}).join('')}
+function report(p,d){
+  p.replaceChildren();var hd=el('div','ph'),tt=el('div');tt.appendChild(el('h2',null,'Your needs assessment report'));tt.appendChild(el('div','sm',(d.org||'')+' · Needs Assessment'));hd.appendChild(tt);
+  var bt=el('div','bt'),dl=el('button','dl','Download report');dl.type='button';dl.title='Saves your report as a PDF';dl.addEventListener('click',function(){downloadPdf(d,dl)});var x=el('button','x','Close');x.type='button';x.addEventListener('click',p._close);bt.appendChild(dl);bt.appendChild(x);hd.appendChild(bt);p.appendChild(hd);
+  var w=el('div');w.innerHTML=ringHtml(d)+stripHtml(d)+'<h3 class="s">Summary</h3>'+summHtml(d)+'<h3 class="s">Your ten areas at a glance</h3>'+radarHtml(d)+twoHtml(d)+'<h3 class="s">Scores by area</h3>'+barsHtml(d)+'<h3 class="s">How your answers were spread</h3><div class="sm">Each bar shows how many scored answers in that area sit at each step.</div>'+profHtml(d)+'<h3 class="s">Area by area</h3>'+tblHtml(d)+melHtml(d)+'<h3 class="s">Your responses</h3><div class="sm">Your answers, exactly as submitted. Open an area to read them.</div>'+annexView(d);p.appendChild(w)}
+/* ---- PDF download (G1 front page, page 2, annex) ---- */
+function pf(){return '<div class="ftr"><span>Grassroots Resilience Institute · Needs Assessment scorecard</span><span class="pn"></span></div>'}
+function lib(u){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function buildPrt(d){
+  var T='<h1>NA Scorecard: '+esc(d.org||'')+'</h1><p style="font-size:10pt;color:#44566c"><b>'+esc(d.org||'')+'</b> &nbsp;|&nbsp; Organizational Needs Assessment'+(d.sub?' &nbsp;|&nbsp; Submitted: '+esc(d.sub):'')+'</p>';
+  var pr=el('div','prt');pr.id='prt';
+  var h='<div class="pg">'+T+ringHtml(d,1)+'<p>Thank you for completing the Needs Assessment. This is a snapshot of where your organisation stands today, a starting point for planning support together, not a judgement of your work.</p><div style="display:grid;grid-template-columns:1.05fr 1fr;gap:10px;align-items:center">'+radarHtml(d)+'<div>'+barsHtml(d).replace(/<div class="lg">[\s\S]*$/,'')+'</div></div><div style="display:flex;justify-content:center">'+legHtml()+'</div>'+stripHtml(d)+'<div style="margin-top:10px">'+twoHtml(d)+'</div><p style="font-size:10pt;color:#44566c;margin-top:10px">Scored across '+d.ans+' of '+d.tot+' questions. \u2018Not applicable\u2019 answers are excluded, not counted against the organisation.</p>'+pf()+'</div>';
+  h+='<div class="pg"><h2 style="margin-top:0">How your answers were spread</h2><p style="font-size:10pt;color:#44566c">Each bar shows how many scored answers in that area sit at each step, from Starting to Strong.</p>'+profHtml(d)+'<h2>Area by area</h2>'+tblHtml(d)+(melHtml(d)?'<h2>Local and Grassroots Knowledge in MEL</h2>'+melHtml(d):'')+'<p><i>For further details, please view your responses in the annex.</i></p>'+pf()+'</div>';
+  pr.innerHTML=h;
+  /* annex: paginate rows so nothing is cut */
+  var LIM=1123-2*64-34,cur=null,body=null;
+  function page(){cur=el('div','pg');body=el('div');cur.appendChild(body);cur.insertAdjacentHTML('beforeend',pf());pr.appendChild(cur)}
+  function fits(){return body.offsetHeight<=LIM}
+  var started=false;pr.style.cssText='display:block;position:fixed;left:-10000px;top:0;width:794px';document.body.appendChild(pr);
+  page();body.insertAdjacentHTML('beforeend','<h1 style="font-size:20pt">Annex: Your responses to every question</h1><p style="font-size:10pt;color:#44566c">All ten areas are listed in the same order as the scorecard, with your answers exactly as you gave them. The Step column shows where each answer sits from Starting to Strong. Questions left unanswered are marked so the gaps are visible.</p>');
+  d.t.forEach(function(t,i){var rows=QL.q.map(function(q,k){return[q,d.a[k]]}).filter(function(x){return x[0][1]===i});if(!rows.length)return;
+    var hd='<div class="ah">'+esc(t.n)+'<span class="r">'+(t.s==null?'Answers only':'Score '+t.s.toFixed(1)+' · '+band(t.s)[0])+'</span></div>';
+    var th='<table><tr><th style="width:44%">Question</th><th>Your response</th><th style="width:14%">Step</th></tr></table>';
+    var tb=null;
+    function startTable(withHead){var w=el('div');if(withHead)w.innerHTML=hd;var tbl=el('table');tbl.innerHTML='<tr><th style="width:44%">Question</th><th>Your response</th><th style="width:14%">Step</th></tr>';w.appendChild(tbl);body.appendChild(w);tb=tbl;return w}
+    var w=startTable(true);
+    rows.forEach(function(x,n){var q=x[0],a=x[1],ql=lang(q[3]||q[2]),qh=q[2]?lang(q[2])[0]:ql[0],al=a[1]==null?null:lang(a[1]);
+      var st=a[0]==null?'Not scored':'<span class="dots">'+[1,2,3,4].map(function(k){return '<i class="'+(k<=a[0]?'on':'')+'"></i>'}).join('')+'</span><br>'+STEPN[a[0]-1];
+      var tr=document.createElement('tr');tr.innerHTML='<td>'+(qh?'<span class="hi">'+esc(qh)+'</span>':'')+esc(q[3]||ql[1])+'</td><td>'+(al==null?'<span class="un">Left unanswered</span>':(al[0]?'<span class="hi">'+esc(al[0])+'</span>':'')+esc(al[1]))+'</td><td class="stp">'+st+'</td>';
+      tb.appendChild(tr);
+      if(!fits()){tb.removeChild(tr);
+        if(tb.rows.length<=1){body.removeChild(w);page();w=startTable(true)}   /* heading alone at page bottom: move it with its first row */
+        else{page();w=startTable(false)}
+        tb.appendChild(tr)}});
+  });
+  var pgs=pr.querySelectorAll('.pg');pgs.forEach(function(g,i){var n=g.querySelector('.pn');if(n)n.textContent='Page '+(i+1)+' of '+pgs.length});
+  return pr}
+async function downloadPdf(d,btn){
+  var lbl=btn.textContent;btn.disabled=true;btn.textContent='Preparing PDF…';var old=document.getElementById('prt');if(old)old.remove();
+  try{
+    if(!window.html2canvas)await lib('html2canvas.min.js');if(!(window.jspdf&&window.jspdf.jsPDF))await lib('jspdf.umd.min.js');
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    var pr=buildPrt(d);await wait(150);
+    var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),pgs=pr.querySelectorAll('.pg');
+    for(var i=0;i<pgs.length;i++){var c=await window.html2canvas(pgs[i],{scale:1.7,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:794});
+      if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST')}
+    pr.remove();var nm=(d.org||'organisation').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'organisation';
+    pdf.save('NA_scorecard_'+nm+'.pdf')
+  }catch(x){var o=document.getElementById('prt');if(o)o.remove();alert('The PDF could not be made. Please try again, or contact the GRI team.')}
+  btn.disabled=false;btn.textContent=lbl}
 function show(code,r){
   res.replaceChildren();out.hidden=false;
   if(!r){res.appendChild(el('p','msg','We could not find that code. Please check it and try again, or contact the GRI team below.'));return}
   var top=el('div','top');top.appendChild(el('div','code','Code '+code.trim().toUpperCase()));top.appendChild(el('div','now',r.s));res.appendChild(top);
   res.appendChild(el('h2','h2','Your process'));
   var ol=el('ol');
-  function step(n,t,state,txt,subs){var li=el('li','st '+state);li.appendChild(el('div','dot',state==='done'?'✓':String(n)));var b=el('div','txt');b.appendChild(el('div','ttl',t));b.appendChild(el('div','sub',txt));if(subs){var w=el('div','chips');subs.forEach(function(x){w.appendChild(el('span','chip '+(x[1]?'on':'off'),x[0]+' · '+(x[1]?'Done':'Pending')))});b.appendChild(w)}li.appendChild(b);ol.appendChild(li)}
+  function step(n,t,state,txt,subs){var li=el('li','st '+state);li.appendChild(el('div','dot',state==='done'?'✓':String(n)));var b=el('div','txt');b.appendChild(el('div','ttl',t));b.appendChild(el('div','sub',txt));if(subs){var w=el('div','chips');subs.forEach(function(x){w.appendChild(el('span','chip '+(x[1]?'on':'off'),x[0]+' · '+(x[1]?'Done':'Pending')))});b.appendChild(w)}li.appendChild(b);ol.appendChild(li);return li}
   var rev=r.p&&r.f&&r.c, start=r.a&&r.n;
   step(1,'Application',r.a?'done':'todo',r.a?'Received':'Not received yet');
-  step(2,'Needs assessment (by you)',r.n?'done':(r.a?'current':'todo'),r.n?'Submitted':(r.a?'Awaiting your submission':'Follows your application'));
+  var s2=step(2,'Needs assessment (by you)',r.n?'done':(r.a?'current':'todo'),r.n?'Submitted':(r.a?'Awaiting your submission':'Follows your application'));
   step(3,'Internal review',r.r===3?'done':(r.r>0||start?'current':'todo'),r.r===3?'Complete':(r.r>0?'In progress':(start?'Starting':'Starts once your application and needs assessment are in')),[['Program',r.p],['Finance',r.f],['Comms',r.c]]);
   step(4,'GRI visit report',r.d?'done':'todo',r.d?'Done':(r.r<3?'Starts after the internal review gives a go-ahead':'Pending'));
   step(5,'GRI needs assessment',r.g?'done':'todo',r.g?'Done':(r.r<3?'Starts after the internal review gives a go-ahead':'Pending'));
   res.appendChild(ol);
+  if(r.n)attach(s2,code);
   res.appendChild(el('h2','h2','Decision'));
   var v=r.x,d=el('div','dec '+(v==='S'||v==='N'?v:'P'));
   d.appendChild(el('div','big',v==='S'?'Selected':v==='N'?'Not selected this time':'Decision pending'));
