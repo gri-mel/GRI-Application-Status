@@ -404,6 +404,12 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .nq-lg{font-size:.74rem;color:#5b6777;margin:4px 0 8px;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
 .nq-lg i{width:14px;height:14px;border-radius:3px;display:inline-block}
 .nq-sep{margin:14px 0 2px;font-size:.88rem;color:#3a4657}
+.nr-ctl{display:flex;align-items:center;gap:12px;margin:6px 0 10px}.nr-ctl input{flex:1;min-width:140px}.nr-lab{font-size:.85rem;white-space:nowrap}
+.nr-svg{margin:2px 0}.nr-dot{cursor:pointer;outline:none}.nr-dot:focus circle:last-child,.nr-dot:hover circle:last-child{stroke:#1b2a3d;stroke-width:2}
+.nr-pan{border-top:1px solid #e1e7ef;padding-top:8px;margin-top:4px}.nr-pan h3{margin:0 0 4px}
+.nq-q2{padding:8px 0;border-top:1px solid #eef2f7}.nq-q2:first-of-type{border-top:0}
+.nr-lad{display:flex;gap:3px;margin-top:6px}.nr-lad i{flex:1;height:16px;border-radius:3px;background:#eef1f5;font-style:normal;color:#fff;font-size:.65rem;font-weight:700;line-height:16px;text-align:center}.nr-lad i.pass{background:#a9c6e8}.nr-lad i.on{background:#1f4e8c}
+.nr-ll{display:flex;justify-content:space-between;font-size:.68rem;color:#5b6777;margin-top:2px}
 </style>
 
 </head><body>
@@ -3151,78 +3157,65 @@ window.__griXlsx=function(sheets,fname){
   window.__griNaqInit = (o) => { if (o && o.cohorts) NAQ = o; };
   const NQ_COL = ['#dbe7f5', '#a9c6e8', '#5f93d1', '#1f4e8c'], NQ_TX = ['#1b2a3d', '#1b2a3d', '#fff', '#fff'];
   const naqFor = (code, cohort) => { if (!NAQ || !code) return null; const co = NAQ.cohorts[String(cohort)]; if (!co) return null; const o = {}; Object.keys(co).forEach((lab) => { const e = co[lab].c[code]; if (e) o[lab] = { q: co[lab].q, e: e }; }); return Object.keys(o).length ? o : null; };
-  const naqQuestions = (host, n, code) => {
-    const Z = naqFor(code, n.c); const c = pCard(host, 'Question answers', 'The exact answers each CSO gave in its own assessment, in English. Each cycle shows its own questions, so cycles are not matched question by question. Scores appear only where the question scores add up to the theme score reported in the MEL analysis files; other themes show the answers without scores.');
-    if (!Z) { c.appendChild(el$('p', 'c6-note', 'Question answers are not available for this CSO yet. Scores and bands above come from the MEL analysis files.')); return; }
-    const labs = n.cy.map((x) => x[0]).filter((l) => Z[l]);
-    const none = n.cy.map((x) => x[0]).filter((l) => !Z[l]);
-    let cur = labs[labs.length - 1], mode = 'theme';
-    const bar = el$('div', 'nq-bar'), body = el$('div');
-    const draw = () => {
-      body.innerHTML = '';
-      const z = Z[cur], T = NAD.themes, ci = n.cy.findIndex((x) => x[0] === cur);
-      const byT = T.map(() => []); z.q.forEach((q, k) => byT[q[0]].push(k));
-      const showQ = (host2, k) => { const q = z.q[k], v = z.e[k]; const r = el$('div', 'nq-q'); const sc = el$('span', 'nq-s', v && v[0] != null ? String(v[0]) : '\u2013'); if (v && v[0] != null) { sc.style.background = NQ_COL[v[0] - 1]; sc.style.color = NQ_TX[v[0] - 1]; } r.appendChild(sc); const t = el$('div'); t.appendChild(el$('div', 'nq-qt', q[1])); t.appendChild(el$('div', 'nq-a', v && v[1] ? v[1] : (v && v[0] != null ? 'Answer text not recorded' : 'Not answered'))); r.appendChild(t); host2.appendChild(r); };
-      if (mode === 'all') {
-        const g = el$('div', 'nq-grid');
-        T.forEach((t, th) => { if (!byT[th].length) return; const row = el$('div', 'nq-gr'); row.appendChild(el$('span', 'nq-gl', t)); const sq = el$('span', 'nq-gs'); byT[th].forEach((k) => { const v = z.e[k]; const b = el$('i'); if (v && v[0] != null) { b.style.background = NQ_COL[v[0] - 1]; b.title = z.q[k][1] + ' \u2014 ' + (v[1] || '') + ' (' + v[0] + ' of 4)'; } else { b.className = 'off'; b.title = z.q[k][1] + (v && v[1] ? ' \u2014 ' + v[1] : '') + ' (no score)'; } sq.appendChild(b); }); row.appendChild(sq); g.appendChild(row); });
-        body.appendChild(g);
-        const lg = el$('div', 'nq-lg'); lg.appendChild(document.createTextNode('Score  ')); [1, 2, 3, 4].forEach((s) => { const b = el$('i'); b.style.background = NQ_COL[s - 1]; lg.appendChild(b); lg.appendChild(document.createTextNode(String(s) + '  ')); }); lg.appendChild(el$('span', null, ' Hover a square to read the question and answer.')); body.appendChild(lg);
-      }
-      const scored = (th) => byT[th].some((k) => z.e[k] && z.e[k][0] != null);
-      const themeBlock = (th) => {
-        const t = T[th], sv = n.s[th][ci], sc = scored(th);
-        const d = el$('details', 'nq-th'); if (mode === 'all') d.open = true;
-        const sm = el$('summary'); sm.appendChild(el$('b', null, t)); if (sv != null) { sm.appendChild(document.createTextNode(' ' + sv.toFixed(1))); sm.appendChild(naChip(naBand(sv))); }
-        sm.appendChild(el$('small', null, ' \u00b7 ' + byT[th].length + ' questions' + (sc ? '' : ' \u00b7 no question scores'))); d.appendChild(sm);
-        byT[th].forEach((k) => showQ(d, k)); body.appendChild(d);
-      };
-      const withTh = T.map((t, th) => th).filter((th) => byT[th].length);
-      withTh.filter(scored).forEach(themeBlock);
-      const nos = withTh.filter((th) => !scored(th));
-      if (nos.length) { body.appendChild(el$('h4', 'nq-sep', 'Themes shown without question scores')); body.appendChild(el$('p', 'ln-note', 'The exact answers are shown. Question scores are not shown for these themes: they were not recorded for this cycle, or they do not add up to the theme score reported in the MEL analysis files.')); nos.forEach(themeBlock); }
-    };
-    const bar2 = el$('div', 'nq-bar');
-    const btn = (par, label, on, f) => { const b = el$('button', on ? 'on' : null, label); b.type = 'button'; b.addEventListener('click', () => { Array.from(par.children).forEach((x) => x.classList.toggle('on', x === b)); f(); }); par.appendChild(b); return b; };
-    labs.forEach((l) => btn(bar, l + ' (' + n.cy.find((x) => x[0] === l)[1] + ')', l === cur, () => { cur = l; draw(); }));
-    btn(bar2, 'By theme', true, () => { mode = 'theme'; draw(); }); btn(bar2, 'All questions', false, () => { mode = 'all'; draw(); });
-    if (labs.length > 1) c.appendChild(bar);
-    c.appendChild(bar2); c.appendChild(body); draw();
-    if (none.length) c.appendChild(el$('p', 'ln-note', 'No question answers for: ' + none.join(', ') + '. Those cycles show scores and bands only.'));
-  };
   const naFor = (code) => (NAD && code && NAD.cso[code]) || null;
   const naLast = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
   const naFirst = (arr) => arr.findIndex((v) => v != null);
   const naPane = (host, n, code) => {
-    const cy = n.cy, nc = cy.length, T = NAD.themes;
-    const li = naLast(n.o), fi = naFirst(n.o);
+    const cy = n.cy, nc = cy.length, T = NAD.themes, NT = T.length;
+    const li = naLast(n.o);
     const c = pCard(host, 'Needs assessment', 'Scores are out of 4, from the CSO\u2019s own Needs Assessment answers. Bands follow the cut-offs used in the MEL analysis files: Emerging up to 2.0, Evolving 2.1 to 3.0, Established 3.1 to 4.0. They show reported systems, not independence or effectiveness. From the MEL analysis files (data updated ' + NAD.updated + ').');
     if (li < 0) { c.appendChild(el$('p', 'c6-note', 'No Needs Assessment scores recorded yet.')); return; }
-    const lastC = cy[li][0] + ' ' + cy[li][1];
-    const chg = (fi >= 0 && li > fi) ? Math.round((n.o[li] - n.o[fi]) * 10) / 10 : null;
-    const imp = [], dn = []; T.forEach((t, k) => { const a = n.s[k]; const f = naFirst(a), l = naLast(a); if (f >= 0 && l > f) { const d = a[l] - a[f]; if (d > 0.04) imp.push(k); else if (d < -0.04) dn.push(k); } });
-    const tiles = [[n.o[li].toFixed(1), 'Overall, ' + (nc > 1 ? 'latest cycle (' + cy[li][0] + ')' : cy[li][0] + ' (' + cy[li][1] + ')') + ' \u00b7 ' + naBand(n.o[li])]];
-    if (chg != null) tiles.push([(chg > 0 ? '+' : '') + chg.toFixed(1), 'Change since ' + cy[fi][0]], [imp.length + ' of ' + T.length, 'themes improved']);
-    tiles.push([T.filter((t, k) => naBand(n.s[k][li]) === 'Emerging').length, 'themes still Emerging']);
-    dpTiles(c, tiles);
-    c.appendChild(el$('h3', null, 'Score and band by theme and cycle'));
-    const wrap = el$('div', 'c6-scroll'); const tb = el$('table', 'ln-tbl'); tb.style.width = '100%';
-    const hr = el$('tr'); hr.appendChild(el$('th', null, 'Theme')); cy.forEach((x) => { const th = el$('th', null, x[0]); th.appendChild(el$('small', null, ' ' + x[1])); th.title = x[1]; hr.appendChild(th); });
-    if (nc > 1) hr.appendChild(el$('th', 'n', 'Change')); hr.appendChild(el$('th', null, 'Latest')); tb.appendChild(hr);
-    T.forEach((t, k) => {
-      const tr = el$('tr'); tr.appendChild(el$('td', null, t)); const a = n.s[k];
-      cy.forEach((x, ci) => { const td = el$('td'); if (a[ci] == null) { td.appendChild(el$('span', null, 'not assessed')).style.color = '#9aa5b5'; } else { td.appendChild(el$('b', null, a[ci].toFixed(1))); td.appendChild(naChip(naBand(a[ci]))); } tr.appendChild(td); });
-      const f = naFirst(a), l = naLast(a);
-      if (nc > 1) { const td = el$('td', 'n'); if (f >= 0 && l > f) { const d = Math.round((a[l] - a[f]) * 10) / 10; td.textContent = (d > 0 ? '\u25b2 ' : d < 0 ? '\u25bc ' : '\u2013 ') + Math.abs(d).toFixed(1); td.style.color = d > 0 ? '#1d6b3a' : d < 0 ? '#a12828' : '#5b6777'; td.style.fontWeight = '600'; } else td.textContent = '\u2014'; tr.appendChild(td); }
-      const bt = el$('td'); if (l >= 0) { const b = el$('span'); b.style.cssText = 'display:inline-block;height:8px;border-radius:4px;background:#2f6db5;width:' + Math.round(a[l] / 4 * 60) + 'px'; b.title = a[l].toFixed(1) + ' of 4'; bt.appendChild(b); } tr.appendChild(bt);
-      tb.appendChild(tr);
-    });
-    wrap.appendChild(tb); c.appendChild(wrap);
+    const Z = naqFor(code, n.c) || {};
+    const has = (ci) => n.o[ci] != null;
+    let cur = li, th = 0;
+    const lowest = (ci) => { let b = -1; T.forEach((t, k) => { const v = n.s[k][ci]; if (v != null && (b < 0 || v < n.s[b][ci])) b = k; }); return b; };
+    th = Math.max(0, lowest(li));
+    const ctl = el$('div', 'nr-ctl'), tilesH = el$('div'), rowH = el$('div', 'nr-row'), svgH = el$('div', 'nr-svg'), panH = el$('div', 'nr-pan');
+    const rng = el$('input'); rng.type = 'range'; rng.min = 0; rng.max = nc - 1; rng.step = 1; rng.value = cur; rng.setAttribute('aria-label', 'Assessment cycle');
+    const lab = el$('span', 'nr-lab'); ctl.appendChild(rng); ctl.appendChild(lab);
+    if (nc > 1) c.appendChild(ctl);
+    c.appendChild(tilesH); rowH.appendChild(svgH);
+    const lg = el$('div', 'nq-lg'); [['#fde7d0', 'Emerging'], ['#dce9fa', 'Evolving'], ['#d9f0e2', 'Established']].forEach((x) => { const b = el$('i'); b.style.background = x[0]; lg.appendChild(b); lg.appendChild(document.createTextNode(x[1] + '  ')); }); if (nc > 1) lg.appendChild(document.createTextNode('\u00b7 dashed lines are earlier cycles')); c.appendChild(lg); rowH.appendChild(lg); rowH.appendChild(panH); c.appendChild(rowH);
+    const radar = () => {
+      const W = 560, H = 430, cx = 280, cyy = 212, R = 138, N = NT, ns = 'http://www.w3.org/2000/svg';
+      const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [cx + Math.cos(a) * R * v / 4, cyy + Math.sin(a) * R * v / 4]; };
+      const ring = (v) => T.map((_, i) => pt(i, v).join(',')).join(' ');
+      let g = '';
+      [[4, '#d9f0e2'], [3, '#dce9fa'], [2, '#fde7d0']].forEach((x) => { g += '<polygon points="' + ring(x[0]) + '" fill="' + x[1] + '"/>'; });
+      [2, 3, 4].forEach((v) => { g += '<polygon points="' + ring(v) + '" fill="none" stroke="#fff" stroke-width="1.5"/>'; });
+      T.forEach((t, i) => { const e = pt(i, 4), l = pt(i, 4.62); g += '<line x1="' + cx + '" y1="' + cyy + '" x2="' + e[0] + '" y2="' + e[1] + '" stroke="#fff"/>'; g += '<text x="' + l[0] + '" y="' + (l[1] + 4) + '" font-size="11" text-anchor="' + (l[0] < cx - 8 ? 'end' : l[0] > cx + 8 ? 'start' : 'middle') + '" fill="' + (i === th ? '#1b2a3d' : '#5b6777') + '" font-weight="' + (i === th ? 700 : 400) + '">' + t + '</text>'; });
+      for (let k = 0; k <= cur; k++) { if (n.s.some((a) => a[k] == null)) continue; const isc = k === cur; g += '<polygon points="' + T.map((_, i) => pt(i, n.s[i][k]).join(',')).join(' ') + '" fill="' + (isc ? 'rgba(31,78,140,.22)' : 'none') + '" stroke="#1f4e8c" stroke-width="' + (isc ? 2.4 : 1.2) + '" stroke-opacity="' + (isc ? 1 : .4) + '"' + (isc ? '' : ' stroke-dasharray="4 3"') + '/>'; }
+      T.forEach((t, i) => { const v = n.s[i][cur]; if (v == null) return; const p = pt(i, v); g += '<g class="nr-dot" data-i="' + i + '" tabindex="0" role="button" aria-label="' + t + ' ' + v.toFixed(1) + ' ' + naBand(v) + '"><title>' + t + ': ' + v.toFixed(1) + ' (' + naBand(v) + '). Click to read the answers.</title><circle cx="' + p[0] + '" cy="' + p[1] + '" r="14" fill="transparent"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === th ? 8 : 6) + '" fill="' + (i === th ? '#1b2a3d' : '#1f4e8c') + '" stroke="#fff" stroke-width="2"/></g>'; });
+      svgH.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Radar of theme scores">' + g + '</svg>';
+      svgH.querySelectorAll('.nr-dot').forEach((d) => { const go = () => { th = +d.dataset.i; draw(); }; d.addEventListener('click', go); d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    };
+    const tiles = () => {
+      tilesH.innerHTML = ''; const o = n.o[cur], fi = naFirst(n.o);
+      if (o == null) { tilesH.appendChild(el$('p', 'c6-note', 'This cycle has no scores recorded.')); return; }
+      const arr = [[o.toFixed(1), 'Overall \u00b7 ' + naBand(o)]];
+      if (cur > fi && fi >= 0) { const d = Math.round((o - n.o[fi]) * 10) / 10; arr.push([(d > 0 ? '+' : '') + d.toFixed(1), 'Change since ' + cy[fi][0]], [T.filter((t, k) => n.s[k][fi] != null && n.s[k][cur] != null && n.s[k][cur] - n.s[k][fi] > 0.04).length + ' of ' + NT, 'themes improved']); }
+      arr.push([T.filter((t, k) => n.s[k][cur] != null && naBand(n.s[k][cur]) === 'Emerging').length, 'themes still Emerging']);
+      dpTiles(tilesH, arr);
+    };
+    const panel = () => {
+      panH.innerHTML = ''; const v = n.s[th][cur], lbl = cy[cur][0];
+      const h = el$('h3', null, T[th]); if (v != null) { h.appendChild(document.createTextNode(' ' + v.toFixed(1))); h.appendChild(naChip(naBand(v))); } panH.appendChild(h);
+      const z = Z[lbl];
+      if (!z) { panH.appendChild(el$('p', 'ln-note', 'Question answers are not available for ' + lbl + ' (' + cy[cur][1] + '). Scores and bands come from the MEL analysis files.')); return; }
+      const ks = []; z.q.forEach((q, k) => { if (q[0] === th) ks.push(k); });
+      const sc = ks.some((k) => z.e[k] && z.e[k][0] != null);
+      panH.appendChild(el$('p', 'ln-note', 'Exact answers given in ' + lbl + ', in English.' + (sc ? ' The bar shows where each answer sits on the 4-step scale.' : ' Question scores are not shown for this theme: they were not recorded for this cycle, or they do not add up to the theme score in the MEL analysis files.')));
+      ks.forEach((k) => { const q = z.q[k], e = z.e[k]; const r = el$('div', 'nq-q2'); r.appendChild(el$('div', 'nq-qt', q[1])); r.appendChild(el$('div', 'nq-a', e && e[1] ? e[1] : (e && e[0] != null ? 'Answer text not recorded' : 'Not answered')));
+        if (e && e[0] != null) { const ld = el$('div', 'nr-lad'); for (let s2 = 1; s2 <= 4; s2++) { const b = el$('i', s2 === e[0] ? 'on' : (s2 < e[0] ? 'pass' : null)); if (s2 === e[0]) b.textContent = String(s2); ld.appendChild(b); } r.appendChild(ld); const ll = el$('div', 'nr-ll'); ll.appendChild(el$('span', null, 'Lowest')); ll.appendChild(el$('span', null, 'Highest')); r.appendChild(ll); }
+        panH.appendChild(r); });
+    };
+    const draw = () => { lab.innerHTML = ''; lab.appendChild(el$('b', null, cy[cur][0])); lab.appendChild(document.createTextNode(' ' + cy[cur][1])); tiles(); radar(); panel(); };
+    rng.addEventListener('input', () => { cur = +rng.value; if (n.s[th][cur] == null) { const b = lowest(cur); if (b >= 0) th = b; } draw(); });
+    draw();
     const rk = T.map((t, k) => [t, n.s[k][li]]).filter((x) => x[1] != null).sort((x, y) => y[1] - x[1]);
     const bx = (ttl, arr) => { const d = el$('div', 'dp-bx'); d.appendChild(el$('h4', null, ttl)); d.appendChild(el$('div', null, arr.map((x) => x[0] + ' ' + x[1].toFixed(1)).join(' \u00b7 '))); return d; };
-    const two = el$('div', 'dp-two'); two.appendChild(bx('Where this CSO is strongest', rk.slice(0, 3))); two.appendChild(bx('Where it needs most support', rk.slice(-3).reverse())); c.appendChild(two);
-    c.appendChild(el$('p', 'ln-note', 'Latest cycle: ' + lastC + '.'));
-    naqQuestions(host, n, code);
+    const two = el$('div', 'dp-two'); two.appendChild(bx('Where this CSO is strongest (latest cycle)', rk.slice(0, 3))); two.appendChild(bx('Where it needs most support (latest cycle)', rk.slice(-3).reverse())); c.appendChild(two);
+    c.appendChild(el$('p', 'ln-note', 'Latest cycle: ' + cy[li][0] + ' ' + cy[li][1] + '.'));
   };
   // ---------- Partner support tab inside the CSO directory pop-out ----------
   const pnorm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
