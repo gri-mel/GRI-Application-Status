@@ -175,6 +175,7 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-dd2 > summary .dch { margin-left: 8px; }
 .c6-dd1 > summary:focus-visible, .c6-dd2 > summary:focus-visible { outline: 2px solid var(--b2); outline-offset: 2px; }
 .c6-dd2 > .c6-dg { margin: 8px 0 4px; }
+.rt-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 12px}.rt-t{background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:12px;padding:10px 12px}.rt-t b{font-size:1.35rem;color:#1f4e8c}.rt-t div{font-size:.8rem;color:var(--cds-text-secondary)}.c6 td.heat span{white-space:nowrap}
 </style>
 <style>#trk-card[hidden]{display:none}#trk-card a{color:var(--color-link,inherit);text-decoration:underline}</style>
 <style>#trk-tile.on{cursor:pointer;outline:2px solid var(--b2,#3b82d0);outline-offset:-2px}#trk-tile .trk-h{display:block;font-size:12px;color:var(--b1,#1f4e8c);margin-top:4px}#trk-tile .trk-h[hidden]{display:none}
@@ -529,7 +530,8 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 
     <div class="c6-card">
       <h2>Internal review progress heatmap</h2>
-      <div class="c6-chips"><span>Program, Finance and Comms review status for each organisation</span><span>Click a row for its process steps</span></div>
+      <div class="c6-chips"><span>Program, Finance and Comms review status for each organisation</span><span>Done cells show the time taken, from start to completion</span><span>Click a row for its process steps</span></div>
+      <div class="rt-sum" id="rev-time-sum"></div>
       <div class="c6-legend">
         <span><i class="c6-sw" style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>Review done</span>
         <span><i class="c6-sw" style="background: var(--color-border-line)"></i>Pending</span>
@@ -1277,7 +1279,7 @@ window.__griXlsx=function(sheets,fname){
     step(1, 'Application', r['Application received'] === 'Yes' ? 'Received' : 'Not received', yesHeat(r['Application received']));
     step(2, 'CSO needs assessment', r['CSO NA submitted'] === 'Yes' ? 'Submitted' : 'Not submitted', yesHeat(r['CSO NA submitted']), subm('CSO NA submissions') + ' submission(s)');
     const done = (p) => r[p + ' rating'] && r[p + ' rating'] !== 'Not yet';
-    step(3, 'Internal reviews', (r['Reviews completed (of 3)'] || 0) + ' of 3 done', revHeat(+r['Reviews completed (of 3)']), ['Program', 'Finance', 'Comms'].map((p) => p + ': ' + (done(p) ? 'done' : 'pending')).join(' · '));
+    step(3, 'Internal reviews', (r['Reviews completed (of 3)'] || 0) + ' of 3 done', revHeat(+r['Reviews completed (of 3)']), ['Program', 'Finance', 'Comms'].map((p) => { const t = revTime(r, p); return p + ': ' + (done(p) ? 'done' + (t.ms != null ? ' (' + fmtDur(t.ms) + ', started ' + fmtDT(t.st) + ', completed ' + fmtDT(t.cp) + ')' : '') : 'pending'); }).join(' · '));
     step(4, 'GRI due-diligence visit', subm('DD report submissions') > 0 ? 'Report in' : 'Awaiting report', yesHeat(subm('DD report submissions') > 0 ? 'Yes' : 'No'), subm('DD report submissions') + ' report(s)');
     step(5, 'GRI needs assessment', subm('GRI NA submissions') > 0 ? 'Submitted' : 'Awaiting', yesHeat(subm('GRI NA submissions') > 0 ? 'Yes' : 'No'), subm('GRI NA submissions') + ' submission(s)');
     if (isB) host.appendChild(steps);
@@ -1595,6 +1597,20 @@ window.__griXlsx=function(sheets,fname){
     svg.append('g').attr('transform', 'translate(0,' + (rows.length * rowH + 4) + ')').call(ax).selectAll('text').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)');
   });
 
+  // Review timing: start = form Start time; done = REV_DONE ('completed' = Completion time, 'date' = Review date typed by reviewer)
+  const REV_DONE = 'completed';
+  const parseDT = (v) => { if (!v) return null; const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); if (!m) return null; return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)); };
+  const RMON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmtD = (d) => d ? d.getDate() + ' ' + RMON[d.getMonth()] : '';
+  const fmtDT = (d) => d ? fmtD(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+  const fmtDur = (ms) => { const m = Math.round(ms / 60000); if (m < 60) return m + ' min'; const h = Math.floor(m / 60); if (h < 48) return h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); const d = Math.floor(h / 24); return d + ' d ' + (h % 24) + ' h'; };
+  const revTime = (r, p) => {
+    const st = parseDT(r[p + ' review started']);
+    const dn = parseDT(REV_DONE === 'date' ? r[p + ' review date'] : r[p + ' review completed']);
+    const cp = parseDT(r[p + ' review completed']), rd = parseDT(r[p + ' review date']);
+    const ms = st && dn && dn >= st ? dn - st : null;
+    return { st, dn, cp, rd, ms };
+  };
   // Backend: internal review heatmap (status only; no ratings)
   D('rev_heat', (tb) => {
     const rows = rowsF();
@@ -1604,10 +1620,31 @@ window.__griXlsx=function(sheets,fname){
     tb.replaceChildren(...sorted.map((r) => {
       const tr = mk(r); const rv = +r['Reviews completed (of 3)'] || 0;
       td(tr, r['CSO code'], { cls: 'cell code' }); td(tr, r['Organisation']);
-      ['Program', 'Finance', 'Comms'].forEach((p) => td(tr, done(r, p) ? 'Done' : 'Pending', { heat: done(r, p) ? mix('--color-ok', 35) : GREY }));
+      ['Program', 'Finance', 'Comms'].forEach((p) => {
+        const c = td(tr, done(r, p) ? 'Done' : 'Pending', { heat: done(r, p) ? mix('--color-ok', 35) : GREY });
+        if (done(r, p)) {
+          const t = revTime(r, p);
+          if (t.ms != null) {
+            const b = document.createElement('b'); b.textContent = fmtDur(t.ms); b.style.display = 'block';
+            const sp = document.createElement('span'); sp.textContent = ' Done ' + fmtD(t.dn); sp.style.fontSize = '.72rem'; sp.style.color = 'var(--cds-text-secondary)';
+            c.replaceChildren(b, sp);
+            c.title = 'Started ' + fmtDT(t.st) + ' · Completed ' + fmtDT(t.cp) + (t.rd ? ' · Review date ' + fmtD(t.rd) : '');
+          }
+        }
+      });
       td(tr, rv + ' of 3', { heat: revHeat(rv) });
       return tr;
     }));
+    const sum = document.getElementById('rev-time-sum');
+    if (sum) {
+      sum.replaceChildren(...['Program', 'Finance', 'Comms'].map((p) => {
+        const ts = rows.filter((r) => done(r, p)).map((r) => revTime(r, p).ms).filter((x) => x != null);
+        const box = document.createElement('div'); box.className = 'rt-t';
+        const b = document.createElement('b'); b.textContent = ts.length ? fmtDur(ts.reduce((a, x) => a + x, 0) / ts.length) : '—';
+        const d = document.createElement('div'); d.textContent = p + ' · average time per review · ' + rows.filter((r) => done(r, p)).length + ' of ' + rows.length + ' done';
+        box.append(b, d); return box;
+      }));
+    }
     const ft = document.getElementById('rev-heat-foot');
     if (ft) {
       const c = (p) => rows.filter((r) => done(r, p)).length;
