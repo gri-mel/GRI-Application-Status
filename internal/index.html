@@ -89,6 +89,15 @@ html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-fa
 .c6-pn .btn:hover { background: var(--b2); }
 .c6-pn .cmt .note { color: var(--color-fg-muted); }
 
+.c6-pn .rt-wrap{width:100%}.c6-pn .rt-tbl{width:100%;border-collapse:collapse}.c6-pn .rt-tbl th{text-align:left;font-weight:600;color:var(--color-fg-muted);padding:4px 6px;border-bottom:1px solid var(--color-border-line);font-size:.75rem}
+.c6-pn .rt-tbl td{padding:8px 6px;border-bottom:1px solid var(--color-border-line);vertical-align:middle}.c6-pn .rt-tbl tr:last-child td{border-bottom:0}
+.c6-pn .rt-team{font-weight:700;white-space:nowrap}.c6-pn .rt-mut{color:var(--color-fg-muted)}
+.c6-pn .rt-dur{font-weight:800;color:#1d6b43;white-space:nowrap}.c6-pn .rt-dur.over{color:#b3261e}
+.c6-pn .rt-bar{height:10px;border-radius:5px;background:var(--color-border-line);position:relative;min-width:90px;margin-top:3px}
+.c6-pn .rt-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#5fae86}.c6-pn .rt-bar i.over{background:#d1495b}
+.c6-pn .rt-bar.pend{background:repeating-linear-gradient(45deg,var(--color-border-line),var(--color-border-line) 4px,transparent 4px,transparent 8px)}
+.c6-pn .rt-leg{color:var(--color-fg-muted);font-size:.75rem;margin-top:8px}
+
 
 .c6-pn .eg-card{border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .c6-pn .eg-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
@@ -1271,15 +1280,16 @@ window.__griXlsx=function(sheets,fname){
     const isB = activeTab === 'backend';
     if (isB) host.appendChild(sec('Process steps'));
     const steps = el$('div', 'steps');
-    const step = (n, title, status, bg, note) => {
+    const step = (n, title, status, bg, note, wide) => {
       const b = el$('div', 'step'); const t = el$('div', 't'); t.appendChild(el$('span', 'lab', n + '. ' + title)); b.appendChild(t);
-      b.appendChild(pill(status, bg)); if (note) b.appendChild(el$('div', 'note', note)); steps.appendChild(b);
+      b.appendChild(pill(status, bg)); if (note) b.appendChild(typeof note === 'string' ? el$('div', 'note', note) : note);
+      if (wide) b.style.gridColumn = '1 / -1'; steps.appendChild(b);
     };
     const subm = (k) => +r[k] || 0;
     step(1, 'Application', r['Application received'] === 'Yes' ? 'Received' : 'Not received', yesHeat(r['Application received']));
     step(2, 'CSO needs assessment', r['CSO NA submitted'] === 'Yes' ? 'Submitted' : 'Not submitted', yesHeat(r['CSO NA submitted']), subm('CSO NA submissions') + ' submission(s)');
     const done = (p) => r[p + ' rating'] && r[p + ' rating'] !== 'Not yet';
-    step(3, 'Internal reviews', (r['Reviews completed (of 3)'] || 0) + ' of 3 done', revHeat(+r['Reviews completed (of 3)']), ['Program', 'Finance', 'Comms'].map((p) => { const t = revTime(r, p); return p + ': ' + (done(p) ? 'done' + (t.ms != null ? ' (' + fmtDur(t.ms) + ', started ' + fmtDT(t.st) + ', completed ' + fmtDT(t.cp) + ')' : '') : 'pending'); }).join(' · '));
+    step(3, 'Internal reviews', (r['Reviews completed (of 3)'] || 0) + ' of 3 done', revHeat(+r['Reviews completed (of 3)']), revTable(r, done), true);
     step(4, 'GRI due-diligence visit', subm('DD report submissions') > 0 ? 'Report in' : 'Awaiting report', yesHeat(subm('DD report submissions') > 0 ? 'Yes' : 'No'), subm('DD report submissions') + ' report(s)');
     step(5, 'GRI needs assessment', subm('GRI NA submissions') > 0 ? 'Submitted' : 'Awaiting', yesHeat(subm('GRI NA submissions') > 0 ? 'Yes' : 'No'), subm('GRI NA submissions') + ' submission(s)');
     if (isB) host.appendChild(steps);
@@ -1610,6 +1620,34 @@ window.__griXlsx=function(sheets,fname){
     const cp = parseDT(r[p + ' review completed']), rd = parseDT(r[p + ' review date']);
     const ms = st && dn && dn >= st ? dn - st : null;
     return { st, dn, cp, rd, ms };
+  };
+  // Pop-out: review time table with bars. Full bar = REV_CAP_H hours; longer than that shows a full red bar.
+  const REV_CAP_H = 8.5;
+  const fmtHrs = (ms) => { const m = Math.round(ms / 60000); if (m < 60) return m + ' min'; const h = Math.floor(m / 60); return h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
+  const revTable = (r, done) => {
+    const wrap = document.createElement('div'); wrap.className = 'rt-wrap';
+    const tb = document.createElement('table'); tb.className = 'rt-tbl';
+    const hr = tb.insertRow(); ['Team', 'Started', 'Completed', 'Time taken'].forEach((h) => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+    ['Program', 'Finance', 'Comms'].forEach((p) => {
+      const t = revTime(r, p), isDone = done(p), tr = tb.insertRow();
+      const c0 = tr.insertCell(); c0.textContent = p; c0.className = 'rt-team';
+      const c1 = tr.insertCell(), c2 = tr.insertCell(), c3 = tr.insertCell();
+      const hasT = isDone && t.ms != null;
+      c1.textContent = hasT ? fmtDT(t.st) : '—'; c2.textContent = hasT ? fmtDT(t.cp) : '—';
+      if (!hasT) { c1.className = c2.className = 'rt-mut'; }
+      const lab = document.createElement('div'); const bar = document.createElement('div'); bar.className = 'rt-bar';
+      if (hasT) {
+        const over = t.ms > REV_CAP_H * 3600000;
+        lab.className = 'rt-dur' + (over ? ' over' : ''); lab.textContent = fmtHrs(t.ms);
+        const f = document.createElement('i'); f.style.width = Math.max(2, Math.min(100, t.ms / (REV_CAP_H * 3600000) * 100)) + '%'; if (over) f.className = 'over'; bar.appendChild(f);
+        bar.title = (over ? 'Longer than ' + REV_CAP_H + ' hours' : 'Within ' + REV_CAP_H + ' hours');
+      } else if (isDone) { lab.className = 'rt-dur'; lab.textContent = 'Done'; bar.className = 'rt-bar'; }
+      else { lab.className = 'rt-mut'; lab.textContent = 'Pending'; bar.className = 'rt-bar pend'; }
+      c3.appendChild(lab); c3.appendChild(bar);
+    });
+    wrap.appendChild(tb);
+    const lg = document.createElement('div'); lg.className = 'rt-leg'; lg.textContent = 'Full bar = ' + REV_CAP_H + ' hours · red = longer than ' + REV_CAP_H + ' hours'; wrap.appendChild(lg);
+    return wrap;
   };
   // Backend: internal review heatmap (status only; no ratings)
   D('rev_heat', (tb) => {
