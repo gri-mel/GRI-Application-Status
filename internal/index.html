@@ -368,6 +368,13 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 .ps-day{width:28px;height:28px;border-radius:5px;border:0;font:inherit;font-size:.68rem;display:flex;align-items:center;justify-content:center;color:#14233a;padding:0}button.ps-day{cursor:pointer}button.ps-day:hover,button.ps-day:focus-visible{outline:2px solid #14233a}
 .l0{background:#eef2f8;color:#9aa8bb}.l1{background:#d6e6f7}.l2{background:#a9cdee}.l3{background:#6aa6e0;color:#fff}.l4{background:#3a82d4;color:#fff}.l5{background:#1f4e8c;color:#fff}
 .ps-leg{display:flex;gap:4px;align-items:center;font-size:.75rem;color:var(--color-fg-muted);padding:6px 4px}.ps-leg i{width:16px;height:12px;border-radius:3px;display:inline-block}
+
+.ps-h3{font-family:var(--font-anthropic-serif);font-size:1.3rem;margin:10px 0 0;color:var(--b2)}
+.ps-st{display:flex;height:12px;border-radius:3px;overflow:hidden;gap:1px}.ps-st i{display:block;height:100%}
+.ps-tl{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--color-fg-muted);padding:4px 2px}.ps-tl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.ps-hb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.82rem}.ps-hb .l{width:150px;flex:none}.ps-hb .tr{position:relative;flex:1;height:12px;background:#eef3fa;border-radius:3px}.ps-hb .b{position:absolute;left:0;top:0;height:100%;border-radius:3px}.ps-hb .av{position:absolute;top:-3px;height:18px;border-left:2px dashed #14233a}.ps-hb .v{width:260px;flex:none;color:var(--color-fg-muted)}.ps-hb .tr.cov{display:flex;gap:1px;overflow:hidden;height:16px}.ps-hb .tr.cov i{display:block}
+.ps-cols{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}.ps-cols>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:.7rem;color:var(--color-fg-muted)}.ps-cols .s{display:flex;flex-direction:column-reverse;width:62%;margin:0 auto;gap:1px}.ps-cols .s i{display:block}
+.ps-sort{font:inherit;font-weight:700;color:inherit;background:none;border:0;cursor:pointer;padding:0}tr.row:hover{background:#eef3fa}tr.row:focus-visible{outline:2px solid #14233a}.ps-cov{padding:4px 2px 8px}
 </style>
 
 </head><body>
@@ -3033,6 +3040,7 @@ window.__griXlsx=function(sheets,fname){
   const pHn = (m) => Math.round(m / 6) / 10;
   const pMon = (m) => LM_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4);
   const pDate = (iso) => iso ? iso.slice(8, 10) + ' ' + LM_MON[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4) : '\u2014';
+  const pDs = (iso) => iso.slice(8, 10) + ' ' + LM_MON[+iso.slice(5, 7) - 1] + ' ' + iso.slice(2, 4);
   const pSum = (a, f) => a.reduce((x, r) => x + f(r), 0);
   const pGroup = (rows, key, val) => { const m = new Map(); rows.forEach((r) => { const k = key(r); const x = m.get(k) || { n: k, c: 0, v: 0 }; x.c++; x.v += val ? val(r) : 1; m.set(k, x); }); return Array.from(m.values()); };
   const pPct = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -3074,7 +3082,7 @@ window.__griXlsx=function(sheets,fname){
     for (let y = y0, m = m0; y < y1 || (y === y1 && m <= m1); m++) {
       if (m > 11) { m = 0; y++; if (y > y1 || (y === y1 && m > m1)) break; }
       const key = y + '-' + String(m + 1).padStart(2, '0'); const mt = pSum(Object.keys(by).filter((k) => k.slice(0, 7) === key), (k) => by[k].m);
-      const box = el$('div', 'ps-mo'); const hb = el$('button', 'ps-mh' + (selMon === key ? ' on' : ''), pMon(key) + ' \u00b7 ' + pHn(mt) + ' h'); hb.type = 'button'; hb.setAttribute('aria-pressed', selMon === key ? 'true' : 'false'); hb.addEventListener('click', () => onMonth(key)); box.appendChild(hb);
+      const box = el$('div', 'ps-mo'); const hb = el$(onMonth ? 'button' : 'div', 'ps-mh' + (selMon === key ? ' on' : ''), pMon(key) + ' \u00b7 ' + pHn(mt) + ' h'); if (onMonth) { hb.type = 'button'; hb.setAttribute('aria-pressed', selMon === key ? 'true' : 'false'); hb.addEventListener('click', () => onMonth(key)); } else { hb.style.cursor = 'default'; } box.appendChild(hb);
       const g = el$('div', 'ps-g'); ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach((d) => g.appendChild(el$('span', 'ps-wd', d)));
       const f = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(); for (let i = 0; i < f; i++) g.appendChild(el$('span'));
       for (let d = 1; d <= n; d++) { const iso = key + '-' + String(d).padStart(2, '0'), x = by[iso]; const c = el$(x ? 'button' : 'span', 'ps-day l' + lvl(x ? x.m / 60 : 0), String(d));
@@ -3112,7 +3120,7 @@ window.__griXlsx=function(sheets,fname){
         { h: 'Resource person workload', name: 'Resource persons', head: ['Resource person', 'Sessions', 'Hours'], rows: wk.map((x) => [x.n, x.c, pHn(x.v)]) },
         { h: 'Organisations', name: 'Organisations', head: ['Organisation', 'Cohort / Need based', 'State', 'District', 'Sessions', 'Hours', 'Last support'], rows: og.map((o) => [o.org, o.coh, o.state || '\u2014', o.dist || '\u2014', o.n, pHn(o.min), pDate(o.last)]) }];
     };
-    const orgRows = (R) => { const m = new Map(); R.forEach((r) => { const x = m.get(r.org) || { org: r.org, coh: r.coh, state: r.state, dist: r.dist, n: 0, min: 0, last: '', svcs: new Set() }; x.n++; x.min += r.min; if (r.d && r.d > x.last) x.last = r.d; x.svcs.add(r.svc); m.set(r.org, x); }); return Array.from(m.values()).sort((a, b) => b.min - a.min); };
+    const orgRows = (R) => { const m = new Map(); R.forEach((r) => { const x = m.get(r.org) || { org: r.org, coh: r.coh, state: r.state, dist: r.dist, n: 0, min: 0, last: '', svcs: new Set(), tm: {} }; x.n++; x.min += r.min; if (r.d && r.d > x.last) x.last = r.d; x.svcs.add(r.svc); x.tm[r.svc] = (x.tm[r.svc] || 0) + r.min; m.set(r.org, x); }); return Array.from(m.values()).sort((a, b) => b.min - a.min); };
     const sessList = (R) => ({ name: 'Sessions', h: 'Sessions', head: ['Date', 'Organisation', 'Cohort / Need based', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes', 'Status'], rows: R.slice().sort((a, b) => (a.d || '') < (b.d || '') ? -1 : 1).map((r) => [r.d || '', r.org, r.coh, r.svc, r.who, r.med, r.typ, r.min, r.st]) });
     const dayPanel = (iso, R0) => {
       const R = R0.filter((r) => r.d === iso), b = lmSide.body(); b.replaceChildren(); const hd = el$('div', 'lm-drh'); const dt = new Date(iso + 'T00:00:00');
@@ -3129,7 +3137,53 @@ window.__griXlsx=function(sheets,fname){
       const act = el$('div', 'ps-bar'); pBtn(act, 'Download report (Word)', () => pWord('Partner support \u00b7 ' + name, R[0].coh + ' \u00b7 ' + R.length + ' session' + (R.length === 1 ? '' : 's') + ' \u00b7 ' + pH(pSum(R, (r) => r.min)), [], [pSec(['Date', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes'], R.map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, r.min]), { h: 'Sessions' })], 'GRI_partner_support_' + pFile(name)), true); b.appendChild(act);
       lmTable(b, ['Date', 'Team', 'Resource person', 'Medium', 'Type', 'Min'], R.map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, r.min]), 5); b.appendChild(el$('div', 'lm-sub', 'Session remarks are not shown on the dashboard.')); lmSide.show(); lmSide.top();
     };
+    // ----- one CSO: full profile page -----
+    let view = null;
+    const TCOL = ['#1f4e8c', '#3a82d4', '#6aa6e0', '#2a9d8f', '#e08a2c', '#8e6bbf', '#c0504d', '#7f8c8d', '#b8a400'];
+    const TORD = ['Program', 'Communication', 'Finance', 'Fundraising', 'MEL'].concat(svcs.filter((x) => ['Program', 'Communication', 'Finance', 'Fundraising', 'MEL'].indexOf(x) < 0)); const tcol = (t) => TCOL[Math.max(0, TORD.indexOf(t)) % TCOL.length];
+    const tLegend = (host, ts) => { const l = el$('div', 'ps-tl'); ts.forEach((t) => { const x = el$('span'); const i = el$('i'); i.style.background = tcol(t); x.appendChild(i); x.appendChild(document.createTextNode(t)); l.appendChild(x); }); host.appendChild(l); };
+    const stackBar = (tm, w) => { const d = el$('div', 'ps-st'); d.style.width = w + 'px'; Object.keys(tm).sort((a, b) => tm[b] - tm[a]).forEach((t) => { const i = el$('i'); i.style.flex = String(tm[t]); i.style.background = tcol(t); i.title = t + ': ' + pH(tm[t]); d.appendChild(i); }); return d; };
+    const avgBars = (host, title, rows, avg, color, note) => { const c = pCard(host, title, note); const mx = Math.max.apply(null, [1].concat(rows.map((x) => x.v), rows.map((x) => avg[x.n] || 0)));
+      rows.forEach((x) => { const rw = el$('div', 'ps-hb'); rw.appendChild(el$('span', 'l', x.n)); const tr = el$('span', 'tr'); const b = el$('span', 'b'); b.style.width = (x.v / mx * 100) + '%'; b.style.background = color || tcol(x.n); tr.appendChild(b); if (avg[x.n]) { const a = el$('span', 'av'); a.style.left = (avg[x.n] / mx * 100) + '%'; a.title = 'Average CSO: ' + pH(avg[x.n]); tr.appendChild(a); } rw.appendChild(tr); rw.appendChild(el$('span', 'v', pH(x.v))); c.appendChild(rw); }); return c; };
+    const csoSecs = (R, name) => {
+      const tot = pSum(R, (r) => r.min); const g = (k) => pGroup(R, k, (r) => r.min).sort((a, b) => b.v - a.v);
+      const mon = pGroup(R.filter((r) => r.d), (r) => r.d.slice(0, 7), (r) => r.min).sort((a, b) => a.n < b.n ? -1 : 1);
+      return [
+        { h: 'Summary', name: 'Summary', head: ['Measure', 'Value'], rows: [['Organisation', name], ['Cohort / Need based', R[0].coh], ['State', R[0].state || '\u2014'], ['District', R[0].dist || '\u2014'], ['Sessions', R.length], ['Time spent (hours)', pHn(tot)], ['Teams', new Set(R.map((r) => r.svc)).size], ['Resource persons', new Set(R.map((r) => r.who)).size], ['Average session (minutes)', Math.round(tot / R.length)]] },
+        { h: 'Hours by team', name: 'By team', head: ['Team', 'Sessions', 'Hours'], rows: g((r) => r.svc).map((x) => [x.n, x.c, pHn(x.v)]) },
+        { h: 'Hours by month', name: 'By month', head: ['Month', 'Sessions', 'Hours'], rows: mon.map((x) => [pMon(x.n), x.c, pHn(x.v)]) },
+        { h: 'Medium of engagement', name: 'Medium', head: ['Medium', 'Sessions', 'Hours'], rows: g((r) => r.med).map((x) => [x.n, x.c, pHn(x.v)]) },
+        { h: 'Type of support', name: 'Type of support', head: ['Type', 'Sessions', 'Hours'], rows: g((r) => r.typ).map((x) => [x.n, x.c, pHn(x.v)]) },
+        { h: 'Resource persons', name: 'Resource persons', head: ['Resource person', 'Sessions', 'Hours'], rows: g((r) => r.who).map((x) => [x.n, x.c, pHn(x.v)]) },
+        { h: 'Sessions', name: 'Sessions', head: ['Date', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes', 'Status'], rows: R.slice().sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1).map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, r.min, r.st]) }];
+    };
+    const prof = () => {
+      bar.replaceChildren(); out.replaceChildren(); const R = ALL.filter((r) => r.org === view);
+      if (!R.length) { view = null; draw(); return; }
+      const name = view, tot = pSum(R, (r) => r.min), all = orgRows(ALL), N = all.length, rank = all.findIndex((o) => o.org === name) + 1, tAll = pSum(ALL, (r) => r.min);
+      const bk = el$('button', 'lm-back', '\u2190 All CSOs'); bk.type = 'button'; bk.addEventListener('click', () => { view = null; draw(); window.scrollTo(0, 0); }); bar.appendChild(bk); bar.appendChild(el$('span', 'ps-sp'));
+      pBtn(bar, 'Download CSO report (Word)', () => pWord('1:1 Partner support \u00b7 ' + name, R[0].coh + (R[0].state ? ' \u00b7 ' + R[0].state : '') + (R[0].dist ? ' \u00b7 ' + R[0].dist : '') + ' \u00b7 ' + R.length + ' sessions \u00b7 ' + pH(tot), ['From the Partner Support Tracker (data updated ' + PRT.updated + '). Session remarks are not included.'], csoSecs(R, name), 'GRI_partner_support_' + pFile(name)), true);
+      pBtn(bar, 'Download data (Excel)', () => pExcel(csoSecs(R, name), 'GRI_partner_support_' + pFile(name) + '.xlsx'));
+      out.appendChild(el$('h2', 'ps-h', name)); out.appendChild(el$('p', 'ln-note', R[0].coh + (R[0].state ? ' \u00b7 ' + R[0].state : '') + (R[0].dist ? ' \u00b7 ' + R[0].dist : '') + ' \u00b7 Rank ' + rank + ' of ' + N + ' CSOs by hours \u00b7 All sessions of this CSO are shown, whatever the filters on the previous page.'));
+      const dated = R.filter((r) => r.d).map((r) => r.d).sort();
+      pTiles(out, [[pH(tot), 'total time'], [R.length, 'sessions'], [new Set(R.map((r) => r.svc)).size, 'teams'], [new Set(R.map((r) => r.who)).size, 'resource persons'], [Math.round(tot / R.length) + ' min', 'average session'], [dated.length ? pDs(dated[0]) : '\u2014', 'first support'], [dated.length ? pDs(dated[dated.length - 1]) : '\u2014', 'last support']]);
+      const two = pTwo(out);
+      const mc = pCard(two, 'Hours by month, split by team', 'Each bar is a month. Colours are teams.'); const mon = pGroup(R.filter((r) => r.d), (r) => r.d.slice(0, 7), (r) => r.min);
+      if (mon.length) { const ks = mon.map((x) => x.n).sort(); const seq = []; let [y, m] = [+ks[0].slice(0, 4), +ks[0].slice(5, 7)]; const [ye, me] = [+ks[ks.length - 1].slice(0, 4), +ks[ks.length - 1].slice(5, 7)]; while (y < ye || (y === ye && m <= me)) { seq.push(y + '-' + String(m).padStart(2, '0')); m++; if (m > 12) { m = 1; y++; } }
+        const mm = {}; R.filter((r) => r.d).forEach((r) => { const k = r.d.slice(0, 7); (mm[k] = mm[k] || {})[r.svc] = ((mm[k] || {})[r.svc] || 0) + r.min; }); const mx = Math.max.apply(null, seq.map((k) => pSum(Object.keys(mm[k] || {}), (t) => mm[k][t])));
+        const cols = el$('div', 'ps-cols'); seq.forEach((k) => { const c = el$('div'); const t = pSum(Object.keys(mm[k] || {}), (x) => mm[k][x]); c.appendChild(el$('span', 'tv', t ? pHn(t) : '')); const st = el$('span', 's'); Object.keys(mm[k] || {}).sort().forEach((tn) => { const i = el$('i'); i.style.height = Math.max(3, mm[k][tn] / mx * 110) + 'px'; i.style.background = tcol(tn); i.title = tn + ': ' + pH(mm[k][tn]); st.appendChild(i); }); c.appendChild(st); c.appendChild(el$('span', 'ml', pMon(k).slice(0, 3))); cols.appendChild(c); }); mc.appendChild(cols); tLegend(mc, Array.from(new Set(R.map((r) => r.svc)))); }
+      else mc.appendChild(el$('p', 'c6-note', 'No dated sessions.'));
+      const avgOf = (key) => { const a = {}; ALL.forEach((r) => { a[key(r)] = (a[key(r)] || 0) + r.min; }); Object.keys(a).forEach((k) => { a[k] = a[k] / N; }); return a; };
+      const rowsOf = (key) => pGroup(R, key, (r) => r.min).sort((a, b) => b.v - a.v);
+      avgBars(two, 'Hours by team', rowsOf((r) => r.svc), avgOf((r) => r.svc), null, 'The dashed line is the average CSO.');
+      const two2 = pTwo(out); avgBars(two2, 'By medium', rowsOf((r) => r.med), avgOf((r) => r.med), LC[2]); avgBars(two2, 'By type of support', rowsOf((r) => r.typ), avgOf((r) => r.typ), '#8e6bbf');
+      avgBars(out, 'By resource person', rowsOf((r) => r.who), {}, LC[1]);
+      const cc = pCard(out, 'Support calendar', 'Each square is one day. Click a day to see its sessions.'); prtCal(cc, R, null, null, dayPanel);
+      const sc = pCard(out, 'Sessions (latest first)', 'Session remarks are not shown on the dashboard.');
+      lmTable(sc, ['Date', 'Team', 'Resource person', 'Medium', 'Type of support', 'Minutes'], R.slice().sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1).map((r) => [pDate(r.d), r.svc, r.who, r.med, r.typ, r.min]), 5);
+    };
     const draw = () => {
+      if (view) { prof(); return; }
       bar.replaceChildren(); out.replaceChildren(); const R = rowsF(), Rm = rowsF('mon');
       pSelect(bar, 'Month', pOpts(months.map(pMon)), () => F.mon === 'All' ? 'All' : pMon(F.mon), (v) => { F.mon = v === 'All' ? 'All' : months.find((m) => pMon(m) === v); draw(); });
       pSelect(bar, 'Cohort / Need based', pOpts(cohs), () => F.coh, (v) => { F.coh = v; draw(); }); pSelect(bar, 'Team', pOpts(svcs), () => F.svc, (v) => { F.svc = v; draw(); }); pSelect(bar, 'Medium', pOpts(meds), () => F.med, (v) => { F.med = v; draw(); });
@@ -3150,15 +3204,41 @@ window.__griXlsx=function(sheets,fname){
       lmHBars(three, 'Type of support (hours)', null, ty.map((x) => ({ n: x.n + ' (' + x.c + ')', v: [pHn(x.v)] })), ['Hours'], [LC[3]], null, null, (v) => v + ' h');
       const wp = el$('div', 'c6-stack'); out.appendChild(wp);
       lmHBars(wp, 'Resource person workload (hours)', 'Sessions in brackets.', wk.map((x) => ({ n: x.n + ' (' + x.c + ')', v: [pHn(x.v)] })), ['Hours'], [LC[1]], null, null, (v) => v + ' h');
-      const oc = pCard(out, 'Organisations', 'Click a row to see its sessions in a side panel. State and district come from the CSO directory where the organisation is matched.');
-      const q = el$('input', 'dash-select'); q.type = 'search'; q.placeholder = 'Search organisation'; q.setAttribute('aria-label', 'Search organisation'); const tb = el$('div'); const cb = el$('div', 'ps-bar'); cb.appendChild(q); oc.appendChild(cb); oc.appendChild(tb); let all = false;
-      const og = orgRows(R); const drawT = () => { const s = q.value.trim().toLowerCase(); const L = og.filter((o) => !s || o.org.toLowerCase().indexOf(s) >= 0); tb.replaceChildren();
-        lmTable(tb, ['Organisation', 'Cohort / Need based', 'State', 'District', 'Teams', 'Sessions', 'Hours', 'Last support'], (all ? L : L.slice(0, 25)).map((o) => [o.org, o.coh, o.state || '\u2014', o.dist || '\u2014', Array.from(o.svcs).join(', '), o.n, pHn(o.min), pDate(o.last)]), 5, (i) => orgPanel((all ? L : L.slice(0, 25))[i].org));
-        if (L.length > 25 && !all) { const m = el$('a', 'lm-more', 'Show all ' + L.length + ' organisations'); m.tabIndex = 0; m.addEventListener('click', () => { all = true; drawT(); }); tb.appendChild(m); } };
-      q.addEventListener('input', () => { all = false; drawT(); }); drawT();
-      const DX = (window.__griDirList && window.__griDirList()) || [];
-      if (DX.length) { const have = new Set(ALL.map((r) => r.code).filter(Boolean)); const miss = DX.filter((d) => !have.has(d.code)); const dc = pCard(out, 'Cohort CSOs with no 1:1 session yet (' + miss.length + ' of ' + DX.length + ')', 'Based on all sessions in the sheet, whatever the filters above. Organisations are matched by name, so a missing match may only be a spelling difference.');
-        const by = {}; miss.forEach((d) => { (by[d.cohort] = by[d.cohort] || []).push(d.name); }); Object.keys(by).sort().forEach((k) => { const dt = el$('details'); dt.appendChild(el$('summary', null, k + ' (' + by[k].length + ')')); dt.appendChild(el$('p', 'ln-note', by[k].sort().join('; '))); dc.appendChild(dt); }); }
+      // ----- all CSOs table -----
+      const og = orgRows(R), allOrg = orgRows(ALL), DX = (window.__griDirList && window.__griDirList()) || [];
+      const have = new Set(ALL.map((r) => r.code).filter(Boolean)); const miss = DX.filter((d) => !have.has(d.code));
+      const oc = pCard(out, 'CSOs and the 1:1 support they received', 'Follows the filters at the top of the page. Click a CSO to open its full page. Click a column heading to sort. State and district come from the CSO directory where the organisation is matched.');
+      const totH = pSum(R, (r) => r.min);
+      pTiles(oc, [[og.length, 'CSOs with 1:1 support'], [DX.length ? miss.length : '\u2014', 'cohort CSOs with no 1:1 support yet', DX.length ? 'whole sheet, see list below' : 'needs the CSO directory'], [pH(totH), 'total support time'], [og.length ? (Math.round(totH / og.length / 6) / 10) + ' h' : '\u2014', 'average per CSO'], [og.length ? (Math.round(R.length / og.length * 10) / 10) : '\u2014', 'average sessions per CSO']]);
+      tLegend(oc, Array.from(new Set(R.map((r) => r.svc))).sort());
+      const q = el$('input', 'dash-select'); q.type = 'search'; q.placeholder = 'Search CSO or organisation'; q.setAttribute('aria-label', 'Search CSO or organisation'); const tb = el$('div'); const cb = el$('div', 'ps-bar'); cb.appendChild(q); cb.appendChild(el$('span', 'ps-sp'));
+      pBtn(cb, 'Download table (Excel)', () => { const ts = Array.from(new Set(R.map((r) => r.svc))).sort(); return pExcel([{ name: 'CSOs', head: ['Organisation', 'Cohort / Need based', 'State', 'District', 'Sessions', 'Hours'].concat(ts.map((t) => 'Hours: ' + t), ['Last support']), rows: og.map((o) => [o.org, o.coh, o.state || '', o.dist || '', o.n, pHn(o.min)].concat(ts.map((t) => pHn(o.tm[t] || 0)), [o.last])) }], 'GRI_partner_support_by_CSO_' + new Date().toISOString().slice(0, 10) + '.xlsx'); });
+      oc.appendChild(cb); oc.appendChild(tb); let showAll = false, sk = 'min', sd = -1;
+      const cols = [['org', 'CSO / Organisation', 0], ['coh', 'Cohort', 0], ['state', 'State', 0], ['n', 'Sessions', 1], ['min', 'Total hours', 1], [null, 'Hours by team', 0], ['teams', 'Teams', 1], ['last', 'Last support', 0]];
+      const drawT = () => { const s = q.value.trim().toLowerCase(); let L = og.filter((o) => !s || o.org.toLowerCase().indexOf(s) >= 0); L = L.slice().sort((a, b) => { const x = sk === 'teams' ? a.svcs.size : a[sk], y = sk === 'teams' ? b.svcs.size : b[sk]; return (x < y ? -1 : x > y ? 1 : 0) * sd; }); tb.replaceChildren();
+        const wrap = el$('div', 'c6-scroll'); const t = el$('table', 'ln-tbl'); t.style.width = '100%'; const hr = el$('tr');
+        cols.forEach((c) => { const th = el$('th', c[2] ? 'n' : ''); if (c[0]) { const b = el$('button', 'ps-sort', c[1] + (sk === c[0] ? (sd < 0 ? ' \u25be' : ' \u25b4') : '')); b.type = 'button'; b.addEventListener('click', () => { if (sk === c[0]) sd = -sd; else { sk = c[0]; sd = c[2] || c[0] === 'last' ? -1 : 1; } drawT(); }); th.appendChild(b); } else th.textContent = c[1]; hr.appendChild(th); }); t.appendChild(hr);
+        (showAll ? L : L.slice(0, 25)).forEach((o) => { const tr = el$('tr', 'row'); tr.tabIndex = 0; tr.style.cursor = 'pointer'; const go = () => { view = o.org; draw(); window.scrollTo(0, 0); }; tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+          const td = (v, c) => { const d = el$('td', c || '', v); tr.appendChild(d); return d; }; td(o.org).style.fontWeight = '600'; td(o.coh); td(o.state || '\u2014'); td(String(o.n), 'n'); td(pHn(o.min) + ' h', 'n').style.fontWeight = '600'; td('').appendChild(stackBar(o.tm, 150)); td(String(o.svcs.size), 'n'); td(pDate(o.last)); t.appendChild(tr); });
+        wrap.appendChild(t); tb.appendChild(wrap); if (!L.length) tb.appendChild(el$('p', 'c6-note', 'No CSO matches.'));
+        if (L.length > 25 && !showAll) { const m = el$('a', 'lm-more', 'Show all ' + L.length + ' CSOs'); m.tabIndex = 0; m.addEventListener('click', () => { showAll = true; drawT(); }); tb.appendChild(m); } };
+      q.addEventListener('input', () => { showAll = false; drawT(); }); drawT();
+      // ----- CSOs with no 1:1 support -----
+      if (DX.length) {
+        const hc = {}; PRT.hel.forEach((r) => { if (r.code) hc[r.code] = (hc[r.code] || 0) + 1; });
+        const cohAll = Array.from(new Set(DX.map((d) => d.cohort))).sort((a, b) => (parseInt(String(a).replace(/\D/g, ''), 10) || 99) - (parseInt(String(b).replace(/\D/g, ''), 10) || 99));
+        const nc = pCard(out, 'Cohort CSOs with no 1:1 support yet', 'Based on all sessions in the sheet, whatever the filters above. Organisations are matched by name, so a missing match may only be a spelling difference.');
+        pTiles(nc, [[miss.length + ' of ' + DX.length, 'cohort CSOs with no 1:1 support yet (' + pPct(miss.length, DX.length) + '%)'], [DX.length - miss.length, 'cohort CSOs supported at least once'], [miss.filter((d) => hc[d.code]).length, 'of them have called the helpline']]);
+        const cv = el$('div', 'ps-cov'); cohAll.forEach((c) => { const tot = DX.filter((d) => d.cohort === c).length, mi = miss.filter((d) => d.cohort === c).length; const rw = el$('div', 'ps-hb'); rw.appendChild(el$('span', 'l', c)); const tr = el$('span', 'tr cov'); const a = el$('i'); a.style.flex = String(tot - mi || 0.0001); a.style.background = '#2a9d8f'; const b = el$('i'); b.style.flex = String(mi || 0.0001); b.style.background = '#f0b48c'; tr.appendChild(a); tr.appendChild(b); rw.appendChild(tr); const v = el$('span', 'v'); v.appendChild(document.createTextNode((tot - mi) + ' supported \u00b7 ')); v.appendChild(el$('b', null, mi + ' no support yet')); rw.appendChild(v); cv.appendChild(rw); }); nc.appendChild(cv);
+        let fc = 'All', fq = '', sa = false; const ctl = el$('div', 'ps-bar'); const lst = el$('div'); nc.appendChild(ctl); nc.appendChild(lst);
+        const listRows = () => miss.filter((d) => (fc === 'All' || d.cohort === fc) && (!fq || String(d.name).toLowerCase().indexOf(fq) >= 0)).sort((a, b) => (a.cohort < b.cohort ? -1 : a.cohort > b.cohort ? 1 : String(a.name) < String(b.name) ? -1 : 1));
+        const drawN = () => { ctl.replaceChildren(); ['All'].concat(cohAll).forEach((c) => { const b = el$('button', 'ps-btn' + (fc === c ? '' : ' o'), c); b.type = 'button'; b.addEventListener('click', () => { fc = c; sa = false; drawN(); }); ctl.appendChild(b); });
+          const qi = el$('input', 'dash-select'); qi.type = 'search'; qi.placeholder = 'Search CSO'; qi.value = fq; qi.setAttribute('aria-label', 'Search CSO'); qi.addEventListener('input', () => { fq = qi.value.trim().toLowerCase(); sa = false; drawL(); }); ctl.appendChild(qi); ctl.appendChild(el$('span', 'ps-sp'));
+          pBtn(ctl, 'Download list (Excel)', () => pExcel([{ name: 'No 1on1 support yet', head: ['Organisation', 'Cohort', 'State', 'District', 'Helpline calls'], rows: listRows().map((d) => [d.name, d.cohort, d.state || '', d.district || '', hc[d.code] || 0]) }], 'GRI_CSOs_without_1to1_support_' + new Date().toISOString().slice(0, 10) + '.xlsx')); drawL(); };
+        const drawL = () => { lst.replaceChildren(); const L = listRows(); lmTable(lst, ['CSO / Organisation', 'Cohort', 'State', 'District', 'Helpline calls'], (sa ? L : L.slice(0, 25)).map((d) => [d.name, d.cohort, d.state || '\u2014', d.district || '\u2014', hc[d.code] || 0]), 4);
+          if (!L.length) lst.appendChild(el$('p', 'c6-note', 'No CSO matches.')); if (L.length > 25 && !sa) { const m = el$('a', 'lm-more', 'Show all ' + L.length + ' CSOs'); m.tabIndex = 0; m.addEventListener('click', () => { sa = true; drawL(); }); lst.appendChild(m); } };
+        drawN();
+      }
     };
     draw();
   };
