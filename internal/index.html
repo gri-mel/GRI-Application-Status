@@ -450,6 +450,22 @@ details.lm-panel summary{cursor:pointer;font-weight:600;font-size:.85rem}
 <style>.ci-kv{grid-template-columns:165px 105px 1fr!important;gap:10px!important}.ci-kv .r{font-size:1.1rem}</style>
 
 <style>.ci-lay.ci-tg{cursor:pointer;user-select:none}.ci-lay.ci-tg:hover{background:#245a9f}.ci-chev{font-style:normal;font-size:1.1rem;transition:transform .15s;display:inline-block;width:18px}.ci-lay.shut .ci-chev{transform:rotate(-90deg)}.ci-lay.ci-tg:focus-visible{outline:3px solid #7fb1e6}.ci-lbody[hidden]{display:none}.ci-allbar{display:flex;gap:8px;justify-content:flex-end;margin:-4px 0 0}.ci-allbar .ci-btn{padding:5px 12px;font-size:.8rem}</style>
+<style>
+.ci-evtabs{display:flex;gap:6px;border-bottom:2px solid #5f84b3;margin:0 0 16px;flex-wrap:wrap}.ci-evtabs button{font:inherit;font-weight:600;padding:9px 16px;border:2px solid #c9d8ea;border-bottom:0;border-radius:10px 10px 0 0;background:#eef4fb;color:#44566c;cursor:pointer}.ci-evtabs button.on{background:#fff;color:#1f4e8c;border-color:#5f84b3;margin-bottom:-2px}
+.ci-evpane[hidden],.ci-cb[hidden]{display:none}
+.ci-step{display:flex;gap:10px;align-items:flex-start;border:2px solid #5f84b3;border-radius:10px;background:#fff;padding:12px 14px}.ci-step>b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f4e8c;color:#fff}.ci-step .t{display:block;color:#14243a}
+.ci-split{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1.5px solid #7f9fc4;margin:10px 0 6px}.ci-split span{display:grid;place-items:center;font-size:.7rem;font-weight:700;color:#14243a}
+.ci-why{display:grid;grid-template-columns:70px 1fr 110px;gap:14px;align-items:center;border:2px solid #5f84b3;border-radius:10px;background:#fff;padding:12px 16px;margin-bottom:12px}.ci-why:last-child{margin-bottom:0}.ci-why .n{font-size:1.7rem;font-weight:700;color:#1f4e8c;text-align:center}.ci-why .b{font-size:.75rem;border:1.5px solid #8aa6c8;border-radius:99px;padding:3px 10px;text-align:center;font-weight:600}
+.ci-fh{cursor:pointer;justify-content:flex-start!important;align-items:center}.ci-fh small{margin-left:auto}.ci-fc{font-style:normal;margin-right:8px;display:inline-block;transition:transform .15s}.ci-fh:focus-visible{outline:3px solid #7fb1e6}
+table.ci-sc{border:2px solid #5f84b3}table.ci-sc th.grp{background:#14355f;text-align:center;border-bottom:2px solid #fff}table.ci-sc th.sub{background:#1f4e8c;text-align:center;font-size:.75rem;border-left:2px solid #fff}table.ci-sc td.n{text-align:center;font-size:1.05rem;font-weight:700;color:#1f4e8c;border-left:2px solid #7f9fc4;width:96px;background:#f2f7fd}table.ci-sc td.n:nth-of-type(5){border-right:2px solid #7f9fc4}table.ci-sc td.sy{font-size:.8rem}table.ci-sc td:first-child{white-space:nowrap}
+.ci-rd{font-size:.75rem;font-weight:700;border-radius:99px;padding:2px 10px;border:1px solid;white-space:nowrap;display:inline-block}.ci-rd.s{background:#fff8e8;border-color:#e0b25a;color:#7a5410}.ci-rd.g{background:#eef6ee;border-color:#a1d3b6;color:#1d6a41}.ci-rd.n{background:#f6f9fd;border-color:#c9d8ea;color:#5a6b82}
+.ci-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.ci-chips span{border:1.5px solid #7f9fc4;border-radius:99px;padding:3px 12px;background:#fff;font-size:.8rem;font-weight:600;cursor:pointer}.ci-chips span.on{background:#1f4e8c;color:#fff;border-color:#1f4e8c}.ci-chips em{margin-left:auto;font-style:normal;font-size:.78rem;color:#44566c}
+.ci-evmx{border-collapse:separate;border-spacing:0;width:100%;font-size:.8rem}.ci-evmx th,.ci-evmx td{border-bottom:1px solid #dde7f3;padding:0}.ci-evmx .team th{color:#fff;text-align:center;padding:6px 4px;border-left:2px solid #fff;font-size:.75rem}.ci-evmx .sn th{height:140px;vertical-align:bottom;text-align:center;border-left:1px solid #dde7f3;background:#f6f9fd;color:#14243a;min-width:28px}.ci-evmx .sn th span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;padding:6px 0;font-weight:600;font-size:.72rem;white-space:nowrap;color:#14243a}.ci-evmx .sn th small{display:block;font-weight:400;color:#44566c}.ci-evmx .sn th.nmh{text-align:left;vertical-align:bottom;padding:8px 12px;min-width:170px}.ci-evmx .sn th.tot{padding:0 10px}
+.ci-evmx td.nm{padding:7px 12px;font-weight:700;white-space:nowrap;background:#fff;border-right:2px solid #5f84b3}.ci-evmx td.c{text-align:center;height:34px;border-left:1px solid #eef3f9;font-size:.95rem}.ci-evmx tr:hover td{background:#f1f6fc}.ci-evmx td.in{color:#1f4e8c;background:#e8f0fb}.ci-evmx td.out{color:#8a96a6}.ci-evmx td.t{text-align:center;font-weight:700;border-left:2px solid #5f84b3;padding:0 10px}
+.ci-pick{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.ci-pick select{font:inherit;padding:6px 10px;border:2px solid #5f84b3;border-radius:8px;background:#fff}
+.ci-tl{margin:6px 0 0}.ci-tlrow{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #dde7f3}.ci-tlrow>b{font-size:.85rem}.ci-tlrow>b small{display:block;font-weight:400;color:#44566c}.ci-tlax{margin-left:182px}
+</style>
+<style>table.ci-sc{table-layout:auto}table.ci-sc td.sy{white-space:normal!important;min-width:260px;line-height:1.4}table.ci-sc td{white-space:normal}table.ci-sc td:first-child{white-space:nowrap}.ci-evmx td.nm,.ci-evmx .sn th.nmh{width:1%}.ci-evmx .sn th{min-width:34px}</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -3274,7 +3290,7 @@ window.__griXlsx=function(sheets,fname){
   const CI_SVC = { 'Program': [6], 'Communication': [9], 'Finance': [2], 'Fundraising': [8], 'MEL': [7], 'Policy and Finance': [2, 3] };
   const ciEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const ciMean = (a) => { a = a.filter((v) => v != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
-  const ciF = (v, d) => (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(d == null ? 2 : d);
+  const ciF = (v, d) => { const z = Math.abs(v).toFixed(d == null ? 2 : d); return (v >= 0 || +z === 0 ? '+' : '\u2212') + z; };
   const ciP = (p) => p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3);
   const ciBand = (v) => v <= 2 ? 0 : v <= 3 ? 1 : 2;
   const ciRng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -3392,23 +3408,116 @@ window.__griXlsx=function(sheets,fname){
   };
 
 
+  const CI_TEAM = { Finance: ['Finance', '#1f4e8c'], MEL: ['MEL', '#2a9d8f'], FR: ['Fundraising', '#c26a1b'], Comms: ['Communication', '#7b5aa6'], Programs: ['Programs', '#5b6b7f'] };
+  const ciDay = (iso) => iso ? Date.parse(String(iso).slice(0, 10)) : NaN;
+  // reading for one CSO: matching-area gain vs other areas (compares the CSO with itself)
+  const ciSyn = (r, G) => {
+    const T = G.T, K = G.K;
+    if (r.ch == null) return ['n', 'Only one cycle', 'Only one assessment cycle is recorded so far, so change cannot be shown yet.'];
+    const sup = [], oth = []; T.forEach((t, k) => { if (r.th[k] == null) return; (r.area[k] > 0 ? sup : oth).push(r.th[k]); });
+    const gs = T.map((t, k) => [k, r.th[k]]).filter((q) => q[1] != null).sort((a, b) => b[1] - a[1])[0];
+    const head = 'Moved ' + ciF(r.ch) + ' overall. ';
+    if (!sup.length) return ['n', 'No matching support recorded', head + (gs ? 'Biggest gain in ' + ciEsc(T[gs[0]]) + ' (' + ciF(gs[1], 1) + '), with no support in that area recorded.' : 'No support in the assessed areas is recorded.')];
+    if (!oth.length) return ['n', 'Support in every area', head + 'Support is recorded in every assessed area, so there is no area to compare with.'];
+    const a = ciMean(sup), b = ciMean(oth), tail = gs ? ' Biggest gain: ' + ciEsc(T[gs[0]]) + '.' : '';
+    if (a > b + 0.1) return ['g', 'Moved more where supported', head + 'Areas with support gained ' + ciF(a, 1) + ', other areas ' + ciF(b, 1) + '.' + tail];
+    if (a < b - 0.1) return ['s', 'Moved less where supported', head + 'Areas with support gained ' + ciF(a, 1) + ', other areas ' + ciF(b, 1) + '. Worth a conversation.'];
+    return ['n', 'No clear difference', head + 'Supported and other areas moved by a similar amount (' + ciF(a, 1) + ' and ' + ciF(b, 1) + ').'];
+  };
   const ciEvidence = (rows, G) => {
     const inW = (iso) => { if (!iso) return false; if (!G.win) return true; const y = +iso.slice(0, 4); return y >= G.y0 && y <= G.y1; };
+    const codes = {}; rows.forEach((r) => { codes[r.d.code] = 1; });
     const sid = {}; rows.forEach((r) => { const e = LRN && LRN.cso && LRN.cso[r.d.code]; if (e) Object.keys(e).forEach((k) => { sid[k] = 1; }); });
     const sess = (LRN ? LRN.sessions : []).filter((x) => sid[x.id]).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     const all = rows.map((r) => { const F = PRT ? prtFor(r.d.code, r.d.name, false) : { o: [], h: [] }; return { r, o: F.o, h: F.h }; });
     const cnt = { att: 0, attOut: 0, o: 0, oOut: 0, h: 0, hOut: 0 };
     all.forEach((x) => { sess.forEach((s) => { const e = LRN.cso[x.r.d.code] && LRN.cso[x.r.d.code][s.id]; if (e) { if (inW(s.date)) cnt.att++; else cnt.attOut++; } }); x.o.forEach((q) => { if (inW(q.d)) cnt.o++; else cnt.oOut++; }); x.h.forEach((q) => { if (inW(q.d)) cnt.h++; else cnt.hOut++; }); });
     const un = PRT ? [PRT.o2o.filter((q) => !q.code).length, PRT.hel.filter((q) => !q.code).length] : [0, 0];
-    const T = (k, v, sub) => ciTile(k, v, sub);
-    let h = '<div class="ci-grid g4">' + T('Learning attendances counted', cnt.att, cnt.attOut + ' outside the window, not counted') + T('1:1 sessions counted', cnt.o, cnt.oOut + ' outside the window, not counted') + T('Helpline calls counted', cnt.h, cnt.hOut + ' outside the window, not counted') + T('Not matched to any CSO', un[0] + un[1], un[0] + ' one-to-one and ' + un[1] + ' helpline records (all cohorts), left out') + '</div>';
-    h += '<div style="margin-top:16px">' + ciBox('Who attended which session', '\u25cf counted \u00b7 \u25cb outside the window, not counted \u00b7 blank not attended',
-      '<table class="ci-t sm ci-mx"><tr><th>CSO</th>' + sess.map((s) => '<th class="v"><span>' + ciEsc(s.name.length > 34 ? s.name.slice(0, 33) + '\u2026' : s.name) + ' \u00b7 ' + ciEsc(s.dateLabel || s.date) + '</span></th>').join('') + '<th>Total</th></tr>' +
-      rows.slice().sort((a, b) => a.d.name.localeCompare(b.d.name)).map((r) => { let n = 0; const cells = sess.map((s) => { const e = LRN.cso[r.d.code] && LRN.cso[r.d.code][s.id]; if (!e) return '<td class="c"></td>'; if (inW(s.date)) { n++; return '<td class="c in">\u25cf</td>'; } return '<td class="c out">\u25cb</td>'; }).join(''); return '<tr><td class="nm"><b>' + ciEsc(r.d.name) + '</b></td>' + cells + '<td class="c"><b>' + n + '</b></td></tr>'; }).join('') + '</table>') + '</div>';
-    h += '<div style="margin-top:16px">' + ciBox('One-to-one and helpline records used', 'counted and not counted, per CSO', '<table class="ci-t sm"><tr><th>CSO</th><th>1:1 counted</th><th>1:1 outside window</th><th>Helpline counted</th><th>Helpline outside window</th></tr>' +
-      all.slice().sort((a, b) => a.r.d.name.localeCompare(b.r.d.name)).map((x) => '<tr><td class="nm"><b>' + ciEsc(x.r.d.name) + '</b></td><td class="c">' + x.o.filter((q) => inW(q.d)).length + '</td><td class="c">' + x.o.filter((q) => !inW(q.d)).length + '</td><td class="c">' + x.h.filter((q) => inW(q.d)).length + '</td><td class="c">' + x.h.filter((q) => !inW(q.d)).length + '</td></tr>').join('') + '</table>') + '</div>';
-    h += '<div class="ci-warn"><b>Records left out, and why.</b> (1) Dated outside the window of ' + (G.win ? G.y0 + ' to ' + G.y1 : 'this cohort') + '. (2) The organisation name in the record could not be matched to a CSO code. (3) The CSO is not in this cohort. Names of the unmatched organisations are not shown here; the MEL team can check them in the source sheets.</div>';
-    return h;
+    const other = PRT ? PRT.o2o.filter((q) => q.code && !codes[q.code]).length + PRT.hel.filter((q) => q.code && !codes[q.code]).length : 0;
+    const split = (a, b) => '<div class="ci-split"><span style="flex:' + (a || 0.0001) + ';background:#a8dcc0">' + a + '</span>' + (b ? '<span style="flex:' + b + ';background:#fbd3ae">' + b + '</span>' : '') + '</div><div class="ci-sub">\u25a0 counted' + (b ? ' \u00b7 \u25a0 outside the window' : '') + '</div>';
+    const tile = (k, n, body) => '<div class="ci-card ci-tile"><div class="ci-ch"><span>' + k + '</span></div><div class="ci-cb"><div class="ci-v">' + n + '</div>' + body + '</div></div>';
+    const step = (n, t, p) => '<div class="ci-step"><b>' + n + '</b><div><b class="t">' + t + '</b><div class="ci-sub" style="margin:4px 0 0">' + p + '</div></div></div>';
+    const winTxt = G.win ? G.y0 + ' to ' + G.y1 : 'this cohort';
+    // ---- Overview
+    let ov = '<div class="ci-grid g3" style="margin-top:0">' + step(1, 'We collect', 'Every session, 1:1 and helpline record we can link to a CSO in this cohort.') + step(2, 'We keep only what fits', G.win ? 'Records dated between each CSO\u2019s first and latest assessment year (' + winTxt + ').' : 'Assessment years are not recorded for this cohort, so all recorded support is kept.') + step(3, 'We test with that', 'Only the kept records feed the numbers in layer 3. Nothing is added or guessed.') + '</div>';
+    ov += '<div class="ci-grid g4">' + tile('Learning attendances', cnt.att + cnt.attOut, split(cnt.att, cnt.attOut)) + tile('1:1 sessions', cnt.o + cnt.oOut, split(cnt.o, cnt.oOut)) + tile('Helpline calls', cnt.h + cnt.hOut, split(cnt.h, cnt.hOut)) + tile('Not matched to a CSO', un[0] + un[1], '<div class="ci-sub">' + un[0] + ' one-to-one and ' + un[1] + ' helpline records (all cohorts): the organisation name could not be linked to a CSO code. Left out.</div>') + '</div>';
+    const why = (n, t, p) => '<div class="ci-why"><div class="n">' + n + '</div><div><b>' + t + '</b><div class="ci-sub" style="margin:3px 0 0">' + p + '</div></div><div class="b">Not counted</div></div>';
+    ov += '<div class="ci-card ci-fold" style="margin-top:16px;height:auto"><div class="ci-ch"><span>Left out, and why</span><small>so nothing is hidden</small></div><div class="ci-cb">' +
+      why(cnt.attOut + cnt.oOut + cnt.hOut, 'Dated outside the window', 'The record is from before a CSO\u2019s first assessment year or after its latest one, so it cannot explain the change measured.') +
+      why(un[0] + un[1], 'Could not be matched to a CSO', 'The organisation name in the record does not match any CSO code (all cohorts). The MEL team can check these in the source sheets. Names are not shown here.') +
+      why(other, 'CSO is in another cohort', 'The record belongs to a CSO outside this cohort. Cohorts are never combined.') + '</div></div>';
+    const syn = rows.slice().sort((a, b) => a.d.name.localeCompare(b.d.name)).map((r) => { const y = ciSyn(r, G); return { r, y }; });
+    ov += '<div class="ci-card ci-fold" style="margin-top:16px;height:auto"><div class="ci-ch"><span>Each CSO at a glance</span><small>short result for every CSO, using only counted records</small></div><div class="ci-cb" style="padding:0"><table class="ci-t ci-sc"><tr><th rowspan="2">CSO</th><th rowspan="2">Change</th><th colspan="3" class="grp">Support counted</th><th rowspan="2">Reading</th><th rowspan="2">In short</th></tr><tr><th class="sub">Learning sessions</th><th class="sub">1:1 sessions</th><th class="sub">Helpline calls</th></tr>' +
+      syn.map((x) => '<tr><td><b>' + ciEsc(x.r.d.name) + '</b></td><td>' + (x.r.ch != null ? '<b style="color:' + (x.r.ch >= 0 ? '#1d6a41' : '#a33b2c') + '">' + ciF(x.r.ch) + '</b>' : '<span class="ci-cs">one cycle</span>') + '</td><td class="n">' + x.r.ses.length + '</td><td class="n">' + x.r.o2o.length + '</td><td class="n">' + x.r.hel.length + '</td><td><span class="ci-rd ' + x.y[0] + '">' + x.y[1] + '</span></td><td class="sy">' + x.y[2] + '</td></tr>').join('') + '</table></div></div>' +
+      '<div class="ci-warn"><b>How to read.</b> This compares each CSO with itself: areas where it received support against areas where it did not. It is a prompt for a conversation, not a verdict, and it does not prove the support caused the change.</div>';
+    // ---- Who attended what
+    const tms = []; sess.forEach((s) => { if (tms.indexOf(s.team) < 0) tms.push(s.team); });
+    const tm = (t) => CI_TEAM[t] || [t, '#5b6b7f'];
+    const sorted = rows.slice().sort((a, b) => a.d.name.localeCompare(b.d.name));
+    let mx = '<div class="ci-chips" id="ci-evchips"><span class="on" data-t="">All teams</span>' + tms.map((t) => '<span data-t="' + ciEsc(t) + '">' + ciEsc(tm(t)[0]) + '</span>').join('') + '<em>\u25cf counted \u00b7 \u25cb outside the window, not counted \u00b7 blank = did not attend</em></div>';
+    const head1 = tms.map((t) => { const n = sess.filter((s) => s.team === t).length; return '<th colspan="' + n + '" data-t="' + ciEsc(t) + '" style="background:' + tm(t)[1] + '">' + ciEsc(tm(t)[0]) + '</th>'; }).join('');
+    const ord = []; tms.forEach((t) => sess.filter((s) => s.team === t).forEach((s) => ord.push(s)));
+    mx += '<div class="ci-card ci-fold" style="height:auto"><div class="ci-ch"><span>Who attended what</span><small>one row per CSO, one column per learning session</small></div><div class="ci-cb" style="padding:0"><table class="ci-evmx"><thead><tr class="team"><th></th>' + head1 + '<th></th></tr><tr class="sn"><th class="nmh">CSO</th>' +
+      ord.map((s) => '<th data-t="' + ciEsc(s.team) + '"><span>' + ciEsc(s.name.length > 34 ? s.name.slice(0, 33) + '\u2026' : s.name) + '<small>' + ciEsc(s.dateLabel || s.date) + '</small></span></th>').join('') + '<th class="tot">Counted</th></tr></thead><tbody>' +
+      sorted.map((r) => { let n = 0; const cells = ord.map((s) => { const e = LRN.cso[r.d.code] && LRN.cso[r.d.code][s.id]; if (!e) return '<td class="c" data-t="' + ciEsc(s.team) + '"></td>'; if (inW(s.date)) { n++; return '<td class="c in" data-t="' + ciEsc(s.team) + '">\u25cf</td>'; } return '<td class="c out" data-t="' + ciEsc(s.team) + '">\u25cb</td>'; }).join(''); return '<tr><td class="nm">' + ciEsc(r.d.name) + '</td>' + cells + '<td class="t">' + n + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+    mx += '<div class="ci-card ci-fold" style="margin-top:16px;height:auto"><div class="ci-ch"><span>One-to-one and helpline records used</span><small>counted and not counted, per CSO</small></div><div class="ci-cb" style="padding:0"><table class="ci-t sm"><tr><th>CSO</th><th>1:1 counted</th><th>1:1 outside window</th><th>Helpline counted</th><th>Helpline outside window</th></tr>' +
+      all.slice().sort((a, b) => a.r.d.name.localeCompare(b.r.d.name)).map((x) => '<tr><td class="nm"><b>' + ciEsc(x.r.d.name) + '</b></td><td class="c">' + x.o.filter((q) => inW(q.d)).length + '</td><td class="c">' + x.o.filter((q) => !inW(q.d)).length + '</td><td class="c">' + x.h.filter((q) => inW(q.d)).length + '</td><td class="c">' + x.h.filter((q) => !inW(q.d)).length + '</td></tr>').join('') + '</table></div></div>';
+    // ---- One CSO's story (drawn when a CSO is chosen)
+    const one = '<div class="ci-pick"><b>Choose a CSO</b><select id="ci-evsel">' + sorted.map((r, i) => '<option value="' + i + '">' + ciEsc(r.d.name) + '</option>').join('') + '</select><span class="ci-sub" style="margin:0">' + (G.win ? 'The shaded band is the window that counts: first to latest assessment year.' : 'Assessment years are not recorded for this cohort, so every record is shown as counted.') + '</span></div><div id="ci-evone"></div>';
+    const draw = (r) => {
+      const K = G.K, T = G.T;
+      const recs = []; sess.forEach((s) => { const e = LRN.cso[r.d.code] && LRN.cso[r.d.code][s.id]; if (e && s.date) recs.push({ k: 's', d: ciDay(s.date), in: inW(s.date), col: tm(s.team)[1], t: s.name }); });
+      const F = PRT ? prtFor(r.d.code, r.d.name, false) : { o: [], h: [] };
+      F.o.forEach((q) => { if (q.d) recs.push({ k: 'o', d: ciDay(q.d), in: inW(q.d) }); }); F.h.forEach((q) => { if (q.d) recs.push({ k: 'h', d: ciDay(q.d), in: inW(q.d) }); });
+      const ok = recs.filter((q) => !isNaN(q.d)); let lo = Infinity, hi = -Infinity; ok.forEach((q) => { lo = Math.min(lo, q.d); hi = Math.max(hi, q.d); });
+      if (G.win) { lo = Math.min(lo, Date.UTC(G.y0, 0, 1)); hi = Math.max(hi, Date.UTC(G.y1, 11, 31)); }
+      if (!isFinite(lo)) { lo = Date.UTC(2024, 0, 1); hi = Date.UTC(2026, 11, 31); }
+      const y0 = new Date(lo).getUTCFullYear(), y1 = new Date(hi).getUTCFullYear(); lo = Date.UTC(y0, 0, 1); hi = Date.UTC(y1, 11, 31);
+      const x = (d) => 20 + (d - lo) / (hi - lo) * 560;
+      const win = G.win ? '<rect x="' + x(Date.UTC(G.y0, 0, 1)) + '" y="3" width="' + (x(Date.UTC(G.y1, 11, 31)) - x(Date.UTC(G.y0, 0, 1))) + '" height="28" rx="4" fill="#e8f0fb"/>' : '';
+      const row = (t, items, sub) => '<div class="ci-tlrow"><b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</b><svg viewBox="0 0 600 34" width="100%" height="34"><line x1="20" x2="580" y1="17" y2="17" stroke="#c9d8ea" stroke-width="2"/>' + win + items + '</svg></div>';
+      let as = ''; if (G.win) G.cy.forEach((c, i) => { const v = r.n.o[i]; if (v == null || !/^\d{4}$/.test(String(c[1]))) return; const cx = x(Date.UTC(+c[1], 6, 1)); as += '<circle cx="' + cx + '" cy="17" r="11" fill="#1f4e8c"/><text x="' + cx + '" y="21" font-size="10" fill="#fff" text-anchor="middle">' + v.toFixed(1) + '</text>'; });
+      const sk = ok.filter((q) => q.k === 's').map((q) => '<circle cx="' + x(q.d) + '" cy="17" r="6" fill="' + (q.in ? q.col : '#fff') + '" stroke="' + q.col + '" stroke-width="2"><title>' + ciEsc(q.t) + '</title></circle>').join('');
+      const ok2 = ok.filter((q) => q.k === 'o').map((q) => '<rect x="' + (x(q.d) - 6) + '" y="11" width="12" height="12" fill="' + (q.in ? '#1f4e8c' : '#fff') + '" stroke="' + (q.in ? '#1f4e8c' : '#8a96a6') + '" stroke-width="2" transform="rotate(45 ' + x(q.d) + ' 17)"/>').join('');
+      const hk = ok.filter((q) => q.k === 'h').map((q) => '<polygon points="' + x(q.d) + ',9 ' + (x(q.d) + 7) + ',23 ' + (x(q.d) - 7) + ',23" fill="' + (q.in ? '#c26a1b' : '#fff') + '" stroke="' + (q.in ? '#c26a1b' : '#8a96a6') + '" stroke-width="2"/>').join('');
+      let yrs = ''; for (let y = y0; y <= y1; y++) yrs += '<text x="' + x(Date.UTC(y, 0, 1)) + '" y="12" font-size="10" fill="#44566c">' + y + '</text>';
+      const y = ciSyn(r, G);
+      const cnt1 = (k, inn) => ok.filter((q) => q.k === k && q.in === inn).length;
+      const tl = '<div class="ci-tl">' + (G.win ? row('Assessment score', as, 'year of each cycle') : '<div class="ci-sub" style="margin:0 0 8px">Assessment dates are not recorded for this cohort, so scores are shown in the table below instead.</div>') + row('Learning sessions', sk) + row('One-to-one sessions', ok2) + row('Helpline calls', hk) + '<div class="ci-tlax"><svg viewBox="0 0 600 14" width="100%" height="14">' + yrs + '</svg></div></div>';
+      const ar = '<table class="ci-t sm"><tr><th>Area</th><th>First</th><th>Latest</th><th>Change</th><th>Matching support counted</th></tr>' + T.map((t, k) => { const f = r.n.s[k][0], l = r.n.s[k][K - 1]; return '<tr><td><b>' + ciEsc(t) + '</b></td><td class="c">' + (f != null ? f.toFixed(1) : '\u2014') + '</td><td class="c">' + (l != null ? l.toFixed(1) : '\u2014') + '</td><td class="c">' + (r.th[k] != null ? ciF(r.th[k], 1) : '\u2014') + '</td><td class="c">' + (r.area[k] || 0) + '</td></tr>'; }).join('') + '</table>';
+      return '<div class="ci-card ci-fold" style="height:auto"><div class="ci-ch"><span>' + ciEsc(r.d.name) + ': the whole story on one line</span><small>left = earlier, right = later</small></div><div class="ci-cb">' + tl +
+        '<div class="ci-lg"><span>\u25cf counted</span><span>\u25cb outside the window</span><span>\u25c6 one-to-one</span><span>\u25b2 helpline</span>' + (G.win ? '<span>Number in circle = overall score</span>' : '') + '</div></div></div>' +
+        '<div class="ci-grid g3">' + tile('Learning sessions counted', cnt1('s', true), '<div class="ci-sub">' + cnt1('s', false) + ' outside this CSO\u2019s window</div>') + tile('1:1 sessions counted', cnt1('o', true), '<div class="ci-sub">' + cnt1('o', false) + ' outside this CSO\u2019s window</div>') + tile('Helpline calls counted', cnt1('h', true), '<div class="ci-sub">' + cnt1('h', false) + ' outside this CSO\u2019s window</div>') + '</div>' +
+        '<div class="ci-card ci-fold" style="margin-top:16px;height:auto"><div class="ci-ch"><span>Result for this CSO</span><small>compared with itself</small></div><div class="ci-cb"><span class="ci-rd ' + y[0] + '">' + y[1] + '</span> <span style="margin-left:8px">' + y[2] + '</span>' + (K > 1 ? '<div style="margin-top:12px">' + ar + '</div>' : '') + '</div></div>';
+    };
+    const html = '<div class="ci-evtabs" id="ci-evtabs"><button type="button" class="on" data-p="ov">Overview</button><button type="button" data-p="mx">Who attended what</button><button type="button" data-p="one">One CSO\u2019s story</button></div>' +
+      '<div class="ci-evpane" data-p="ov">' + ov + '</div><div class="ci-evpane" data-p="mx" hidden>' + mx + '</div><div class="ci-evpane" data-p="one" hidden>' + one + '</div>';
+    return { html, draw, sorted };
+  };
+  const ciEvInit = (wrap, ev) => {
+    const box = wrap.querySelector('#ci-evbox'); if (!box) return;
+    const panes = Array.from(box.querySelectorAll('.ci-evpane'));
+    // collapsible cards
+    const fold = (pane) => {
+      pane.querySelectorAll('.ci-fold:not([data-f])').forEach((c) => {
+        c.setAttribute('data-f', '1'); const h = c.querySelector(':scope > .ci-ch'), b = c.querySelector(':scope > .ci-cb'); if (!h || !b) return;
+        h.classList.add('ci-fh'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'true');
+        const ch = el$('em', 'ci-fc', '\u25be'); h.insertBefore(ch, h.firstChild);
+        const tg = () => { const o = b.hidden; b.hidden = !o; h.setAttribute('aria-expanded', String(o)); ch.style.transform = o ? 'none' : 'rotate(-90deg)'; };
+        h.addEventListener('click', tg); h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } });
+      });
+    };
+    panes.forEach((p) => { fold(p); const n = p.querySelectorAll('.ci-fold').length; if (n > 0 && p.getAttribute('data-p') !== 'one') {
+      const bar = el$('div', 'ci-allbar'); [['Collapse all', false], ['Expand all', true]].forEach((t) => { const b = el$('button', 'ci-btn o', t[0]); b.type = 'button'; b.addEventListener('click', () => { p.querySelectorAll('.ci-fold').forEach((c) => { const b2 = c.querySelector(':scope > .ci-cb'), h = c.querySelector(':scope > .ci-ch'); if (b2 && b2.hidden === t[1]) h.click(); }); }); bar.appendChild(b); }); p.insertBefore(bar, p.firstChild); } });
+    const tabs = Array.from(box.querySelectorAll('#ci-evtabs button'));
+    tabs.forEach((b) => b.addEventListener('click', () => { tabs.forEach((x) => x.classList.toggle('on', x === b)); panes.forEach((p) => { p.hidden = p.getAttribute('data-p') !== b.getAttribute('data-p'); }); }));
+    // one CSO
+    const sel = box.querySelector('#ci-evsel'), tgt = box.querySelector('#ci-evone'), pane1 = box.querySelector('.ci-evpane[data-p="one"]');
+    const go = () => { tgt.innerHTML = ev.draw(ev.sorted[+sel.value]); fold(pane1); };
+    if (sel) { sel.addEventListener('change', go); go(); }
+    // team filter
+    const chips = Array.from(box.querySelectorAll('#ci-evchips span[data-t]'));
+    chips.forEach((c) => c.addEventListener('click', () => { chips.forEach((x) => x.classList.toggle('on', x === c)); const t = c.getAttribute('data-t'); box.querySelectorAll('.ci-evmx [data-t]').forEach((n) => { n.style.display = (!t || n.getAttribute('data-t') === t) ? '' : 'none'; }); }));
   };
 
 
@@ -3512,7 +3621,8 @@ window.__griXlsx=function(sheets,fname){
       h += ciLay(3, 'CSO by CSO', 'no tests; each CSO\u2019s own picture from the data');
       h += ciCards(M, K, T);
     }
-    if (!one) h += '<div id="ci-evbox" hidden>' + ciLay('\u2713', 'Evidence behind the tests', 'every record counted and left out') + '<div style="margin-top:16px">' + ciEvidence(rows, G) + '</div></div>';
+    const EV = one ? null : ciEvidence(rows, G);
+    if (!one) h += '<div id="ci-evbox" hidden>' + ciLay('\u2713', 'Evidence behind the tests', 'every record counted and left out') + '<div style="margin-top:16px">' + EV.html + '</div></div>';
     h += '<div class="ci-foot"><span>Scores are out of 4. Bands: Emerging up to 2.0, Evolving 2.1 to 3.0, Established above 3.0. Tests run only when ' + CI_MIN + ' or more CSOs have all cycles. Cohorts are never combined. ' + (G.win ? 'Support is counted by calendar year, from ' + G.y0 + ' to ' + G.y1 + ' (exact assessment dates are not recorded).' : 'Assessment dates are not recorded for this cohort, so all recorded support is shown.') + ' Association, not proof.</span><span class="ci-bts">' + (one ? '' : '<button type="button" class="ci-btn o" id="ci-ev">Evidence behind the tests</button>') + '<button type="button" class="ci-btn" id="ci-dl">Download cohort summary (CSV)</button></span></div>';
     const wrap = el$('div', 'ci-wrap'); wrap.innerHTML = h; host.appendChild(wrap); ciPopInit(wrap);
     // collapsible layers
@@ -3530,6 +3640,7 @@ window.__griXlsx=function(sheets,fname){
       if (heads.length > 1) { const bar = el$('div', 'ci-allbar'); const mk = (t, open) => { const b = el$('button', 'ci-btn o', t); b.type = 'button'; b.addEventListener('click', () => { wrap.querySelectorAll('.ci-lay.ci-tg').forEach((hd) => { const body = hd.nextElementSibling; body.hidden = !open; hd.setAttribute('aria-expanded', String(open)); hd.classList.toggle('shut', !open); }); }); return b; };
         bar.appendChild(mk('Collapse all', false)); bar.appendChild(mk('Expand all', true)); const md = wrap.querySelector('.ci-mode'); md.parentNode.insertBefore(bar, md.nextSibling); }
     })();
+    if (EV) ciEvInit(wrap, EV);
     const ev = wrap.querySelector('#ci-ev'); if (ev) ev.addEventListener('click', () => { const b = wrap.querySelector('#ci-evbox'); b.hidden = !b.hidden; ev.textContent = b.hidden ? 'Evidence behind the tests' : 'Hide the evidence'; if (!b.hidden) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const dl = wrap.querySelector('#ci-dl'); if (dl) dl.addEventListener('click', () => {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', hd = ['CSO', 'Code', 'First score', 'Latest score', 'Change', 'Learning sessions', '1:1 sessions', 'Helpline calls', 'Average session rating'];
