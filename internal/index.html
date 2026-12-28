@@ -491,6 +491,28 @@ table.ci-sc{border:2px solid #5f84b3}table.ci-sc th.grp{background:#14355f;text-
 #cg-pop{position:fixed;z-index:99999;display:none;width:330px;background:#fff;border:2px solid #1f4e8c;border-radius:10px;box-shadow:0 10px 28px rgba(20,36,58,.25);overflow:hidden}#cg-pop .ph{background:#1f4e8c;color:#fff;padding:8px 12px;font-weight:700;font-size:.82rem}#cg-pop .pb{padding:10px 12px;font-size:.8rem;line-height:1.45}#cg-pop .pb p{margin:0 0 8px}
 #cg-pop table{width:100%;border-collapse:collapse;font-size:.76rem;border:1.5px solid #9db9d8}#cg-pop td{padding:6px 8px;border-top:1px solid #dde7f3;vertical-align:top}#cg-pop tr:first-child td{border-top:0}#cg-pop td:last-child{text-align:right;font-weight:700;white-space:nowrap}#cg-pop td span{display:block;color:#44566c;font-size:.72rem;font-weight:400}#cg-pop .note{margin-top:8px;padding:6px 8px;background:#f4f8fd;border:1.5px solid #c9d8ea;border-radius:6px;font-weight:600}#cg-pop .cg-pos{color:#1d6a41}
 </style>
+<style>
+/* aligned matrix */
+.ci-evmx{table-layout:fixed;width:100%}.ci-evmx col.cn{width:280px}.ci-evmx col.cc{width:120px}
+.ci-evmx th,.ci-evmx td{vertical-align:middle;box-sizing:border-box}
+.ci-evmx td.nm{height:42px;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-right:2px solid #5f84b3}
+.ci-evmx td.c{height:42px;padding:0;border-left:1px solid #dde7f3;text-align:center;vertical-align:middle;line-height:42px}
+.ci-evmx td.t{height:42px;padding:0 10px;text-align:center;vertical-align:middle;line-height:42px;border-left:2px solid #5f84b3;font-size:1rem}
+.ci-evmx .sn th.nmh{width:auto;min-width:0;padding:8px 12px;vertical-align:bottom;text-align:left;border-right:2px solid #5f84b3}
+.ci-evmx .sn th.tot{vertical-align:bottom;text-align:center;padding:8px 6px;border-left:2px solid #5f84b3;font-size:.85rem}.ci-evmx .sn th.tot small{display:block;font-weight:400;font-size:.68rem;color:#44566c}
+.ci-evmx .team th:first-child{border-left:0;background:#fff}.ci-evmx .team th:last-child{background:#fff}
+.ci-evmx tfoot td{background:#eaf1fa;border-top:2px solid #5f84b3;font-weight:700;color:#1f4e8c;height:42px}.ci-evmx tfoot td.nm{font-weight:700}
+.ci-evmx .sn th{min-width:0}
+/* aligned glance */
+.cg-dist{flex:1 1 100%;min-width:0;height:54px}.cg-dist button{min-width:170px}.cg-dist button span{font-size:.72rem}
+.cg-sh{grid-template-columns:300px 1fr;background:var(--bg);padding:0}
+.cg-sh .lab{display:grid;grid-template-columns:16px 1fr 34px;gap:10px;align-items:center;min-width:0;max-width:none;padding:14px 14px 14px 16px;background:var(--c);height:100%;box-sizing:border-box}
+.cg-sh .lab span{font-size:.92rem;line-height:1.25}.cg-sh .lab b{min-width:0;text-align:center;padding:2px 0}.cg-chev{width:16px;font-size:.9rem}
+.cg-sh .ex{padding:12px 18px;border-left:2px solid var(--c)}
+</style>
+<style>.ci-evmx .sp{border-left:0;background:#fff}.ci-evmx tfoot td.sp{background:#eaf1fa}.ci-evmx .sn th.sp{background:#fff}</style>
+<style>.cg-dist button span{white-space:normal;text-align:center;overflow:visible;text-overflow:clip}.cg-dist{height:60px}</style>
+<style>.ci-evmx td.nm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;padding:6px 12px}.ci-evmx .sn th{height:auto}.cg-dist button span{white-space:normal;overflow:visible;text-overflow:clip}.ci-evmx .sn th span{white-space:nowrap}</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -3560,9 +3582,9 @@ window.__griXlsx=function(sheets,fname){
     let mx = '<div class="ci-chips" id="ci-evchips"><span class="on" data-t="">All teams</span>' + tms.map((t) => '<span data-t="' + ciEsc(t) + '">' + ciEsc(tm(t)[0]) + '</span>').join('') + '<em>\u25cf counted \u00b7 \u25cb ' + outLbl + ', not counted \u00b7 blank = did not attend</em></div>';
     const head1 = tms.map((t) => { const n = sess.filter((s) => s.team === t).length; return '<th colspan="' + n + '" data-t="' + ciEsc(t) + '" style="background:' + tm(t)[1] + '">' + ciEsc(tm(t)[0]) + '</th>'; }).join('');
     const ord = []; tms.forEach((t) => sess.filter((s) => s.team === t).forEach((s) => ord.push(s)));
-    mx += '<div class="ci-card ci-fold" style="height:auto"><div class="ci-ch"><span>Who attended what</span><small>one row per CSO, one column per learning session</small></div><div class="ci-cb" style="padding:0"><table class="ci-evmx"><thead><tr class="team"><th></th>' + head1 + '<th></th></tr><tr class="sn"><th class="nmh">CSO</th>' +
-      ord.map((s) => '<th data-t="' + ciEsc(s.team) + '"><span>' + ciEsc(s.name.length > 34 ? s.name.slice(0, 33) + '\u2026' : s.name) + '<small>' + ciEsc(s.dateLabel || s.date) + '</small></span></th>').join('') + '<th class="tot">Counted</th></tr></thead><tbody>' +
-      sorted.map((r) => { let n = 0; const cells = ord.map((s) => { const e = LRN.cso[r.d.code] && LRN.cso[r.d.code][s.id]; if (!e) return '<td class="c" data-t="' + ciEsc(s.team) + '"></td>'; if (inW(s.date)) { n++; return '<td class="c in" data-t="' + ciEsc(s.team) + '">\u25cf</td>'; } return '<td class="c out" data-t="' + ciEsc(s.team) + '">\u25cb</td>'; }).join(''); return '<tr><td class="nm">' + ciEsc(r.d.name) + '</td>' + cells + '<td class="t">' + n + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+    mx += '<div class="ci-card ci-fold" style="height:auto"><div class="ci-ch"><span>Who attended what</span><small>one row per CSO, one column per learning session</small></div><div class="ci-cb" style="padding:0"><table class="ci-evmx"><colgroup><col class="cn">' + ord.map((s) => '<col data-t="' + ciEsc(s.team) + '"' + (ord.length <= 14 ? ' style="width:60px"' : '') + '>').join('') + (ord.length <= 14 ? '<col data-t="">' : '') + '<col class="cc"></colgroup><thead><tr class="team"><th></th>' + head1 + (ord.length <= 14 ? '<th></th>' : '') + '<th></th></tr><tr class="sn"><th class="nmh" style="height:' + Math.min(340, 70 + 6.6 * Math.max.apply(null, [10].concat(ord.map((s) => s.name.length)))) + 'px">CSO</th>' +
+      ord.map((s) => '<th data-t="' + ciEsc(s.team) + '"><span>' + ciEsc(s.name) + '<small>' + ciEsc(s.dateLabel || s.date) + '</small></span></th>').join('') + (ord.length <= 14 ? '<th class="sp"></th>' : '') + '<th class="tot">Counted<small id="ci-evsub">all sessions</small></th></tr></thead><tbody>' +
+      sorted.map((r) => { let n = 0; const cells = ord.map((s) => { const e = LRN.cso[r.d.code] && LRN.cso[r.d.code][s.id]; if (!e) return '<td class="c" data-t="' + ciEsc(s.team) + '"></td>'; if (inW(s.date)) { n++; return '<td class="c in" data-t="' + ciEsc(s.team) + '">\u25cf</td>'; } return '<td class="c out" data-t="' + ciEsc(s.team) + '">\u25cb</td>'; }).join(''); return '<tr><td class="nm">' + ciEsc(r.d.name) + '</td>' + cells + (ord.length <= 14 ? '<td class="sp"></td>' : '') + '<td class="t"><b>' + n + '</b></td></tr>'; }).join('') + '</tbody><tfoot><tr><td class="nm">Attended (counted)</td>' + ord.map((s) => '<td class="c ft" data-t="' + ciEsc(s.team) + '"></td>').join('') + (ord.length <= 14 ? '<td class="sp"></td>' : '') + '<td class="t ft"><b></b></td></tr></tfoot></table></div></div>';
     mx += '<div class="ci-card ci-fold" style="margin-top:16px;height:auto"><div class="ci-ch"><span>One-to-one and helpline records used</span><small>counted and not counted, per CSO</small></div><div class="ci-cb" style="padding:0"><table class="ci-t sm"><tr><th>CSO</th><th>1:1 counted</th><th>1:1 outside window</th><th>Helpline counted</th><th>Helpline outside window</th></tr>' +
       all.slice().sort((a, b) => a.r.d.name.localeCompare(b.r.d.name)).map((x) => '<tr><td class="nm"><b>' + ciEsc(x.r.d.name) + '</b></td><td class="c">' + x.o.filter((q) => inW(q.d)).length + '</td><td class="c">' + x.o.filter((q) => !inW(q.d)).length + '</td><td class="c">' + x.h.filter((q) => inW(q.d)).length + '</td><td class="c">' + x.h.filter((q) => !inW(q.d)).length + '</td></tr>').join('') + '</table></div></div>';
     // ---- One CSO's story (drawn when a CSO is chosen)
@@ -3621,7 +3643,9 @@ window.__griXlsx=function(sheets,fname){
     if (sel) { sel.addEventListener('change', go); go(); }
     // team filter
     const chips = Array.from(box.querySelectorAll('#ci-evchips span[data-t]'));
-    chips.forEach((c) => c.addEventListener('click', () => { chips.forEach((x) => x.classList.toggle('on', x === c)); const t = c.getAttribute('data-t'); box.querySelectorAll('.ci-evmx [data-t]').forEach((n) => { n.style.display = (!t || n.getAttribute('data-t') === t) ? '' : 'none'; }); }));
+    chips.forEach((c) => c.addEventListener('click', () => { chips.forEach((x) => x.classList.toggle('on', x === c)); const t = c.getAttribute('data-t'); box.querySelectorAll('.ci-evmx [data-t]').forEach((n) => { n.style.display = (!t || n.getAttribute('data-t') === t) ? '' : 'none'; }); mxSum(); }));
+    const mxSum = () => { const tb = box.querySelector('.ci-evmx'); if (!tb) return; const on = box.querySelector('#ci-evchips span.on'), t = on ? on.getAttribute('data-t') : ''; tb.querySelectorAll('tbody tr').forEach((tr) => { tr.querySelector('td.t b').textContent = tr.querySelectorAll('td.c.in' + (t ? '[data-t="' + t.replace(/"/g, '\\"') + '"]' : '')).length; }); let all = 0; const fr = tb.querySelectorAll('tfoot td.c.ft'); fr.forEach((td, i) => { const c = Array.from(tb.querySelectorAll('tbody tr')).filter((tr) => tr.children[i + 1].classList.contains('in')).length; td.textContent = c; all += (!t || td.getAttribute('data-t') === t) ? c : 0; }); const ft = tb.querySelector('tfoot td.t b'); if (ft) ft.textContent = all; const sb = box.querySelector('#ci-evsub'); if (sb) sb.textContent = t ? 'this team only' : 'all sessions'; };
+    mxSum();
   };
 
 
