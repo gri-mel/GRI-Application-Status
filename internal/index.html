@@ -468,6 +468,29 @@ table.ci-sc{border:2px solid #5f84b3}table.ci-sc th.grp{background:#14355f;text-
 <style>table.ci-sc{table-layout:auto}table.ci-sc td.sy{white-space:normal!important;min-width:260px;line-height:1.4}table.ci-sc td{white-space:normal}table.ci-sc td:first-child{white-space:nowrap}.ci-evmx td.nm,.ci-evmx .sn th.nmh{width:1%}.ci-evmx .sn th{min-width:34px}</style>
 <style>.ci-slg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.8rem;color:#14243a;margin-top:2px}.ci-slg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ci-slg i{width:14px;height:14px;border-radius:4px;border:1.5px solid #5f84b3;display:inline-block}.ci-slg b{font-size:.95rem;color:#1f4e8c}.ci-why .b .ci-tip:after{display:none}</style>
 <style>.ci-cn{border:2px solid #5f84b3;border-radius:10px;background:#fff;padding:12px 16px;text-align:center}.ci-cn .n{font-size:1.9rem;font-weight:700;color:#1f4e8c;line-height:1.2}.ci-cn .l{font-size:.85rem;color:#14243a;margin-top:2px}</style>
+<style>.ci-gl{display:flex;flex-direction:column;gap:12px}.ci-gr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.7fr) minmax(0,1fr);gap:0;border:2px solid #5f84b3;border-radius:10px;background:#fff;overflow:hidden}
+.ci-gr>div{padding:12px 14px;min-width:0}.ci-gr .a{display:flex;flex-direction:column;gap:6px;border-right:2px solid #c9d8ea}.ci-gr .nm{font-size:.95rem;color:#14243a;overflow-wrap:anywhere}.ci-gr .chg{font-size:1.35rem;font-weight:700;line-height:1}.ci-gr .chg small{font-size:.7rem;font-weight:600;color:#44566c;margin-left:6px}
+.ci-gr .s{border-right:2px solid #c9d8ea;background:#f6f9fd}.ci-gr .lab{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#44566c;margin-bottom:6px}
+.ci-gr .bxs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ci-gr .bx{border:1.5px solid #7f9fc4;border-radius:8px;background:#fff;text-align:center;padding:6px 4px}.ci-gr .bx b{display:block;font-size:1.25rem;color:#1f4e8c;line-height:1.2}.ci-gr .bx small{display:block;font-size:.68rem;color:#44566c;line-height:1.2}
+.ci-gr .t{grid-column:1/-1;border-top:2px solid #c9d8ea;font-size:.85rem;line-height:1.45;color:#14243a;padding:10px 14px}
+@media(max-width:900px){.ci-gr{grid-template-columns:1fr}.ci-gr .a,.ci-gr .s{border-right:0;border-bottom:2px solid #c9d8ea}}</style>
+<style>
+.cg-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.cg-dist{flex:1;min-width:360px;display:flex;height:46px;border:2px solid #5f84b3;border-radius:10px;overflow:hidden;background:#fff}
+.cg-dist button{min-width:96px;font:inherit;border:0;border-right:2px solid #fff;color:#fff;font-weight:700;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;line-height:1.15;transition:flex .35s,filter .2s;padding:0 6px}.cg-dist button:last-child{border-right:0}.cg-dist button b{font-size:1.1rem}.cg-dist button span{font-size:.66rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cg-dist button:hover{filter:brightness(1.08)}.cg-dist button.dim{filter:grayscale(.85) opacity(.45)}
+.cg-seg{display:flex;border:2px solid #5f84b3;border-radius:9px;overflow:hidden}.cg-seg button{font:inherit;font-weight:600;font-size:.82rem;border:0;background:#fff;color:#1f4e8c;padding:7px 12px;cursor:pointer;border-right:2px solid #5f84b3}.cg-seg button:last-child{border-right:0}.cg-seg button.on{background:#1f4e8c;color:#fff}
+.cg-sec{margin-top:18px;border:2px solid var(--c);border-radius:12px;overflow:hidden;background:#fff}.cg-sec.hide{display:none}.cg-tiles[hidden]{display:none}
+.cg-sh{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:12px 16px 12px 0;background:linear-gradient(100deg,var(--c) 0,var(--c) 240px,var(--bg) 240px);cursor:pointer}.cg-sh:focus-visible{outline:3px solid #7fb1e6}
+.cg-sh .lab{display:flex;align-items:center;gap:10px;padding:0 26px 0 16px;color:#fff;font-weight:800;min-width:240px;max-width:240px}.cg-sh .lab b{background:#fff;color:var(--c);border-radius:99px;min-width:28px;text-align:center;padding:1px 8px}.cg-chev{font-style:normal;display:inline-block;width:14px;transition:transform .2s}.cg-sh .ex{font-size:.85rem;color:#2c3e55;line-height:1.4;padding-left:6px}
+.cg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:16px;background:#f4f8fd;border-top:2px solid var(--c)}
+.cg-t{border:2px solid #9db9d8;border-top:6px solid var(--c);border-radius:10px;background:#fff;overflow:hidden;transition:transform .18s,box-shadow .18s;animation:cgup .45s both;animation-delay:calc(var(--i)*40ms)}.cg-t:hover{transform:translateY(-4px);box-shadow:0 10px 22px rgba(31,78,140,.18)}
+@keyframes cgup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.cg-t{animation:none}.cg-t:hover{transform:none}}
+.cg-t .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 12px 6px}.cg-t .hd b{font-size:.88rem;line-height:1.25}.cg-t .chg{font-size:1.7rem;font-weight:800;line-height:1;text-align:right}.cg-t .chg small{display:block;font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#44566c;margin-top:2px}
+.cg-pos{color:#1d6a41}.cg-neg{color:#a33b2c}.cg-db{padding:2px 12px 8px}.cg-db .cap{display:flex;justify-content:space-between;font-size:.64rem;color:#44566c;font-weight:600}
+.cg-t .cnt{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid #c9d8ea;border-bottom:1.5px solid #c9d8ea;background:#f6f9fd}.cg-t .cnt div{text-align:center;padding:6px 2px;border-right:1.5px solid #c9d8ea}.cg-t .cnt div:last-child{border-right:0}.cg-t .cnt b{display:block;font-size:1.05rem;color:#1f4e8c;line-height:1.2}.cg-t .cnt small{display:block;font-size:.6rem;color:#44566c}
+.cg-t .wy{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;cursor:help;background:#fff}.cg-t .wy .k{white-space:nowrap;font-size:.76rem;font-weight:700;color:#1f4e8c;border-bottom:1.5px dotted #1f4e8c}.cg-t .wy .k:after{content:"i";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:6px;border-radius:50%;background:#1f4e8c;color:#fff;font:italic 700 10px/1 serif;vertical-align:1px}.cg-t .wy .r{font-size:.7rem;color:#44566c}.cg-t .wy:focus-visible{outline:3px solid #7fb1e6}
+#cg-pop{position:fixed;z-index:99999;display:none;width:330px;background:#fff;border:2px solid #1f4e8c;border-radius:10px;box-shadow:0 10px 28px rgba(20,36,58,.25);overflow:hidden}#cg-pop .ph{background:#1f4e8c;color:#fff;padding:8px 12px;font-weight:700;font-size:.82rem}#cg-pop .pb{padding:10px 12px;font-size:.8rem;line-height:1.45}#cg-pop .pb p{margin:0 0 8px}
+#cg-pop table{width:100%;border-collapse:collapse;font-size:.76rem;border:1.5px solid #9db9d8}#cg-pop td{padding:6px 8px;border-top:1px solid #dde7f3;vertical-align:top}#cg-pop tr:first-child td{border-top:0}#cg-pop td:last-child{text-align:right;font-weight:700;white-space:nowrap}#cg-pop td span{display:block;color:#44566c;font-size:.72rem;font-weight:400}#cg-pop .note{margin-top:8px;padding:6px 8px;background:#f4f8fd;border:1.5px solid #c9d8ea;border-radius:6px;font-weight:600}#cg-pop .cg-pos{color:#1d6a41}
+</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -3417,8 +3440,9 @@ window.__griXlsx=function(sheets,fname){
     const T = G.T, K = G.K;
     if (r.ch == null) return ['n', 'Only one cycle', 'Only one assessment cycle is recorded so far, so change cannot be shown yet.'];
     const sup = [], oth = []; T.forEach((t, k) => { if (r.th[k] == null) return; (r.area[k] > 0 ? sup : oth).push(r.th[k]); });
-    const gs = T.map((t, k) => [k, r.th[k]]).filter((q) => q[1] != null).sort((a, b) => b[1] - a[1])[0];
+    const gs = T.map((t, k) => [k, r.th[k]]).filter((q) => q[1] != null && q[1] > 0.05).sort((a, b) => b[1] - a[1])[0];
     const head = 'Moved ' + ciF(r.ch) + ' overall. ';
+    if (Math.abs(r.ch) < 0.005 && T.every((t, k) => r.th[k] == null || Math.abs(r.th[k]) < 0.05)) return ['n', 'No change recorded', 'No change in the overall score or in any area between the first and latest cycle.'];
     if (!sup.length) return ['n', 'No matching support recorded', head + (gs ? 'Biggest gain in ' + ciEsc(T[gs[0]]) + ' (' + ciF(gs[1], 1) + '), with no support in that area recorded.' : 'No support in the assessed areas is recorded.')];
     if (!oth.length) return ['n', 'Support in every area', head + 'Support is recorded in every assessed area, so there is no area to compare with.'];
     const a = ciMean(sup), b = ciMean(oth), tail = gs ? ' Biggest gain: ' + ciEsc(T[gs[0]]) + '.' : '';
@@ -3426,6 +3450,80 @@ window.__griXlsx=function(sheets,fname){
     if (a < b - 0.1) return ['s', 'Moved less where supported', head + 'Areas with support gained ' + ciF(a, 1) + ', other areas ' + ciF(b, 1) + '. Worth a conversation.'];
     return ['n', 'No clear difference', head + 'Supported and other areas moved by a similar amount (' + ciF(a, 1) + ' and ' + ciF(b, 1) + ').'];
   };
+  // ---- "Each CSO at a glance": grouped view
+  const CG_GROUPS = [
+    ['g', 'Moved more where supported', '#2f9e66', '#eaf6ef', 'In these CSOs, the areas that received support gained more than the areas that did not.'],
+    ['n', 'No clear difference', '#7a8ba3', '#eef2f7', 'Areas with support and areas without moved by about the same amount (within 0.1).'],
+    ['s', 'Moved less where supported', '#d99a12', '#fff6df', 'Areas that received support gained less than the other areas. This can happen when support goes to the areas that need it most. Worth a conversation.'],
+    ['x', 'No matching support recorded', '#8693a6', '#f1f3f6', 'No support was recorded in any area assessed, so there is nothing to compare. Change is shown on its own.'],
+    ['o', 'Only one cycle recorded', '#8693a6', '#f1f3f6', 'Only one assessment cycle is recorded so far, so change cannot be shown yet.']
+  ];
+  const ciRead = (r, G) => {
+    const T = G.T, o = { r, k: 'o', ch: r.ch };
+    if (r.ch == null) return o;
+    const sup = [], oth = [], sn = []; T.forEach((t, k) => { if (r.th[k] == null) return; if (r.area[k] > 0) { sup.push(r.th[k]); sn.push(T[k]); } else oth.push(r.th[k]); });
+    const gs = T.map((t, k) => [k, r.th[k]]).filter((q) => q[1] != null && q[1] > 0.05).sort((a, b) => b[1] - a[1])[0];
+    o.sn = sn; o.nO = oth.length; o.nS = sup.length; o.a = ciMean(sup); o.b = ciMean(oth); o.best = gs ? T[gs[0]] : null; o.bg = gs ? gs[1] : null;
+    if (Math.abs(r.ch) < 0.005 && T.every((t, k) => r.th[k] == null || Math.abs(r.th[k]) < 0.05)) { o.k = 'n'; o.flat = true; }
+    else if (!sup.length) o.k = 'x';
+    else if (!oth.length) { o.k = 'n'; o.all = true; }
+    else o.k = o.a > o.b + 0.1 ? 'g' : o.a < o.b - 0.1 ? 's' : 'n';
+    return o;
+  };
+  const ciWhy = (d) => {
+    const up = (a) => a.length > 3 ? a.slice(0, 3).map(ciEsc).join(', ') + ' and ' + (a.length - 3) + ' more' : a.map(ciEsc).join(', ');
+    const cl = (v) => v >= 0 ? 'cg-pos' : 'cg-neg';
+    if (d.k === 'o') return '<p>Only one assessment cycle is recorded so far, so change cannot be shown yet.</p>';
+    if (d.flat) return '<p>No change in the overall score or in any area between the first and latest cycle.</p>';
+    if (d.k === 'x') return '<table><tr><td>Biggest gain<span>' + (d.best ? ciEsc(d.best) : 'no area gained') + '</span></td><td class="' + (d.best ? 'cg-pos' : '') + '">' + (d.best ? ciF(d.bg, 1) : '\u2014') + '</td></tr><tr><td>Support in the assessed areas<span>none recorded</span></td><td>0</td></tr></table><div class="note">Nothing to compare.</div>';
+    if (d.all) return '<table><tr><td>Areas with support (' + d.nS + ')<span>every assessed area</span></td><td class="' + cl(d.a) + '">' + ciF(d.a, 1) + '</td></tr></table><div class="note">Support is recorded in every area, so there is no area to compare with.</div>';
+    const note = d.k === 'g' ? 'Supported areas gained ' + (d.a - d.b).toFixed(1) + ' more.' : d.k === 's' ? 'Supported areas gained ' + (d.b - d.a).toFixed(1) + ' less.' : 'Difference of ' + Math.abs(d.a - d.b).toFixed(1) + ', too small to call.';
+    return '<table><tr><td>Areas with support (' + d.nS + ')<span>' + up(d.sn) + '</span></td><td class="' + cl(d.a) + '">' + ciF(d.a, 1) + '</td></tr><tr><td>Other areas (' + d.nO + ')<span>no matching support</span></td><td class="' + cl(d.b) + '">' + ciF(d.b, 1) + '</td></tr></table><div class="note">' + note + '</div>';
+  };
+  const ciDumb = (d, c) => {
+    const X = (v) => 8 + (Math.max(-0.2, Math.min(1.6, v)) + 0.2) / 1.8 * 224; let s = '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="2" y2="22" stroke="#c9d8ea"/><line x1="8" x2="232" y1="12" y2="12" stroke="#e3ebf6"/>';
+    if (d.k === 'o') return '';
+    if (d.k === 'x' || d.flat) s += '<circle cx="' + X(d.ch) + '" cy="12" r="6" fill="#fff" stroke="#6f8fb5" stroke-width="2.5"/>';
+    else if (d.all) s += '<circle cx="' + X(d.a) + '" cy="12" r="6.5" fill="#1f4e8c" stroke="#fff" stroke-width="1.5"/>';
+    else s += '<line x1="' + X(d.b) + '" x2="' + X(d.a) + '" y1="12" y2="12" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><circle cx="' + X(d.b) + '" cy="12" r="6" fill="#fff" stroke="#6f8fb5" stroke-width="2.5"/><circle cx="' + X(d.a) + '" cy="12" r="6.5" fill="#1f4e8c" stroke="#fff" stroke-width="1.5"/>';
+    return '<div class="cg-db"><svg viewBox="0 0 240 24" width="100%" height="24" role="img" aria-label="Gain in supported and other areas">' + s + '</svg><div class="cap"><span>no change</span><span>bigger gain \u2192</span></div></div>';
+  };
+  const ciGlance = (rows, G) => {
+    const data = rows.map((r) => ciRead(r, G)), pops = {}; let sortBy = 'c', focus = null;
+    const grp = CG_GROUPS.filter((g) => g[0] !== 'o' || data.some((d) => d.k === 'o'));
+    return (root) => {
+      const draw = () => {
+        let h = '';
+        grp.forEach((g) => {
+          const m = data.filter((d) => d.k === g[0]).sort((a, b) => sortBy === 'c' ? (b.ch == null ? -9 : b.ch) - (a.ch == null ? -9 : a.ch) : a.r.d.name.localeCompare(b.r.d.name));
+          h += '<div class="cg-sec' + (focus && focus !== g[0] ? ' hide' : '') + '" style="--c:' + g[2] + ';--bg:' + g[3] + '"><div class="cg-sh" role="button" tabindex="0" aria-expanded="true"><div class="lab"><em class="cg-chev">\u25be</em><span>' + g[1] + '</span><b>' + m.length + '</b></div><div class="ex">' + g[4] + '</div></div><div class="cg-tiles">' +
+            (m.length ? m.map((d, i) => { const id = g[0] + i, r = d.r; pops[id] = ['Why ' + r.d.name + ' is in this group', d.k === 'o' ? '' : 'Average gain in each part of the assessment, first to latest cycle.', ciWhy(d)];
+              return '<div class="cg-t" style="--i:' + Math.min(i, 12) + '"><div class="hd"><b>' + ciEsc(r.d.name) + '</b>' + (d.ch != null ? '<span class="chg ' + (d.ch >= 0 ? 'cg-pos' : 'cg-neg') + '">' + ciF(d.ch) + '<small>change</small></span>' : '<span class="ci-cs">one cycle</span>') + '</div>' + ciDumb(d, g[2]) +
+                '<div class="cnt"><div><b>' + r.ses.length + '</b><small>Learning sessions</small></div><div><b>' + r.o2o.length + '</b><small>1:1 sessions</small></div><div><b>' + r.hel.length + '</b><small>Helpline calls</small></div></div><div class="wy" tabindex="0" data-p="' + id + '"><span class="k">Why it is here</span><span class="r">hover or click</span></div></div>'; }).join('') : '<div class="ci-sub" style="margin:0">None</div>') + '</div></div>';
+        });
+        root.querySelector('.cg-body').innerHTML = h;
+        root.querySelectorAll('.cg-sh').forEach((x) => { const tg = () => { const t = x.nextElementSibling; t.hidden = !t.hidden; x.setAttribute('aria-expanded', String(!t.hidden)); x.querySelector('.cg-chev').style.transform = t.hidden ? 'rotate(-90deg)' : 'none'; }; x.addEventListener('click', tg); x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } }); });
+        root.querySelector('.cg-dist').innerHTML = grp.map((g) => { const n = data.filter((d) => d.k === g[0]).length; return '<button type="button" style="flex:' + Math.max(n, 0.6) + ';background:' + g[2] + '" class="' + (focus && focus !== g[0] ? 'dim' : '') + '" data-k="' + g[0] + '" title="' + g[1] + '"><b>' + n + '</b><span>' + g[1] + '</span></button>'; }).join('');
+        root.querySelectorAll('.cg-dist button').forEach((b) => b.addEventListener('click', () => { focus = focus === b.dataset.k ? null : b.dataset.k; draw(); }));
+      };
+      root.innerHTML = '<div class="cg-ctl"><div class="cg-dist"></div><div class="cg-seg"><button type="button" class="on" data-s="c">Biggest change first</button><button type="button" data-s="n">A to Z</button></div><button type="button" class="ci-btn o" data-a="0">Collapse all</button><button type="button" class="ci-btn o" data-a="1">Expand all</button></div><p class="ci-sub" style="margin:0 0 12px">Change = overall score, first to latest cycle. In each tile, the <b>hollow dot</b> is the gain in areas without support and the <b>filled dot</b> is the gain in areas with support. Each CSO is compared with itself. Click a colour to focus on one group.</p><div class="cg-body"></div>';
+      draw();
+      root.querySelectorAll('.cg-seg button').forEach((b) => b.addEventListener('click', () => { sortBy = b.dataset.s; root.querySelectorAll('.cg-seg button').forEach((x) => x.classList.toggle('on', x === b)); draw(); }));
+      root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { const open = b.dataset.a === '1'; root.querySelectorAll('.cg-sh').forEach((x) => { const t = x.nextElementSibling; t.hidden = !open; x.setAttribute('aria-expanded', String(open)); x.querySelector('.cg-chev').style.transform = open ? 'none' : 'rotate(-90deg)'; }); }));
+      // floating "why"
+      let pop = document.getElementById('cg-pop'); if (!pop) { pop = el$('div'); pop.id = 'cg-pop'; pop.setAttribute('role', 'tooltip'); document.body.appendChild(pop); }
+      let cur = null; const hide = () => { pop.style.display = 'none'; cur = null; };
+      const show = (e) => { cur = e; const p = pops[e.dataset.p]; pop.innerHTML = '<div class="ph">' + ciEsc(p[0]) + '</div><div class="pb">' + (p[1] ? '<p>' + p[1] + '</p>' : '') + p[2] + '</div>'; pop.style.display = 'block';
+        const r = e.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight; const x = Math.min(Math.max(8, r.left), innerWidth - w - 8); let y = r.bottom + 6; if (y + hh > innerHeight - 8) y = Math.max(8, r.top - hh - 6); pop.style.left = x + 'px'; pop.style.top = y + 'px'; };
+      const tgt = (ev) => ev.target.closest && ev.target.closest('.cg-t .wy');
+      root.addEventListener('mouseover', (ev) => { const t = tgt(ev); if (t && t !== cur) show(t); });
+      root.addEventListener('mouseout', (ev) => { const t = tgt(ev); if (t && !t.contains(ev.relatedTarget)) hide(); });
+      root.addEventListener('focusin', (ev) => { const t = tgt(ev); if (t) show(t); }); root.addEventListener('focusout', hide);
+      root.addEventListener('click', (ev) => { const t = tgt(ev); if (t) { ev.stopPropagation(); if (cur === t) hide(); else show(t); } });
+      document.addEventListener('click', hide); document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') hide(); });
+    };
+  };
+
   const ciEvidence = (rows, G) => {
     const inW = (iso) => { if (!iso) return false; if (!G.win) return true; const y = +iso.slice(0, 4); return y >= G.y0 && y <= G.y1; };
     const codes = {}; rows.forEach((r) => { codes[r.d.code] = 1; });
@@ -3453,8 +3551,7 @@ window.__griXlsx=function(sheets,fname){
       cbox(nAll - nUsed, '', ciTip('CSOs not used', 'Not used', 'These CSOs are missing a first or latest score, so their change cannot be measured yet.', 'They still appear in the tables on this page with the support recorded for them.')) + '</div>' +
       '<div class="ci-sub sep" style="margin-top:12px">' + (nAll - nUsed ? '<b>Not used:</b> ' + whyTxt + '. ' : '') + (nUsed >= CI_MIN ? 'Tests run: ' + nUsed + ' CSOs is above the minimum of ' + CI_MIN + '.' : 'Tests not run: ' + nUsed + ' CSOs is below the minimum of ' + CI_MIN + '.') + '</div></div></div>';
     const syn = rows.slice().sort((a, b) => a.d.name.localeCompare(b.d.name)).map((r) => { const y = ciSyn(r, G); return { r, y }; });
-    ov += '<div class="ci-card ci-fold" style="margin-top:16px;height:auto"><div class="ci-ch"><span>Each CSO at a glance</span><small>short result for every CSO, using only counted records</small></div><div class="ci-cb" style="padding:0"><table class="ci-t ci-sc"><tr><th rowspan="2">CSO</th><th rowspan="2">Change</th><th colspan="3" class="grp">Support counted</th><th rowspan="2">Reading</th><th rowspan="2">In short</th></tr><tr><th class="sub">Learning sessions</th><th class="sub">1:1 sessions</th><th class="sub">Helpline calls</th></tr>' +
-      syn.map((x) => '<tr><td><b>' + ciEsc(x.r.d.name) + '</b></td><td>' + (x.r.ch != null ? '<b style="color:' + (x.r.ch >= 0 ? '#1d6a41' : '#a33b2c') + '">' + ciF(x.r.ch) + '</b>' : '<span class="ci-cs">one cycle</span>') + '</td><td class="n">' + x.r.ses.length + '</td><td class="n">' + x.r.o2o.length + '</td><td class="n">' + x.r.hel.length + '</td><td><span class="ci-rd ' + x.y[0] + '">' + x.y[1] + '</span></td><td class="sy">' + x.y[2] + '</td></tr>').join('') + '</table></div></div>' +
+    ov += '<div class="ci-card ci-fold" style="margin-top:16px;height:auto"><div class="ci-ch"><span>Each CSO at a glance</span><small>grouped by reading, with the reason for each CSO</small></div><div class="ci-cb"><div id="cg-root"></div></div></div>' +
       '<div class="ci-warn"><b>How to read.</b> This compares each CSO with itself: areas where it received support against areas where it did not. It is a prompt for a conversation, not a verdict, and it does not prove the support caused the change.</div>';
     // ---- Who attended what
     const tms = []; sess.forEach((s) => { if (tms.indexOf(s.team) < 0) tms.push(s.team); });
@@ -3498,7 +3595,7 @@ window.__griXlsx=function(sheets,fname){
     };
     const html = '<div class="ci-evtabs" id="ci-evtabs"><button type="button" class="on" data-p="ov">Overview</button><button type="button" data-p="mx">Who attended what</button><button type="button" data-p="one">One CSO\u2019s story</button></div>' +
       '<div class="ci-evpane" data-p="ov">' + ov + '</div><div class="ci-evpane" data-p="mx" hidden>' + mx + '</div><div class="ci-evpane" data-p="one" hidden>' + one + '</div>';
-    return { html, draw, sorted };
+    return { html, draw, sorted, glance: ciGlance(rows, G) };
   };
   const ciEvInit = (wrap, ev) => {
     const box = wrap.querySelector('#ci-evbox'); if (!box) return;
@@ -3518,6 +3615,7 @@ window.__griXlsx=function(sheets,fname){
     const tabs = Array.from(box.querySelectorAll('#ci-evtabs button'));
     tabs.forEach((b) => b.addEventListener('click', () => { tabs.forEach((x) => x.classList.toggle('on', x === b)); panes.forEach((p) => { p.hidden = p.getAttribute('data-p') !== b.getAttribute('data-p'); }); }));
     // one CSO
+    const gl = box.querySelector('#cg-root'); if (gl && ev.glance) ev.glance(gl);
     const sel = box.querySelector('#ci-evsel'), tgt = box.querySelector('#ci-evone'), pane1 = box.querySelector('.ci-evpane[data-p="one"]');
     const go = () => { tgt.innerHTML = ev.draw(ev.sorted[+sel.value]); fold(pane1); };
     if (sel) { sel.addEventListener('change', go); go(); }
