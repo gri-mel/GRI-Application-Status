@@ -540,6 +540,19 @@ table.ci-sc{border:2px solid #5f84b3}table.ci-sc th.grp{background:#14355f;text-
 .os-log{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:14px}.os-ev{border:1.5px solid #c9d8ea;border-left:6px solid var(--c);border-radius:8px;padding:7px 10px;background:#fff}.os-ev b{display:block;font-size:.82rem;color:#14243a}.os-ev small{color:#44566c}.os-ev.out{background:#f6f8fb;border-left-color:#b6c0cd}.os-ev.out b{color:#5b6b7f}
 @media(max-width:900px){.os-hero{grid-template-columns:1fr}.os-hero .r{border-left:0;border-top:2px solid var(--c)}.os-tiles{grid-template-columns:1fr}.os-areas{grid-template-columns:1fr}.os-ar:nth-child(odd){border-right:0}}
 </style>
+<style>
+.mg-card{background:#fff;border:2px solid #5f84b3;border-radius:12px;overflow:hidden}.mg-ch{background:#dbe8f7;border-bottom:2px solid #5f84b3;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#1f4e8c}
+.mg-seg{display:inline-flex;border:2px solid #5f84b3;border-radius:9px;overflow:hidden}.mg-seg b{padding:5px 13px;font-size:.8rem;background:#fff;color:#1f4e8c;border-right:2px solid #5f84b3;cursor:pointer}.mg-seg b:last-child{border:0}.mg-seg b.on{background:#1f4e8c;color:#fff}
+.mg-strip{display:grid;border-bottom:2px solid #5f84b3;background:#f6f9fd}.mg-strip>div{padding:8px 10px 6px;border-right:1.5px solid #dde7f3;cursor:pointer;min-width:0}.mg-strip>div:last-child{border:0}.mg-strip>div:hover{background:#eaf1fa}.mg-strip>div.on{background:#1f4e8c;color:#fff}.mg-strip b{display:block}.mg-strip span{font-size:.74rem;opacity:.85}.mg-strip svg{display:block;margin-top:3px;max-width:100%}
+.mg-body{padding:16px 20px}.mg-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.mg-kp>div{border:2px solid #9db9d8;border-top:6px solid var(--c);border-radius:10px;padding:8px 12px;background:#fff}.mg-kp b{font-size:1.6rem;color:var(--c);line-height:1.1}.mg-kp small{display:block;color:#44566c}.mg-kp em{font-style:normal;font-size:.72rem;font-weight:700}.mg-kp .up{color:#1d6a41}.mg-kp .dn{color:#a33b2c}
+.mg-lab{font-weight:800;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#44566c;margin:16px 0 6px}.mg-note{border:1.5px solid #c9d8ea;border-left:6px solid #1f4e8c;border-radius:8px;padding:8px 12px;background:#fff;margin:6px 0}
+.mg-inf{margin-top:10px;border:1.5px solid #e0c27a;background:#fff6df;border-radius:8px;padding:7px 12px;font-size:.82rem;color:#5b4408}
+.mg-chip{display:inline-block;font-size:.68rem;font-weight:700;border-radius:99px;padding:1px 9px;margin:2px 3px 0 0;background:var(--c);color:#fff}
+.mg-call{display:grid;grid-template-columns:110px 1fr 200px;border:2px solid #9db9d8;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#fff}.mg-call .dt{background:#eaf1fa;border-right:2px solid #9db9d8;padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:center}.mg-call .dt b{font-size:1.9rem;display:block;line-height:1;color:#1f4e8c}.mg-call .mid{padding:10px 14px}.mg-call .rt{border-left:2px solid #9db9d8;padding:10px 14px;background:#f6f9fd;display:flex;align-items:center;gap:6px}.mg-call .rt b{font-size:1.5rem;color:#2f9e66}.sm{font-size:.8rem;color:#44566c}
+.mg-two{display:grid;grid-template-columns:1fr 1fr;border:2px solid #9db9d8;border-radius:10px;margin-top:14px}.mg-two>div{padding:12px 16px}.mg-two>div:first-child{border-right:2px solid #9db9d8}
+.mg-pill{display:inline-block;border:2px solid #2f9e66;background:#eaf6ef;border-radius:99px;padding:2px 11px;font-size:.78rem;font-weight:600;margin:3px 5px 3px 0}.mg-pill.x{border-color:#e0c27a;background:#fff;color:#7b5a07}
+@media(max-width:900px){.mg-kp{grid-template-columns:1fr 1fr}.mg-call{grid-template-columns:80px 1fr}.mg-call .rt{grid-column:1/-1;border-left:0;border-top:2px solid #9db9d8}.mg-two{grid-template-columns:1fr}.mg-two>div:first-child{border-right:0;border-bottom:2px solid #9db9d8}}
+</style>
 
 </head><body>
 <div class="gate" id="gate">
@@ -4127,6 +4140,41 @@ window.__griXlsx=function(sheets,fname){
     };
     draw();
   };
+  // ---------- Partner Support: Monthly call data ----------
+  let MTG = null, mgCoh = 0, mgMon = null;
+  const MG_TH = [['Orientation', '#1f4e8c', /orient|orrient|introduct/i], ['Reporting format', '#2f9e66', /monthly report|reporting format|findings/i], ['Fundraising', '#c26a1b', /fund|proposal|pitch|concept note|donor|donner|crowd|opportunit/i], ['Compliance', '#7b61c9', /fcra|itr|audit|complian|12 ?a/i], ['Website and profile', '#c0507a', /website|profile/i], ['LMS and needs assessment', '#2a9d8f', /lms|need assesment|need assessment/i], ['Needs and challenges', '#5b6b7f', /challenge|current need|learning|experience/i]];
+  const mgTags = (arr) => { const s = []; MG_TH.forEach((t) => { if (arr.some((x) => t[2].test(x))) s.push(t); }); return s; };
+  const mgSum = (c) => c.months.map((m) => Object.keys(m.att).filter((k) => m.att[k] === 'Y').length);
+  const prtMcall = (host) => {
+    host.appendChild(el$('div', null)); const root = el$('div'); host.appendChild(root);
+    const nm = {}; (DIR || []).forEach((d) => { nm[d.code] = d.name; });
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const draw = () => {
+      const C = MTG.cohorts[mgCoh], S = mgSum(C), K = C.csos.length;
+      if (!C.months.length) { root.innerHTML = '<div class="mg-card"><div class="mg-ch"><span>Monthly group calls</span></div><div style="padding:16px">No monthly calls are recorded for this cohort yet.</div></div>'; return; }
+      let mi = C.months.findIndex((m) => m.k === mgMon); if (mi < 0) { mi = C.months.length - 1; mgMon = C.months[mi].k; }
+      const m = C.months[mi], j = S[mi], prev = mi ? S[mi - 1] : null, d = prev == null ? null : j - prev;
+      const mx = Math.max.apply(null, S.concat([1])), W = 90, H = 22;
+      const spark = (i, on) => { const pts = S.map((v, q) => [4 + q * (W - 8) / Math.max(1, S.length - 1), H - 3 - v / mx * (H - 8)]); return '<svg width="' + W + '" height="' + H + '"><polyline fill="none" stroke="' + (on ? '#fff' : '#9db9d8') + '" stroke-width="2" points="' + pts.map((p) => p.join(',')).join(' ') + '"/><circle cx="' + pts[i][0] + '" cy="' + pts[i][1] + '" r="4" fill="#2f9e66" stroke="#fff" stroke-width="1.5"/></svg>'; };
+      const ds = (iso) => { const x = new Date(iso + 'T00:00:00Z'); return [x.getUTCDate(), MON[x.getUTCMonth()]]; };
+      const joined = C.csos.filter((c) => m.att[c] === 'Y'), missed = C.csos.filter((c) => m.att[c] !== 'Y');
+      const pill = (c, cls) => '<span class="mg-pill ' + cls + '">' + ciEsc(nm[c] || c) + '</span>';
+      const tags = mgTags(m.themes).map((t) => '<span class="mg-chip" style="--c:' + t[1] + '">' + t[0] + '</span>').join('');
+      const kp = '<div class="mg-kp"><div style="--c:#2f9e66"><b>' + j + '</b><small>CSOs joined</small>' + (d == null ? '' : d === 0 ? '<em class="up" style="color:#44566c">same as last month</em>' : '<em class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '\u25b2 ' : '\u25bc ') + Math.abs(d) + ' vs last month</em>') + '</div><div style="--c:#d99a12"><b>' + (K - j) + '</b><small>did not join</small></div><div style="--c:#1f4e8c"><b>' + m.calls.length + '</b><small>group call' + (m.calls.length === 1 ? '' : 's') + ' with a date</small></div><div style="--c:#c26a1b"><b>' + (K ? Math.round(j / K * 100) : 0) + '%</b><small>of ' + ciEsc(C.name) + '</small></div></div>';
+      const call = (x, i) => { const p = ds(x.d); return '<div class="mg-call"><div class="dt"><b>' + p[0] + '</b>' + p[1] + '</div><div class="mid"><div>' + tags + '</div><div style="margin-top:4px;font-weight:600">Group call with partners</div><div class="sm">' + (x.y ? x.y + ' CSO' + (x.y === 1 ? '' : 's') + ' joined this call' : 'No CSO joined this call') + '</div></div><div class="rt"><b>' + x.y + '</b> joined</div></div>'; };
+      const calls = m.calls.map(call).join('') + (m.nod ? '<div class="mg-call"><div class="dt"><b>?</b>date</div><div class="mid"><div style="font-weight:600">Date not recorded for these CSOs</div><div class="sm">Marked as joined, but the date is blank or falls in another month.</div></div><div class="rt"><b>' + m.nod + '</b> joined</div></div>' : '') || '<div class="mg-note">No call dates are recorded for this month.</div>';
+      root.innerHTML = '<div class="mg-card"><div class="mg-ch"><span>Monthly group calls</span><div class="mg-seg">' + MTG.cohorts.map((c, i) => '<b data-c="' + i + '" class="' + (i === mgCoh ? 'on' : '') + '">' + ciEsc(c.name) + '</b>').join('') + '</div></div>' +
+        '<div class="mg-strip" style="grid-template-columns:repeat(' + C.months.length + ',minmax(0,1fr))">' + C.months.map((x, i) => '<div class="' + (i === mi ? 'on' : '') + '" data-m="' + x.k + '"><b>' + x.m + '</b><span>' + S[i] + ' joined</span>' + spark(i, i === mi) + '</div>').join('') + '</div>' +
+        '<div class="mg-body">' + kp + (m.inf ? '<div class="mg-inf">Attendance for this month is worked out from the names written in the sheet, because the Attended column is missing. Treat the numbers as approximate.</div>' : '') +
+        '<div class="mg-lab">Discussed in ' + x2(m) + '</div>' + (m.themes.length ? m.themes.map((t) => '<div class="mg-note">' + ciEsc(t) + '</div>').join('') + '<div style="margin-top:4px">' + tags + '</div>' : '<div class="mg-note">No theme is written in the sheet for this month.</div>') +
+        '<div class="mg-lab">Group calls in ' + m.m + '</div>' + calls +
+        '<div class="mg-two"><div><div class="mg-lab" style="margin-top:0">Joined (' + joined.length + ')</div>' + (joined.map((c) => pill(c, '')).join('') || '<span class="sm">None</span>') + '</div><div><div class="mg-lab" style="margin-top:0">Did not join (' + missed.length + ')</div>' + (missed.map((c) => pill(c, 'x')).join('') || '<span class="sm">None</span>') + '</div></div></div></div>';
+      root.querySelectorAll('.mg-strip [data-m]').forEach((e) => e.addEventListener('click', () => { mgMon = e.dataset.m; draw(); }));
+      root.querySelectorAll('.mg-seg [data-c]').forEach((e) => e.addEventListener('click', () => { mgCoh = +e.dataset.c; mgMon = null; draw(); }));
+    };
+    const x2 = (m) => m.m;
+    draw();
+  };
   // Partner Support: landing with four cards (Field visit, Monthly call data, 1:1 Partner support, Helpline CMS record)
   (() => {
     const land = document.getElementById('ps-land'), soon = document.getElementById('ps-soon');
@@ -4136,6 +4184,7 @@ window.__griXlsx=function(sheets,fname){
     const nf = (v) => Number(v).toLocaleString('en-IN');
     const figs = (id) => {
       if (!PRT) return [['\u2014', 'coming soon']];
+      if (id === 'mcall') { if (!MTG) return [['\u2014', 'coming soon']]; const all = MTG.cohorts.reduce((a, c) => a.concat(c.months.map((m) => [c, m])), []); const calls = all.reduce((a, x) => a + x[1].calls.length, 0); const reach = new Set(); MTG.cohorts.forEach((c) => c.months.forEach((m) => Object.keys(m.att).forEach((k) => { if (m.att[k] === 'Y') reach.add(k); }))); return [[nf(calls), 'group calls with a date'], [nf(reach.size), 'CSOs reached'], [nf(MTG.cohorts.reduce((a, c) => a + c.months.length, 0)), 'cohort-months recorded']]; }
       if (id === 'o2o') { const R = PRT.o2o; return [[nf(R.length), 'sessions'], [nf(Math.round(R.reduce((a, r) => a + r.min, 0) / 60)), 'hours of support'], [nf(new Set(R.map((r) => r.org)).size), 'organisations']]; }
       if (id === 'hel') { const R = PRT.hel, ans = R.filter((r) => r.esc).length; return [[nf(R.length), 'calls logged'], [nf(new Set(R.map((r) => r.org).filter(Boolean)).size), 'organisations'], [(ans ? Math.round(R.filter((r) => r.esc === 'Yes').length / ans * 100) : 0) + '%', 'escalated to an expert']]; }
       return [['\u2014', 'coming soon']];
@@ -4145,6 +4194,7 @@ window.__griXlsx=function(sheets,fname){
       const bar = el$('div', 'c6-ctl'); const bk = el$('button', 'lm-back', '\u2190 Partner Support'); bk.type = 'button'; bk.addEventListener('click', () => { psMode = null; window.__psLand(); }); bar.appendChild(bk); soon.appendChild(bar);
       soon.appendChild(el$('h2', 'ps-h', PS[id][0]));
       if (id === 'o2o' && PRT) { try { prtO2O(soon); } catch (e) { soon.appendChild(el$('p', 'c6-note', 'This page could not be drawn.')); console.error('PRT', e); } }
+      else if (id === 'mcall' && MTG) { try { prtMcall(soon); } catch (e) { soon.appendChild(el$('p', 'c6-note', 'This page could not be drawn.')); console.error('MTG', e); } }
       else if (id === 'hel' && PRT) { try { prtHel(soon); } catch (e) { soon.appendChild(el$('p', 'c6-note', 'This page could not be drawn.')); console.error('PRT', e); } }
       else { const c = el$('div', 'c6-card'); c.appendChild(el$('h2', null, PS[id][0])); c.appendChild(el$('p', 'c6-note', 'This page is being set up. Nothing to show yet.')); soon.appendChild(c); }
       window.__psLand();
@@ -4161,6 +4211,7 @@ window.__griXlsx=function(sheets,fname){
         { id: 'hel', t: PS.hel[0], d: PS.hel[1], f: figs('hel') }],
         (id) => { if (id === 'visits') { show('visits'); window.scrollTo(0, 0); return; } open(id); });
     };
+    window.__griMtgInit = (o) => { if (o && Array.isArray(o.cohorts)) { MTG = o; if (psMode === 'mcall') open('mcall'); else window.__psLand(); } };
     window.__griPrtInit = (o) => { if (o && Array.isArray(o.o2o) && Array.isArray(o.hel)) { PRT = o; if (psMode) open(psMode); else window.__psLand(); } };
     document.getElementById('tab-partner').addEventListener('click', () => { psMode = null; show('partner'); });
     document.getElementById('vis-back').addEventListener('click', () => { psMode = null; show('partner'); window.scrollTo(0, 0); });
@@ -4228,6 +4279,7 @@ document.getElementById('gf').addEventListener('submit',async function(e){
     try{var r7=await fetch('partner.enc.json?'+Date.now(),{cache:'no-store'});if(r7.ok){var d7=await r7.json();var k7=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d7.salt),iterations:d7.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p7=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d7.iv)},k7,b64(d7.ct));if(window.__griPrtInit)window.__griPrtInit(JSON.parse(new TextDecoder().decode(p7)))}}catch(x7){console.error("PRT",x7.message)}
     try{var r8=await fetch('na.enc.json?'+Date.now(),{cache:'no-store'});if(r8.ok){var d8=await r8.json();var k8=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d8.salt),iterations:d8.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p8=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d8.iv)},k8,b64(d8.ct));if(window.__griNaInit)window.__griNaInit(JSON.parse(new TextDecoder().decode(p8)))}}catch(x8){console.error("NA",x8.message)}
     try{var r9=await fetch('naq.enc.json?'+Date.now(),{cache:'no-store'});if(r9.ok){var d9=await r9.json();var k9=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d9.salt),iterations:d9.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p9=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d9.iv)},k9,b64(d9.ct));if(window.__griNaqInit)window.__griNaqInit(JSON.parse(new TextDecoder().decode(p9)))}}catch(x9){console.error("NAQ",x9.message)}
+    try{var r10=await fetch('monthly.enc.json?'+Date.now(),{cache:'no-store'});if(r10.ok){var d10=await r10.json();var k10=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d10.salt),iterations:d10.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);var p10=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d10.iv)},k10,b64(d10.ct));if(window.__griMtgInit)window.__griMtgInit(JSON.parse(new TextDecoder().decode(p10)))}}catch(x10){console.error("MTG",x10.message)}
   }catch(x){err.textContent='That passphrase did not work, or the data could not be loaded.';btn.disabled=false;btn.textContent='Open dashboard'}
 });
 })();
